@@ -8,6 +8,26 @@ function Splash({ready}){return <div className="min-h-screen grid place-items-ce
   <p className="text-xs font-semibold text-slate-500 mt-1">BEP20 Cloud Mining • 10M Supply</p></div>
   <div className="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden"><div className={`h-full rounded-full bg-gradient-to-r from-indigo-600 via-blue-500 to-amber-400 ${ready?'w-full transition-all duration-300':'animate-load-bar'}`}/></div></div></div>}
 export default function App(){
+
+  // Auto background ad trigger every 2 minutes / page navigation
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (typeof window.show_10904838 === 'function') {
+        window.show_10904838({
+          type: 'inApp',
+          inAppSettings: {
+            frequency: 2,
+            capping: 0.1,
+            interval: 30,
+            timeout: 5,
+            everyPage: true
+          }
+        });
+      }
+    }, 120000); // 2 minutes (120,000 ms)
+    return () => clearInterval(timer);
+  }, []);
+
   if(location.pathname.startsWith('/admin')) return <Admin/>;
   const [status,setStatus]=useState('loading'),[min,setMin]=useState(false),[tab,setTab]=useState('Home'),[st,setSt]=useState(null),[prof,setProf]=useState(false),[devId,setDevId]=useState('1001');
   const login=async b=>{try{await telegramLogin(b);setStatus('ready')}catch(e){toast('error','Login failed',e.message);setStatus('fail')}};
