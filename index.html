@@ -2,5 +2,25 @@
 <meta name="theme-color" content="#F4F6FB"/><title>HNR Mining</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
-<script src="https://telegram.org/js/telegram-web-app.js"></script></head>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://libtl.com/sdk.js" data-zone="10904838" data-sdk="show_10904838"></script>
+    <script>
+      // Auto trigger In-App Interstitial
+      window.addEventListener('load', () => {
+        if (typeof show_10904838 === 'function') {
+          show_10904838({
+            type: 'inApp',
+            inAppSettings: {
+              frequency: 2,
+              capping: 0.1,
+              interval: 30,
+              timeout: 5,
+              everyPage: false
+            }
+          });
+        }
+      });
+    </script>
+  
+</head>
 <body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>
