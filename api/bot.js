@@ -42,43 +42,55 @@ async function sendMessage(chat_id, text, reply_markup) {
   });
 }
 
-async function findReferrer(db, ref) {
-  if (!ref) return null;
-  const cleanRef = ref.replace(/^ref_/i, '');
+async function findReferrer(db, rawRef) {
+  if (!rawRef) return null;
+  const clean = String(rawRef).trim().replace(/^ref_/i, '');
+  if (!clean) return null;
 
   let { data: referrer } = await db
     .from('users')
-    .select('*')
-    .eq('ref_code', cleanRef)
+    .select('id, telegram_id, first_name, username, ref_code')
+    .ilike('ref_code', clean)
     .maybeSingle();
 
-  if (!referrer && /^\d+$/.test(cleanRef)) {
+  if (!referrer && /^\d+$/.test(clean)) {
     ({ data: referrer } = await db
       .from('users')
-      .select('*')
-      .eq('telegram_id', Number(cleanRef))
+      .select('id, telegram_id, first_name, username, ref_code')
+      .eq('telegram_id', Number(clean))
       .maybeSingle());
   }
   return referrer;
 }
 
-async function getUser(db, from, ref) {
-  let { data: u } = await db.from('users').select('*').eq('telegram_id', from.id).maybeSingle();
+async function getUser(db, from, refCode) {
+  let { data: u } = await db
+    .from('users')
+    .select('*')
+    .eq('telegram_id', from.id)
+    .maybeSingle();
+
   let isNew = false;
 
   if (!u) {
     isNew = true;
-    await db.auth.admin.createUser({
+    const { error } = await db.auth.admin.createUser({
       email: `tg${from.id}@telegram.hnr`,
       email_confirm: true,
       user_metadata: {
         telegram_id: String(from.id),
         username: from.username ?? null,
         first_name: from.first_name ?? null,
-        ref: ref || null,
+        ref: refCode || null,
       },
     });
-    ({ data: u } = await db.from('users').select('*').eq('telegram_id', from.id).maybeSingle());
+    if (error) console.error('createUser error:', error.message);
+
+    ({ data: u } = await db
+      .from('users')
+      .select('*')
+      .eq('telegram_id', from.id)
+      .maybeSingle());
   }
 
   return { user: u, isNew };
@@ -101,34 +113,69 @@ export default async function handler(req, res) {
     const arg = parts[1] || null;
 
     if (cmd === '/start') {
-      const { user, isNew } = await getUser(db, msg.from, arg);
+      const referrer = arg ? await findReferrer(db, arg) : null;
+      const validReferrer =
+        referrer && String(referrer.telegram_id) !== String(msg.from.id)
+          ? referrer
+          : null;
+
+      const { user, isNew } = await getUser(db, msg.from, validReferrer?.ref_code || null);
       const refCode = user?.ref_code || msg.from.id;
       const refLink = `https://t.me/${BOT_USERNAME}?start=${refCode}`;
 
-      if (isNew && arg) {
-        const referrer = await findReferrer(db, arg);
-        if (referrer && String(referrer.telegram_id) !== String(msg.from.id)) {
-          if (user && !user.referred_by) {
+      let linkedNow = false;
+
+      if (validReferrer && user && validReferrer.id !== user.id) {
+        const { data: existingRef } = await db
+          .from('referrals')
+          .select('id')
+          .eq('referred_id', user.id)
+          .maybeSingle();
+
+        const canLink =
+          isNew || (!user.referred_by && !existingRef && Number(user.sessions_done || 0) === 0);
+
+        if (canLink) {
+          if (!user.referred_by) {
             await db
               .from('users')
-              .update({ referred_by: referrer.id })
+              .update({ referred_by: validReferrer.id })
               .eq('id', user.id);
           }
 
-          const inviteeName = escapeHtml(
-            [msg.from.first_name, msg.from.last_name].filter(Boolean).join(' ') ||
-              (msg.from.username ? `@${msg.from.username}` : 'New User')
-          );
+          if (!existingRef) {
+            const { error: refErr } = await db
+              .from('referrals')
+              .insert({
+                referrer_id: validReferrer.id,
+                referred_id: user.id,
+                verified: false,
+              });
+            if (refErr) console.error('referrals insert error:', refErr.message);
+          }
 
-          await sendMessage(
-            referrer.telegram_id,
-            `⏳ <b>Your Referral is Pending!</b>\n\n👤 <b>Invited User:</b> ${inviteeName}\n\nVerify hone ke baad (1st 3-hour session claim karte hi) ye referral count ho jayega aur aapko <b>+500 HNR Points</b> + <b>10% Lifetime Commission</b> mil jayega! 🚀`
-          );
+          linkedNow = true;
         }
       }
 
-      const welcomeText = `🚀 <b>Welcome to HanuraCoin (HNR) Cloud Miner!</b> ⛏️
+      if (linkedNow && validReferrer?.telegram_id) {
+        const inviteeName = escapeHtml(
+          [msg.from.first_name, msg.from.last_name].filter(Boolean).join(' ') ||
+            (msg.from.username ? `@${msg.from.username}` : 'New User')
+        );
 
+        await sendMessage(
+          validReferrer.telegram_id,
+          `⏳ <b>Your Referral is Pending!</b>\n\n👤 <b>Invited User:</b> ${inviteeName}\n\nVerify hone ke baad (1st 3-hour session claim karte hi) ye referral count ho jayega aur aapko <b>+500 HNR Points</b> + <b>10% Lifetime Commission</b> mil jayega! 🚀`
+        );
+      }
+
+      const referrerLine = linkedNow
+        ? `\n🤝 <b>Invited by:</b> ${escapeHtml(validReferrer.first_name || validReferrer.username || 'Friend')}\n`
+        : '';
+
+      const welcomeText = `🚀 <b>Welcome to HanuraCoin (HNR) Cloud Miner!</b> ⛏️
+${referrerLine}
 Start cloud mining BEP20-based <b>$HNR Points</b> right from Telegram — 100% free! Just tap once every 3 hours to keep earning.
 
 🗓️ <b>UPCOMING LAUNCH:</b>
