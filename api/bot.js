@@ -8,6 +8,9 @@ const {
   SUPABASE_SERVICE_ROLE_KEY,
 } = process.env;
 
+const escapeHtml = (str = '') =>
+  String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
 const kb = (refLink) => {
   const inline_keyboard = [
     [{ text: '⛏️ Launch HNR Miner', web_app: { url: WEBAPP_URL } }],
@@ -24,22 +27,45 @@ const kb = (refLink) => {
 };
 
 async function sendMessage(chat_id, text, reply_markup) {
+  const payload = {
+    chat_id,
+    text,
+    parse_mode: 'HTML',
+    disable_web_page_preview: true,
+  };
+  if (reply_markup) payload.reply_markup = reply_markup;
+
   await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      chat_id,
-      text,
-      parse_mode: 'HTML',
-      disable_web_page_preview: true,
-      reply_markup,
-    }),
+    body: JSON.stringify(payload),
   });
+}
+
+async function findReferrer(db, ref) {
+  if (!ref) return null;
+  let { data: referrer } = await db
+    .from('users')
+    .select('id, telegram_id, first_name, referral_code')
+    .eq('referral_code', ref)
+    .maybeSingle();
+
+  if (!referrer && /^\d+$/.test(ref)) {
+    ({ data: referrer } = await db
+      .from('users')
+      .select('id, telegram_id, first_name, referral_code')
+      .eq('telegram_id', Number(ref))
+      .maybeSingle());
+  }
+  return referrer;
 }
 
 async function getUser(db, from, ref) {
   let { data: u } = await db.from('users').select('*').eq('telegram_id', from.id).maybeSingle();
+  let isNew = false;
+
   if (!u) {
+    isNew = true;
     await db.auth.admin.createUser({
       email: `tg${from.id}@telegram.hnr`,
       email_confirm: true,
@@ -52,7 +78,8 @@ async function getUser(db, from, ref) {
     });
     ({ data: u } = await db.from('users').select('*').eq('telegram_id', from.id).maybeSingle());
   }
-  return u;
+
+  return { user: u, isNew };
 }
 
 export default async function handler(req, res) {
@@ -72,9 +99,37 @@ export default async function handler(req, res) {
     const arg = parts[1] || null;
 
     if (cmd === '/start') {
-      const user = await getUser(db, msg.from, arg);
+      const { user, isNew } = await getUser(db, msg.from, arg);
       const refCode = user?.referral_code || msg.from.id;
       const refLink = `https://t.me/${BOT_USERNAME}?start=${refCode}`;
+
+      // Notify referrer if a new user joined via referral link
+      if (isNew && arg) {
+        const referrer = await findReferrer(db, arg);
+        if (referrer && String(referrer.telegram_id) !== String(msg.from.id)) {
+          // Ensure referred_by is saved if trigger missed it
+          if (user && !user.referred_by) {
+            try {
+              await db
+                .from('users')
+                .update({ referred_by: referrer.id })
+                .eq('id', user.id);
+            } catch (e) {
+              console.error('Ref link update skipped:', e);
+            }
+          }
+
+          const inviteeName = escapeHtml(
+            [msg.from.first_name, msg.from.last_name].filter(Boolean).join(' ') ||
+              (msg.from.username ? `@${msg.from.username}` : 'New User')
+          );
+
+          await sendMessage(
+            referrer.telegram_id,
+            `⏳ <b>Your Referral is Pending!</b>\n\n👤 <b>Invited User:</b> ${inviteeName}\n\nVerify hone ke baad ye referral automatically count ho jayega aur aapko <b>+500 HNR Points</b> + <b>10% Lifetime Commission</b> mil jayega! 🚀`
+          );
+        }
+      }
 
       const welcomeText = `🚀 <b>Welcome to HanuraCoin (HNR) Cloud Miner!</b> ⛏️
 
@@ -89,14 +144,14 @@ Share your referral link with friends and family to unlock massive rewards:
 
       await sendMessage(msg.chat.id, welcomeText, kb(refLink));
     } else if (cmd === '/balance') {
-      const user = await getUser(db, msg.from, null);
+      const { user } = await getUser(db, msg.from, null);
       await sendMessage(
         msg.chat.id,
         `💰 <b>Your HanuraCoin Balance</b>\n\n🪙 HNR Points: <b>${Number(user?.points || 0).toFixed(2)}</b>\n💵 USDT Balance: <b>$${Number(user?.usdt || 0).toFixed(2)}</b>`,
         kb()
       );
     } else if (cmd === '/refer') {
-      const user = await getUser(db, msg.from, null);
+      const { user } = await getUser(db, msg.from, null);
       const refCode = user?.referral_code || msg.from.id;
       const refLink = `https://t.me/${BOT_USERNAME}?start=${refCode}`;
       await sendMessage(
