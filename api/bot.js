@@ -44,17 +44,19 @@ async function sendMessage(chat_id, text, reply_markup) {
 
 async function findReferrer(db, ref) {
   if (!ref) return null;
+  const cleanRef = ref.replace(/^ref_/i, '');
+
   let { data: referrer } = await db
     .from('users')
-    .select('id, telegram_id, first_name, referral_code')
-    .eq('referral_code', ref)
+    .select('*')
+    .eq('ref_code', cleanRef)
     .maybeSingle();
 
-  if (!referrer && /^\d+$/.test(ref)) {
+  if (!referrer && /^\d+$/.test(cleanRef)) {
     ({ data: referrer } = await db
       .from('users')
-      .select('id, telegram_id, first_name, referral_code')
-      .eq('telegram_id', Number(ref))
+      .select('*')
+      .eq('telegram_id', Number(cleanRef))
       .maybeSingle());
   }
   return referrer;
@@ -100,21 +102,17 @@ export default async function handler(req, res) {
 
     if (cmd === '/start') {
       const { user, isNew } = await getUser(db, msg.from, arg);
-      const refCode = user?.referral_code || msg.from.id;
+      const refCode = user?.ref_code || msg.from.id;
       const refLink = `https://t.me/${BOT_USERNAME}?start=${refCode}`;
 
       if (isNew && arg) {
         const referrer = await findReferrer(db, arg);
         if (referrer && String(referrer.telegram_id) !== String(msg.from.id)) {
           if (user && !user.referred_by) {
-            try {
-              await db
-                .from('users')
-                .update({ referred_by: referrer.id })
-                .eq('id', user.id);
-            } catch (e) {
-              console.error('Ref link update skipped:', e);
-            }
+            await db
+              .from('users')
+              .update({ referred_by: referrer.id })
+              .eq('id', user.id);
           }
 
           const inviteeName = escapeHtml(
@@ -124,7 +122,7 @@ export default async function handler(req, res) {
 
           await sendMessage(
             referrer.telegram_id,
-            `⏳ <b>Your Referral is Pending!</b>\n\n👤 <b>Invited User:</b> ${inviteeName}\n\nVerify hone ke baad ye referral automatically count ho jayega aur aapko <b>+500 HNR Points</b> + <b>10% Lifetime Commission</b> mil jayega! 🚀`
+            `⏳ <b>Your Referral is Pending!</b>\n\n👤 <b>Invited User:</b> ${inviteeName}\n\nVerify hone ke baad (1st 3-hour session claim karte hi) ye referral count ho jayega aur aapko <b>+500 HNR Points</b> + <b>10% Lifetime Commission</b> mil jayega! 🚀`
           );
         }
       }
@@ -153,7 +151,7 @@ Share your referral link with friends and family to unlock massive rewards:
       );
     } else if (cmd === '/refer') {
       const { user } = await getUser(db, msg.from, null);
-      const refCode = user?.referral_code || msg.from.id;
+      const refCode = user?.ref_code || msg.from.id;
       const refLink = `https://t.me/${BOT_USERNAME}?start=${refCode}`;
       await sendMessage(
         msg.chat.id,
