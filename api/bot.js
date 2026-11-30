@@ -103,11 +103,9 @@ export default async function handler(req, res) {
       const refCode = user?.referral_code || msg.from.id;
       const refLink = `https://t.me/${BOT_USERNAME}?start=${refCode}`;
 
-      // Notify referrer if a new user joined via referral link
       if (isNew && arg) {
         const referrer = await findReferrer(db, arg);
         if (referrer && String(referrer.telegram_id) !== String(msg.from.id)) {
-          // Ensure referred_by is saved if trigger missed it
           if (user && !user.referred_by) {
             try {
               await db
@@ -134,6 +132,9 @@ export default async function handler(req, res) {
       const welcomeText = `🚀 <b>Welcome to HanuraCoin (HNR) Cloud Miner!</b> ⛏️
 
 Start cloud mining BEP20-based <b>$HNR Points</b> right from Telegram — 100% free! Just tap once every 3 hours to keep earning.
+
+🗓️ <b>UPCOMING LAUNCH:</b>
+Official <b>$HNR Token Launch &amp; Listing</b> is targeted for <b>Q1 2027</b>! Start mining early to maximize your airdrop allocation.
 
 👥 <b>INVITE FRIENDS &amp; FAMILY (REFER &amp; EARN):</b>
 Share your referral link with friends and family to unlock massive rewards:
