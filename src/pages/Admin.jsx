@@ -1,13 +1,13 @@
-import {useEffect,useState,useCallback} from 'react';import {Users,Pickaxe,BadgeCheck,Clock,Wallet,Lock,Plus,Trash2,Save,Search} from 'lucide-react';import {sb} from '../lib/supabase';import {Ico,Pill,stat,f} from '../components/ui.jsx';
+import {useEffect,useState,useCallback} from 'react';import {Users,Pickaxe,BadgeCheck,Clock,Wallet,Lock,Plus,Trash2,Save,Search} from 'lucide-react';import {sb} from '../lib/supabase';import {Ico,Pill,stat,f,toast,Toaster,ask,Prompt} from '../components/ui.jsx';
 const TABS=['Overview','Settings','Tasks','Ads','Machines','Deposits','Withdrawals','Users'];
 const KPI={users:[Users,'indigo'],active_miners:[Pickaxe,'emerald'],eligible:[BadgeCheck,'sky'],pending_deposits:[Clock,'amber'],usdt_deposited:[Wallet,'violet']};
 const Sw=({v,on})=><button type="button" onClick={()=>on(!v)} className={`w-10 h-6 rounded-full p-0.5 transition ${v?'bg-emerald-500':'bg-slate-300'}`}><span className={`block w-5 h-5 rounded-full bg-white shadow transition ${v?'translate-x-4':''}`}/></button>;
-export default function Admin(){
+function AdminInner(){
   const [pw,setPw]=useState(''),[ok,setOk]=useState(false),[tab,setTab]=useState('Overview');
   if(!ok) return <div className="min-h-screen grid place-items-center p-6"><div className="card p-6 space-y-4 w-full max-w-sm"><Ico i={Lock} c="indigo"/><h1 className="text-xl">Admin Console</h1>
-    <input type="password" className="input" placeholder="Admin password" onChange={e=>setPw(e.target.value)} onKeyDown={async e=>{if(e.key==='Enter'){const {data}=await sb.rpc('verify_admin_password',{pw});data?setOk(true):alert('Wrong password')}}}/>
-    <button onClick={async()=>{const {data}=await sb.rpc('verify_admin_password',{pw});data?setOk(true):alert('Wrong password')}} className="btn-primary w-full !py-2.5 !text-sm">Enter</button></div></div>;
-  const call=async(fn,a={})=>{const {data,error}=await sb.rpc(fn,{pw,...a});if(error){alert(error.message);return null}return data};
+    <input type="password" className="input" placeholder="Admin password" onChange={e=>setPw(e.target.value)} onKeyDown={async e=>{if(e.key==='Enter'){const {data}=await sb.rpc('verify_admin_password',{pw});data?setOk(true):toast('error','Wrong password','Please try again')}}}/>
+    <button onClick={async()=>{const {data}=await sb.rpc('verify_admin_password',{pw});data?setOk(true):toast('error','Wrong password','Please try again')}} className="btn-primary w-full !py-2.5 !text-sm">Enter</button></div></div>;
+  const call=async(fn,a={})=>{const {data,error}=await sb.rpc(fn,{pw,...a});if(error){toast('error','Request failed',error.message);return null}if(fn!=='admin_list')toast('success','Saved');return data};
   return <div className="min-h-screen max-w-4xl mx-auto p-4 space-y-4">
     <div className="card p-3 flex items-center gap-3"><span className="px-3 py-1 rounded-full bg-gradient-to-r from-indigo-600 to-blue-600 text-white text-sm font-extrabold">HNR Admin</span>
       <div className="flex gap-1 overflow-x-auto">{TABS.map(t=><button key={t} onClick={()=>setTab(t)} className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap ${tab===t?'bg-indigo-50 text-indigo-600':'text-slate-500 hover:bg-slate-50'}`}>{t}</button>)}</div></div>
@@ -33,7 +33,7 @@ function Panel({tab,call}){
   return <div className="space-y-3"><div className="relative"><Search size={14} className="absolute left-3 top-3.5 text-slate-400"/><input className="input !pl-9" placeholder="Search username / name / Telegram ID, press Enter" onKeyDown={e=>e.key==='Enter'&&setQ(e.target.value)}/></div>
     {d.map(u=><div key={u.id} className="card p-3 space-y-2 text-xs"><div className="flex items-center gap-2"><span className="font-bold text-sm">@{u.username||u.first_name}</span><span className="num text-slate-400">{u.telegram_id}</span>{u.eligible&&<Pill c="green">Eligible</Pill>}{u.banned&&<Pill c="rose">Banned</Pill>}</div>
       <p className="num text-slate-500">{f(u.points)} pts · ${f(u.usdt)} · {u.sessions_done} sessions · {u.verified_refs} refs</p>
-      <div className="flex gap-1.5"><button className="btn-soft" onClick={()=>{const v=prompt('Points ± ?');v&&adj(u,Number(v),0)}}>± Points</button><button className="btn-soft" onClick={()=>{const v=prompt('USDT ± ?');v&&adj(u,0,Number(v))}}>± USDT</button>
+      <div className="flex gap-1.5"><button className="btn-soft" onClick={()=>ask({title:'Adjust points (± amount)',input:true,onOk:v=>adj(u,Number(v),0)})}>± Points</button><button className="btn-soft" onClick={()=>ask({title:'Adjust USDT (± amount)',input:true,onOk:v=>adj(u,0,Number(v))})}>± USDT</button>
         <button className={u.banned?'btn-em':'btn-danger'} onClick={()=>adj(u,0,0,!u.banned)}>{u.banned?'Unban':'Ban'}</button></div></div>)}</div>;
 }
 function Form({row,skip=[],onSave}){
@@ -47,7 +47,7 @@ function Form({row,skip=[],onSave}){
 function Crud({rows,tbl,call,load,blank}){
   const [list,setList]=useState(rows);
   return <div className="space-y-3">{list.map((r,i)=><div key={r.id??'n'+i} className="card p-4 space-y-3"><Form row={r} skip={['id']} onSave={async x=>{await call('admin_upsert',{tbl,payload:x});load()}}/>
-    {r.id&&<button className="btn-danger" onClick={async()=>{if(confirm('Delete?')){await call('admin_delete',{tbl,rid:r.id});load()}}}><Trash2 size={13}/>Delete</button>}</div>)}
+    {r.id&&<button className="btn-danger" onClick={()=>ask({title:'Delete this item?',onOk:async()=>{await call('admin_delete',{tbl,rid:r.id});load()}})}><Trash2 size={13}/>Delete</button>}</div>)}
     <button onClick={()=>setList([...list,blank])} className="btn-soft"><Plus size={13}/>Add new</button></div>;
 }
 function Settings({d,call,reload}){
@@ -61,5 +61,7 @@ function Settings({d,call,reload}){
       <input className="input num" type="number" min="0" max="10" value={s.halving_stage} onChange={e=>setS({...s,halving_stage:e.target.value})}/>
       <button className="btn-primary" onClick={async()=>{await save('halving_mode');await save('halving_stage')}}><Save size={13}/>Save halving</button></div>
     <div className="card p-4 space-y-3"><p className="font-extrabold text-sm">Change Admin Password</p><input type="password" className="input" placeholder="Current password" onChange={e=>setO(e.target.value)}/><input type="password" className="input" placeholder="New password" onChange={e=>setN(e.target.value)}/>
-      <button className="btn-amber" onClick={async()=>{const {error}=await sb.rpc('change_admin_password',{old_pw:o,new_pw:n});alert(error?error.message:'Changed — reload and log in again')}}>Change password</button></div></div>;
+      <button className="btn-amber" onClick={async()=>{const {error}=await sb.rpc('change_admin_password',{old_pw:o,new_pw:n});error?toast('error','Could not change',error.message):toast('success','Password changed','Reload and log in again')}}>Change password</button></div></div>;
 }
+
+export default function Admin(){return <><Toaster/><Prompt/><AdminInner/></>}

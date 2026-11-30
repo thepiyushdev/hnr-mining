@@ -1,5 +1,5 @@
 import {useEffect,useState,useCallback} from 'react';import {Copy,Check,Coins,CircleDollarSign,Trophy,Zap,AlertTriangle,ArrowDownToLine,ArrowUpFromLine,Cpu} from 'lucide-react';
-import {sb} from '../lib/supabase';import {Ico,Pill,Bar,stat,f} from '../components/ui.jsx';
+import {sb} from '../lib/supabase';import {Ico,Pill,Bar,stat,f,Sk,toast,copyText} from '../components/ui.jsx';
 export default function Wallet(){
   const [p,setP]=useState(null),[addr,setAddr]=useState(''),[h,setH]=useState({d:[],w:[],m:[]}),[dep,setDep]=useState({amount:'',tx:'',from:''}),[wd,setWd]=useState({pts:'',wallet:''}),[busy,setBusy]=useState(false);
   const load=useCallback(async()=>{
@@ -7,10 +7,10 @@ export default function Wallet(){
     setP(a.data);setAddr(b.data||'');setH({d:d.data||[],w:w.data||[],m:m.data||[]})},[]);
   useEffect(()=>{load()},[load]);
   const deposit=async()=>{setBusy(true);const {data,error}=await sb.functions.invoke('verify-bep20-deposit',{body:{amount:Number(dep.amount),tx_hash:dep.tx.trim(),from_address:dep.from.trim()}});setBusy(false);
-    if(error){let m=error.message;try{m=(await error.context.json()).error}catch{}return alert(m)}
-    alert(data.status==='approved'?`Credited ${data.amount} USDT`:'Submitted — pending admin review');setDep({amount:'',tx:'',from:''});load()};
-  const withdraw=async()=>{const {error}=await sb.rpc('request_withdrawal',{pts:Number(wd.pts),wallet:wd.wallet.trim()});if(error)alert(error.message);else alert('Withdrawal requested');load()};
-  if(!p) return <p className="p-8 text-center text-slate-400 text-sm">Loading…</p>;
+    if(error){let m=error.message;try{m=(await error.context.json()).error}catch{}return toast('error','Deposit failed',m)}
+    data.status==='approved'?toast('success','Deposit credited',`+${data.amount} USDT added`):toast('warn','Deposit submitted','Pending admin review');setDep({amount:'',tx:'',from:''});load()};
+  const withdraw=async()=>{const {error}=await sb.rpc('request_withdrawal',{pts:Number(wd.pts),wallet:wd.wallet.trim()});if(error)toast('error','Withdrawal failed',error.message);else toast('success','Withdrawal requested','We will process it shortly');load()};
+  if(!p) return <div className="p-4 space-y-4"><div className="grid grid-cols-2 gap-3"><Sk c="h-24"/><Sk c="h-24"/></div><Sk c="h-44"/><Sk c="h-72"/><Sk c="h-52"/></div>;
   const fast=p.machines.length>0;
   return <div className="p-4 space-y-4">
     <div className="grid grid-cols-2 gap-3">
@@ -24,7 +24,7 @@ export default function Wallet(){
       {!fast&&<p className="text-[11px] text-slate-400 text-center">…or buy any machine ($1+) for instant Fast-Track</p>}</div>
     <div className="card p-4 space-y-3"><div className="flex items-center gap-3"><Ico i={ArrowDownToLine} c="emerald"/><p className="font-extrabold flex-1">Deposit USDT</p><Pill c="amber">BEP20 · BSC</Pill></div>
       <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center gap-2"><p className="num text-[11px] break-all flex-1 text-indigo-600">{addr}</p>
-        <button onClick={()=>{navigator.clipboard?.writeText(addr);alert('Address copied')}} className="btn-soft !p-2"><Copy size={14}/></button></div>
+        <button onClick={()=>copyText(addr,'Address copied')} className="btn-soft !p-2"><Copy size={14}/></button></div>
       <div className="rounded-xl bg-amber-50 border border-amber-200 p-2.5 flex gap-2 text-[11px] font-semibold text-amber-700"><AlertTriangle size={14} className="shrink-0"/>Send ONLY USDT on the BEP20 network. Other tokens/networks are lost.</div>
       <input className="input" placeholder="Your sending wallet (0x…)" value={dep.from} onChange={e=>setDep({...dep,from:e.target.value})}/>
       <input className="input num" placeholder="Amount (USDT)" type="number" value={dep.amount} onChange={e=>setDep({...dep,amount:e.target.value})}/>
