@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { sb } from '../lib/supabase';
 
+const DEFAULT_ZONE = '12387901';
 let cfg = null;
 
 export function useAds() {
@@ -8,43 +9,27 @@ export function useAds() {
 
   useEffect(() => {
     sb.from('ad_settings').select('*').limit(1).single().then(({ data }) => {
-      if (data) {
-        cfg = data;
-        // Inject SDK script dynamically if script_url exists
-        if (data.script_url && data.zone_id) {
-          const scriptId = 'monetag-sdk';
-          if (!document.getElementById(scriptId)) {
-            const s = document.createElement('script');
-            s.id = scriptId;
-            s.src = data.script_url;
-            s.setAttribute('data-zone', data.zone_id);
-            document.body.appendChild(s);
-          }
-        }
-      }
+      if (data) cfg = data;
     });
   }, []);
 
   const triggerRewardedAd = useCallback((actionType, onComplete) => {
-    // If ads are disabled globally or for this specific action, just complete
-    if (!cfg || !cfg.ads_enabled || cfg['ad_on_' + actionType] === false) {
+    if (cfg && (!cfg.ads_enabled || cfg['ad_on_' + actionType] === false)) {
       return onComplete();
     }
 
-    const zoneId = cfg.zone_id;
-    const adFunc = zoneId ? window[`show_${zoneId}`] : null;
+    const adFunc =
+      window[`show_${DEFAULT_ZONE}`] ||
+      (cfg?.zone_id ? window[`show_${cfg.zone_id}`] : null);
 
     if (typeof adFunc === 'function') {
-      try {
-        adFunc().then(onComplete).catch(() => onComplete());
-        return;
-      } catch (e) {
-        console.error("Ad trigger error:", e);
-      }
+      adFunc()
+        .then(() => onComplete())
+        .catch(() => onComplete());
+      return;
     }
 
-    // Fallback timer modal if script hasn't loaded yet
-    const waitTime = Number(cfg.cooldown_sec) || 3;
+    const waitTime = Number(cfg?.cooldown_sec) || 3;
     setModal(waitTime);
     let n = waitTime;
     const t = setInterval(() => {
