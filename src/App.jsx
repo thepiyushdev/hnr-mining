@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react';import {Home as HomeI,ListChecks,Zap,Users,Wallet,User} from 'lucide-react';
+import {useEffect,useState} from 'react';import {Home as HomeI,ListChecks,Zap,Users,Wallet,User,Pickaxe} from 'lucide-react';
 import {sb} from './lib/supabase';import {tg,telegramLogin} from './lib/tg';
 import Home from './pages/Home.jsx';import Tasks from './pages/Tasks.jsx';import Boost from './pages/Boost.jsx';
 import Refer from './pages/Refer.jsx';import WalletTab from './pages/Wallet.jsx';import Profile from './pages/Profile.jsx';import Admin from './pages/Admin.jsx';
@@ -7,25 +7,25 @@ export default function App(){
   if(location.pathname.startsWith('/admin')) return <Admin/>;
   const [status,setStatus]=useState('loading'),[tab,setTab]=useState('Home'),[st,setSt]=useState(null),[prof,setProf]=useState(false),[devId,setDevId]=useState('1001');
   const login=async b=>{try{await telegramLogin(b);setStatus('ready')}catch(e){alert(e.message);setStatus('fail')}};
-  useEffect(()=>{tg?.ready();tg?.expand();
+  useEffect(()=>{tg?.ready();tg?.expand();tg?.setHeaderColor?.('#ffffff');tg?.setBackgroundColor?.('#F4F6FB');
     if(tg?.initData) login({initData:tg.initData,start_param:tg.initDataUnsafe?.start_param});
     else setStatus(import.meta.env.DEV?'dev':'blocked')},[]);
-  if(status==='loading') return <p className="text-zinc-400 p-8 text-center">Connecting…</p>;
-  if(status==='blocked'||status==='fail') return <p className="text-zinc-400 p-8 text-center">Please open this app from Telegram.</p>;
-  if(status==='dev') return <div className="max-w-md mx-auto p-6 text-white space-y-3"><h1 className="text-emerald-400 font-bold">Dev Browser Login</h1>
-    <input value={devId} onChange={e=>setDevId(e.target.value)} className="w-full bg-black/40 p-2 rounded"/>
-    <button onClick={()=>login({dev_id:devId})} className="w-full py-2 rounded bg-emerald-500 text-black font-semibold">Login as Telegram ID</button></div>;
+  if(status==='loading') return <div className="min-h-screen grid place-items-center"><Pickaxe className="text-indigo-600 animate-bounce"/></div>;
+  if(status==='blocked'||status==='fail') return <p className="text-slate-500 p-8 text-center">Please open this app from Telegram.</p>;
+  if(status==='dev') return <div className="max-w-md mx-auto p-6"><div className="card p-5 space-y-3"><h1 className="text-indigo-600">Dev Browser Login</h1>
+    <input value={devId} onChange={e=>setDevId(e.target.value)} className="input"/>
+    <button onClick={()=>login({dev_id:devId})} className="btn-primary w-full">Login as Telegram ID</button></div></div>;
   const u=tg?.initDataUnsafe?.user;
-  return <div className="max-w-md mx-auto min-h-screen bg-obsidian text-white pb-20">
-    <header className="flex items-center justify-between p-4 border-b border-white/10">
-      <span className="font-bold text-emerald-400">HNR</span>
-      <span className="text-xs px-2 py-1 rounded-full bg-amber-400/20 text-amber-300">Halving {st?.stage??0}/10</span>
-      <button onClick={()=>setProf(true)} className="w-8 h-8 rounded-full bg-white/10 grid place-items-center overflow-hidden">
-        {u?.photo_url?<img src={u.photo_url} className="w-full h-full"/>:<User size={16}/>}</button>
+  return <div className="max-w-md mx-auto min-h-screen pb-28">
+    <header className="sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-white/80 backdrop-blur-xl border-b border-slate-200/70">
+      <span className="flex items-center gap-1.5 pl-1 pr-3 py-1 rounded-full bg-gradient-to-r from-indigo-600 to-blue-600 text-white text-sm font-extrabold shadow-md shadow-indigo-500/25"><span className="w-6 h-6 rounded-full bg-white/20 grid place-items-center"><Pickaxe size={13}/></span>HNR</span>
+      <span className="pill bg-amber-50 text-amber-600 border border-amber-200 !text-[11px] !px-3 !py-1">🔥 Stage {st?.stage??0}/10</span>
+      <button onClick={()=>setProf(true)} className="w-9 h-9 rounded-full bg-indigo-50 text-indigo-600 grid place-items-center overflow-hidden ring-2 ring-white shadow">
+        {u?.photo_url?<img src={u.photo_url} className="w-full h-full object-cover"/>:<User size={16}/>}</button>
     </header>
-    {tab==='Home'&&<Home onState={setSt}/>}{tab==='Tasks'&&<Tasks/>}{tab==='Boost'&&<Boost/>}{tab==='Refer'&&<Refer/>}{tab==='Wallet'&&<WalletTab/>}
+    {tab==='Home'&&<Home onState={setSt}/>}{tab==='Tasks'&&<Tasks/>}{tab==='Boost'&&<Boost go={setTab}/>}{tab==='Refer'&&<Refer/>}{tab==='Wallet'&&<WalletTab/>}
     {prof&&<Profile onClose={()=>setProf(false)}/>}
-    <nav className="fixed bottom-0 inset-x-0 max-w-md mx-auto grid grid-cols-5 bg-black/80 backdrop-blur border-t border-white/10">
-      {tabs.map(([n,I])=><button key={n} onClick={()=>setTab(n)} className={`py-3 flex flex-col items-center text-[10px] ${tab===n?'text-emerald-400':'text-zinc-500'}`}><I size={18}/>{n}</button>)}
+    <nav className="fixed bottom-3 left-3 right-3 max-w-md mx-auto z-30 grid grid-cols-5 gap-1 p-1.5 rounded-2xl bg-white/95 backdrop-blur border border-slate-200 shadow-[0_10px_30px_-8px_rgba(15,23,42,.2)]">
+      {tabs.map(([n,I])=><button key={n} onClick={()=>setTab(n)} className={`py-2 rounded-xl flex flex-col items-center gap-0.5 text-[10px] font-bold transition ${tab===n?'bg-indigo-50 text-indigo-600':'text-slate-400'}`}><I size={19}/>{n}</button>)}
     </nav></div>;
 }

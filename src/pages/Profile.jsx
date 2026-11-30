@@ -1,10 +1,15 @@
-import {useEffect,useState} from 'react';import {X} from 'lucide-react';import {sb} from '../lib/supabase';import {tg} from '../lib/tg';
+import {useEffect,useState} from 'react';import {X,User,LogOut,BadgeCheck,Clock} from 'lucide-react';import {sb} from '../lib/supabase';import {tg} from '../lib/tg';import {Pill} from '../components/ui.jsx';
 export default function Profile({onClose}){
   const [p,setP]=useState(null);useEffect(()=>{sb.rpc('get_profile').then(({data})=>setP(data))},[]);
-  const row=(a,b)=><div className="flex justify-between text-sm"><span className="text-zinc-400">{a}</span><span>{b}</span></div>;
-  return <div className="fixed inset-0 z-40 bg-black/70 flex items-end" onClick={onClose}><div className="max-w-md mx-auto w-full glass bg-zinc-900 p-5 space-y-3 rounded-b-none" onClick={e=>e.stopPropagation()}>
-    <div className="flex justify-between"><p className="font-bold text-emerald-400">{p?.first_name||'Profile'} {p?.username&&`@${p.username}`}</p><button onClick={onClose}><X size={18}/></button></div>
-    {p&&<>{row('Telegram ID',p.telegram_id)}{row('Eligibility',p.eligible?'✅ Eligible':'⏳ In progress')}{row('Total sessions',p.sessions_done)}{row('Verified referrals',p.verified_refs)}
-    {row('Active machines',p.machines.length?p.machines.map(m=>m.name).join(', '):'None')}</>}
-    <button onClick={async()=>{await sb.auth.signOut();tg?.close?tg.close():location.reload()}} className="w-full py-2 rounded bg-white/10 text-sm">Sign out</button></div></div>;
+  const photo=tg?.initDataUnsafe?.user?.photo_url||p?.avatar_url;
+  return <div className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm flex items-end" onClick={onClose}>
+    <div className="max-w-md mx-auto w-full bg-white rounded-t-3xl p-5 space-y-4 shadow-2xl" onClick={e=>e.stopPropagation()}>
+      <div className="w-10 h-1 rounded-full bg-slate-200 mx-auto"/>
+      <div className="flex items-center gap-3"><span className="w-14 h-14 rounded-full bg-indigo-50 text-indigo-600 grid place-items-center overflow-hidden ring-4 ring-indigo-100">{photo?<img src={photo} className="w-full h-full object-cover"/>:<User/>}</span>
+        <div className="flex-1"><p className="font-extrabold">{p?.first_name||'Profile'}</p><p className="text-xs text-slate-400">{p?.username&&`@${p.username} · `}ID <span className="num">{p?.telegram_id}</span></p></div>
+        <button onClick={onClose} className="btn-soft !p-2"><X size={16}/></button></div>
+      {p&&<><Pill c={p.eligible?'green':'amber'}>{p.eligible?<><BadgeCheck size={12}/>Eligible for Top 20,000</>:<><Clock size={12}/>Eligibility in progress</>}</Pill>
+      <div className="grid grid-cols-3 gap-2">{[['Sessions',p.sessions_done],['Verified refs',p.verified_refs],['Machines',p.machines.length]].map(([l,v])=><div key={l} className="rounded-xl bg-slate-50 p-3 text-center"><p className="num text-lg font-bold">{v}</p><p className="text-[10px] text-slate-400 font-semibold">{l}</p></div>)}</div>
+      <div><p className="lbl mb-1.5">Active machines</p><div className="flex flex-wrap gap-1.5">{p.machines.length?p.machines.map((m,i)=><Pill key={i} c="indigo">{m.name} +{m.boost}%</Pill>):<span className="text-xs text-slate-400">None yet</span>}</div></div></>}
+      <button onClick={async()=>{await sb.auth.signOut();tg?.close?tg.close():location.reload()}} className="btn-soft w-full !py-2.5"><LogOut size={14}/>Sign out</button></div></div>;
 }
