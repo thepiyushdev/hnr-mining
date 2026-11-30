@@ -8,22 +8,19 @@ const {
   SUPABASE_SERVICE_ROLE_KEY,
 } = process.env;
 
-const GROUP_URL = 'https://t.me/hanuracoin';
-
 const kb = (refLink) => {
-  const row2 = [{ text: '📢 Join Official Group', url: GROUP_URL }];
+  const inline_keyboard = [
+    [{ text: '⛏️ Launch HNR Miner', web_app: { url: WEBAPP_URL } }],
+  ];
   if (refLink) {
-    row2.push({
-      text: '👥 Invite Friends',
-      url: `https://t.me/share/url?url=${encodeURIComponent(refLink)}&text=${encodeURIComponent('🚀 Mine HanuraCoin (HNR) for free on Telegram! Tap to start:')}`,
-    });
+    inline_keyboard.push([
+      {
+        text: '👥 Invite Friends',
+        url: `https://t.me/share/url?url=${encodeURIComponent(refLink)}&text=${encodeURIComponent('🚀 Mine HanuraCoin (HNR) for free on Telegram! Tap to start:')}`,
+      },
+    ]);
   }
-  return {
-    inline_keyboard: [
-      [{ text: '⛏️ Launch HNR Miner', web_app: { url: WEBAPP_URL } }],
-      row2,
-    ],
-  };
+  return { inline_keyboard };
 };
 
 async function sendMessage(chat_id, text, reply_markup) {
@@ -82,10 +79,6 @@ export default async function handler(req, res) {
       const welcomeText = `🚀 <b>Welcome to HanuraCoin (HNR) Cloud Miner!</b> ⛏️
 
 Start cloud mining BEP20-based <b>$HNR Points</b> right from Telegram — 100% free! Just tap once every 3 hours to keep earning.
-
-📢 <b>OFFICIAL ANNOUNCEMENTS:</b>
-Join our <b>Official Community Group</b> so you never miss important updates, airdrop snapshots, listing news, or bonus events!
-👉 <a href="${GROUP_URL}">Join @hanuracoin</a>
 
 👥 <b>INVITE FRIENDS &amp; FAMILY (REFER &amp; EARN):</b>
 Share your referral link with friends and family to unlock massive rewards:
