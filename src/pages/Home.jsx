@@ -6,7 +6,7 @@ const MSG={start_mining:['Mining started','Your 3-hour countdown is live'],time_
 const R=88,C=2*Math.PI*R;
 // Precision reactor: tick ring + progress arc + metallic core button. Emerald only while mining.
 function Reactor({prog,running,done,hms,onClick}){
-  const on=running||done,col=running?'#10B981':'#F5B041',lit=Math.round(prog*72);
+  const on=running||done,col=running?'#10B981':'#27ECAB',lit=Math.round(prog*72);
   return <div className="relative w-56 h-56 mx-auto">
     <svg viewBox="0 0 220 220" className="absolute inset-0 w-full h-full pointer-events-none" fill="none">
       {Array.from({length:72},(_,i)=><line key={i} x1="110" y1="3" x2="110" y2={i%6===0?13:8} transform={`rotate(${i*5} 110 110)`}

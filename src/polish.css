@@ -1,6 +1,6 @@
 /* Matte dark polish layer — pure CSS, lightweight for Telegram WebView */
 html{-webkit-tap-highlight-color:transparent;color-scheme:dark}
-::selection{background:rgba(245,176,65,.3)}
+::selection{background:rgba(16, 185, 129, .3)}
 .lucide{stroke-width:1.75}
 .num{font-feature-settings:"tnum" 1,"zero" 0}
 .card{transition:border-color .2s ease}
@@ -14,3 +14,14 @@ html{-webkit-tap-highlight-color:transparent;color-scheme:dark}
 }
 @media (hover:hover){.card:hover{border-color:rgba(255,255,255,.14)}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+adsgram-task {
+  display: block;
+  width: 100%;
+  --adsgram-task-font-size: 13px;
+  --adsgram-task-icon-size: 42px;
+  --adsgram-task-icon-title-gap: 12px;
+  --adsgram-task-icon-border-radius: 10px;
+  --adsgram-task-button-width: 78px;
+  color: #f8fafc;
+}

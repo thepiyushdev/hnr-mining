@@ -46,7 +46,7 @@ function Sheet({onClose}){
   const live=[true,users>=5000,vm>=GOAL,false];
   return <div className="fixed inset-0 z-[60] bg-canvas overflow-y-auto animate-fade">
     <div className="max-w-md mx-auto pb-10">
-      <div className="sticky top-0 z-10 flex items-center gap-3 px-4 py-3 bg-[#0D1017]/85 backdrop-blur-xl border-b border-white/[0.08]">
+      <div className="sticky top-0 z-10 flex items-center gap-3 px-4 py-3 bg-[#101012]/85 backdrop-blur-xl border-b border-white/[0.08]">
         <Ico i={Route} c="indigo"/><div className="flex-1"><p className="font-extrabold leading-tight">Roadmap & Airdrop Info</p><p className="text-[11px] text-slate-400">Everything about HanuraCoin ($HNR)</p></div>
         <button onClick={onClose} className="btn-soft !p-2"><X size={16}/></button></div>
       <div className="p-4 space-y-4">
@@ -86,7 +86,7 @@ export default function RoadmapCard(){
   const [open,setOpen]=useState(false);
   return <>
     <button onClick={()=>setOpen(true)} className="card w-full p-4 flex items-center gap-3 text-left active:scale-[.98] transition">
-      <span className="w-11 h-11 rounded-xl border border-gold/30 bg-amber-50 text-gold grid place-items-center"><Route size={20}/></span>
+      <span className="w-11 h-11 rounded-xl border border-gold/30 bg-emerald-50 text-gold grid place-items-center"><Route size={20}/></span>
       <div className="flex-1"><p className="font-extrabold text-sm">Roadmap & Airdrop Info</p><p className="text-[11px] text-slate-400">Timeline · eligibility · FAQ</p></div>
       <Pill c="amber">Q1 2027</Pill><ChevronRight size={16} className="text-slate-300"/></button>
     {open&&<Sheet onClose={()=>setOpen(false)}/>}</>;

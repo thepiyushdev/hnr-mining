@@ -9,7 +9,7 @@ function AdminInner(){
     <button onClick={async()=>{const {data}=await sb.rpc('verify_admin_password',{pw});data?setOk(true):toast('error','Wrong password','Please try again')}} className="btn-primary w-full !py-2.5 !text-sm">Enter</button></div></div>;
   const call=async(fn,a={})=>{const {data,error}=await sb.rpc(fn,{pw,...a});if(error){toast('error','Request failed',error.message);return null}if(fn!=='admin_list')toast('success','Saved');return data};
   return <div className="min-h-screen max-w-4xl mx-auto p-4 space-y-4">
-    <div className="card p-3 flex items-center gap-3"><span className="px-3 py-1 rounded-lg border border-gold/30 bg-amber-50 text-gold text-sm font-bold">HNR Admin</span>
+    <div className="card p-3 flex items-center gap-3"><span className="px-3 py-1 rounded-lg border border-gold/30 bg-emerald-50 text-gold text-sm font-bold">HNR Admin</span>
       <div className="flex gap-1 overflow-x-auto">{TABS.map(t=><button key={t} onClick={()=>setTab(t)} className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap ${tab===t?'bg-indigo-50 text-indigo-600':'text-slate-500 hover:bg-slate-50'}`}>{t}</button>)}</div></div>
     <Panel key={tab} tab={tab} call={call}/></div>;
 }

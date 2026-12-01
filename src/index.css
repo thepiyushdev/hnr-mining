@@ -6,12 +6,12 @@
 @layer components{
   .card{@apply bg-surface border border-white/[0.08] rounded-2xl}
   .btn{@apply inline-flex items-center justify-center gap-1.5 rounded-xl font-semibold text-xs px-3 py-2.5 transition active:scale-[.97] disabled:opacity-35 disabled:active:scale-100}
-  .btn-primary{@apply btn bg-gold text-[#0B0D12] hover:bg-gold-soft}
+  .btn-primary{@apply btn bg-gold text-[#0D0D0E] hover:bg-gold-soft}
   .btn-em{@apply btn bg-emerald-500 text-[#04110C] hover:bg-emerald-400}
-  .btn-amber{@apply btn bg-amber-50 text-amber-600 border border-amber-200 hover:bg-amber-100}
+  .btn-amber{@apply btn bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-100}
   .btn-soft{@apply btn bg-white/[0.04] text-slate-700 border border-white/[0.08] hover:bg-white/[0.07]}
   .btn-danger{@apply btn bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100}
-  .input{@apply w-full bg-[#0D1017] border border-white/[0.08] rounded-xl px-3 py-2.5 text-sm text-ink placeholder:text-slate-400 outline-none focus:border-gold/60}
+  .input{@apply w-full bg-[#101012] border border-white/[0.08] rounded-xl px-3 py-2.5 text-sm text-ink placeholder:text-slate-400 outline-none focus:border-gold/60}
   .pill{@apply inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider border border-white/[0.06]}
   .lbl{@apply text-[10px] font-medium uppercase tracking-wider text-muted}
   .num{@apply font-mono tabular-nums}

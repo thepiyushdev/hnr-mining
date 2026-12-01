@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react';import {Check,XCircle,AlertTriangle,CheckCircle2} from 'lucide-react';import {tg} from '../lib/tg';
-const T={indigo:'bg-indigo-50 text-indigo-600',emerald:'bg-emerald-50 text-emerald-600',amber:'bg-amber-50 text-amber-600',sky:'bg-sky-50 text-sky-600',rose:'bg-rose-50 text-rose-600',slate:'bg-white/[0.05] text-slate-600',violet:'bg-violet-50 text-violet-600'};
-const P={green:'bg-emerald-50 text-emerald-600',amber:'bg-amber-50 text-amber-600',indigo:'bg-amber-50 text-amber-600',slate:'bg-white/[0.04] text-slate-500',rose:'bg-rose-50 text-rose-600'};
+const T={indigo:'bg-indigo-50 text-indigo-600',emerald:'bg-emerald-50 text-emerald-600',amber:'bg-emerald-50 text-emerald-600',sky:'bg-sky-50 text-sky-600',rose:'bg-rose-50 text-rose-600',slate:'bg-white/[0.05] text-slate-600',violet:'bg-violet-50 text-violet-600'};
+const P={green:'bg-emerald-50 text-emerald-600',amber:'bg-emerald-50 text-emerald-600',indigo:'bg-emerald-50 text-emerald-600',slate:'bg-white/[0.04] text-slate-500',rose:'bg-rose-50 text-rose-600'};
 const B={indigo:'bg-gold',emerald:'bg-emerald-500',amber:'bg-gold'};
 export const f=n=>Number(n||0).toLocaleString(undefined,{maximumFractionDigits:2});
 export const Ico=({i:I,c='indigo',s=18})=><span className={`w-9 h-9 shrink-0 rounded-xl grid place-items-center border border-white/[0.06] ${T[c]}`}><I size={s} strokeWidth={1.75}/></span>;
@@ -13,7 +13,7 @@ export const Sk=({c=''})=><div className={`animate-pulse rounded-2xl bg-white/[0
 export const haptic=k=>{try{tg?.HapticFeedback?.notificationOccurred(k)}catch{}};
 
 // ---------- Toasts ----------
-const TM={success:{I:Check,bg:'bg-emerald-50 text-emerald-600',bar:'bg-emerald-500',h:'success'},warn:{I:AlertTriangle,bg:'bg-amber-50 text-amber-600',bar:'bg-gold',h:'warning'},error:{I:XCircle,bg:'bg-rose-50 text-rose-600',bar:'bg-rose-500',h:'error'}};
+const TM={success:{I:Check,bg:'bg-emerald-50 text-emerald-600',bar:'bg-emerald-500',h:'success'},warn:{I:AlertTriangle,bg:'bg-emerald-50 text-emerald-600',bar:'bg-gold',h:'warning'},error:{I:XCircle,bg:'bg-rose-50 text-rose-600',bar:'bg-rose-500',h:'error'}};
 let L=[];const subs=new Set();const push=()=>subs.forEach(s=>s(L));
 export const toast=(type,title,sub)=>{const t={id:Math.random(),type,title,sub};L=[...L,t].slice(-3);push();haptic((TM[type]||TM.success).h);
   setTimeout(()=>{L=L.filter(x=>x.id!==t.id);push()},3200)};
@@ -21,7 +21,7 @@ export const copyText=async(text,title='Copied')=>{try{await navigator.clipboard
 export function Toaster(){
   const [l,setL]=useState(L);useEffect(()=>{subs.add(setL);return()=>subs.delete(setL)},[]);
   return <div className="fixed top-3 inset-x-3 max-w-md mx-auto z-[70] space-y-2 pointer-events-none">{l.map(t=>{const m=TM[t.type]||TM.success;return(
-    <div key={t.id} className="animate-slide-down pointer-events-auto relative overflow-hidden rounded-xl bg-[#151924]/95 backdrop-blur-xl border border-white/[0.08] p-3 flex items-center gap-3">
+    <div key={t.id} className="animate-slide-down pointer-events-auto relative overflow-hidden rounded-xl bg-[#19191C]/95 backdrop-blur-xl border border-white/[0.08] p-3 flex items-center gap-3">
       <span className={`w-8 h-8 shrink-0 rounded-lg grid place-items-center border border-white/[0.06] ${m.bg}`}><m.I size={16} strokeWidth={1.75}/></span>
       <div className="min-w-0 flex-1"><p className="text-[13px] font-semibold leading-tight">{t.title}</p>{t.sub&&<p className="text-[11px] text-muted truncate">{t.sub}</p>}</div>
       <span className={`absolute bottom-0 left-0 h-px animate-toast-bar ${m.bar}`}/></div>)})}</div>;
@@ -36,7 +36,7 @@ export function Celebrate(){
   return <div className="fixed inset-0 z-[80] bg-black/70 backdrop-blur-sm grid place-items-center p-6 animate-fade" onClick={()=>setC(null)}>
     <div className="relative overflow-hidden w-full max-w-xs rounded-2xl bg-surface border border-white/[0.08] p-6 text-center animate-pop" onClick={e=>e.stopPropagation()}>
       <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold to-transparent"/>
-      <div className="mx-auto w-14 h-14 rounded-2xl border border-gold/30 bg-amber-50 text-gold grid place-items-center"><CheckCircle2 size={26} strokeWidth={1.75}/></div>
+      <div className="mx-auto w-14 h-14 rounded-2xl border border-gold/30 bg-emerald-50 text-gold grid place-items-center"><CheckCircle2 size={26} strokeWidth={1.75}/></div>
       <p className="lbl mt-4">{c.title}</p>
       <p className="num text-3xl font-bold text-ink mt-1">{c.value}</p>
       <p className="text-xs text-muted mt-1">{c.sub}</p>
@@ -46,12 +46,12 @@ export function Celebrate(){
 // ---------- HNR emblem (splash): precision coin, slow tick ring ----------
 export const Coin=({size=120})=><div className="relative" style={{width:size,height:size}}>
   <svg className="absolute inset-0 animate-spin-slow" viewBox="0 0 120 120" fill="none">
-    {Array.from({length:60},(_,i)=><line key={i} x1="60" y1="2" x2="60" y2={i%5===0?10:6} stroke={i%5===0?'#F5B041':'#ffffff'} strokeOpacity={i%5===0?.9:.18} strokeWidth="1" transform={`rotate(${i*6} 60 60)`}/>)}</svg>
+    {Array.from({length:60},(_,i)=><line key={i} x1="60" y1="2" x2="60" y2={i%5===0?10:6} stroke={i%5===0?'#27ECAB':'#ffffff'} strokeOpacity={i%5===0?.9:.18} strokeWidth="1" transform={`rotate(${i*6} 60 60)`}/>)}</svg>
   <svg className="absolute inset-0 animate-coin-pulse" viewBox="0 0 120 120" fill="none">
-    <defs><radialGradient id="cm" cx=".3" cy=".25" r=".9"><stop offset="0" stopColor="#262C3B"/><stop offset="1" stopColor="#0D1017"/></radialGradient></defs>
-    <circle cx="60" cy="60" r="44" fill="url(#cm)" stroke="#F5B041" strokeOpacity=".7" strokeWidth="1.5"/>
+    <defs><radialGradient id="cm" cx=".3" cy=".25" r=".9"><stop offset="0" stopColor="#262C3B"/><stop offset="1" stopColor="#101012"/></radialGradient></defs>
+    <circle cx="60" cy="60" r="44" fill="url(#cm)" stroke="#27ECAB" strokeOpacity=".7" strokeWidth="1.5"/>
     <circle cx="60" cy="60" r="37" stroke="#fff" strokeOpacity=".08"/>
-    <path d="M48 44v32M72 44v32M48 60h24" stroke="#F5B041" strokeWidth="5" strokeLinecap="round"/></svg></div>;
+    <path d="M48 44v32M72 44v32M48 60h24" stroke="#27ECAB" strokeWidth="5" strokeLinecap="round"/></svg></div>;
 
 // ---------- Themed confirm / prompt ----------
 const asubs=new Set();
