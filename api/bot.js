@@ -166,7 +166,7 @@ export default async function handler(req, res) {
 
         await sendMessage(
           validReferrer.telegram_id,
-          `⏳ <b>Your Referral is Pending!</b>\n\n👤 <b>Invited User:</b> ${inviteeName}\n\nVerify hone ke baad (1st 3-hour session claim karte hi) ye referral count ho jayega aur aapko <b>+500 HNR Points</b> + <b>10% Lifetime Commission</b> mil jayega! 🚀`
+          `⏳ <b>Your Referral is Pending!</b>\n\n👤 <b>Invited User:</b> ${inviteeName}\n\nOnce verified (as soon as they claim their first 3-hour mining session), this referral will be confirmed and you will receive <b>+500 HNR Points + 10% Lifetime Commission</b>! 🚀`
         );
       }
 
