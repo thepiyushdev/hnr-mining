@@ -1,20 +1,28 @@
-import {useEffect,useState} from 'react';import {Copy,Share2,Gift,Users,BadgeCheck,Percent} from 'lucide-react';import {sb} from '../lib/supabase';import {refLink,shareRef} from '../lib/tg';import {Ico,Pill,Sk,copyText} from '../components/ui.jsx';
+import {useEffect,useState} from 'react';import {Copy,Share2,Gift,Users,BadgeCheck,Percent,Link2,Pickaxe,Coins} from 'lucide-react';import {sb} from '../lib/supabase';import {refLink,shareRef} from '../lib/tg';import {Ico,Pill,Sk,Sec,copyText} from '../components/ui.jsx';
 export default function Refer(){
   const [p,setP]=useState(null);useEffect(()=>{sb.rpc('get_profile').then(({data})=>setP(data))},[]);
-  if(!p) return <div className="p-4 space-y-3"><Sk c="h-40"/><Sk c="h-28"/><div className="grid grid-cols-2 gap-3"><Sk c="h-16"/><Sk c="h-16"/></div><Sk c="h-32"/></div>;const link=refLink(p.ref_code);
-  return <div className="p-4 space-y-3">
-    <div className="card relative overflow-hidden p-4 space-y-3"><span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent"/>
-      <p className="lbl">Referral program</p><h2 className="text-lg">Invite friends, earn on every session</h2>
-      <div className="grid grid-cols-2 gap-2">
-        <div className="rounded-xl bg-white border border-slate-200/80 p-3"><Gift size={15} className="text-gold mb-1.5"/><p className="num text-xl font-bold">500</p><p className="lbl">Pts bonus</p></div>
-        <div className="rounded-xl bg-white border border-slate-200/80 p-3"><Percent size={15} className="text-gold mb-1.5"/><p className="num text-xl font-bold">10%</p><p className="lbl">Lifetime commission</p></div></div>
-      <p className="text-[11px] text-muted">Rewards unlock once your friend completes and claims their 1st 3-hour session (Verified).</p></div>
-    <div className="card p-3 space-y-3"><div className="rounded-xl bg-white border border-slate-200/80 p-3"><p className="lbl mb-1">Your referral link</p><p className="num text-[11px] break-all text-gold">{link}</p></div>
+  if(!p) return <div className="p-4 space-y-3.5"><Sk c="h-52"/><Sk c="h-32"/><div className="grid grid-cols-2 gap-3"><Sk c="h-20"/><Sk c="h-20"/></div><Sk c="h-36"/></div>;const link=refLink(p.ref_code);
+  return <div className="p-4 space-y-3.5">
+    <div className="relative overflow-hidden rounded-3xl p-5 text-white bg-gradient-to-br from-emerald-600 to-emerald-800 shadow-hero">
+      <span className="absolute inset-0 opacity-[.08]" style={{backgroundImage:'repeating-linear-gradient(135deg,#fff 0 1px,transparent 1px 16px)'}}/>
+      <span className="absolute -right-12 -top-12 w-44 h-44 rounded-full border border-white/10"/>
+      <p className="relative text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-100/80">Referral program</p>
+      <h2 className="relative text-xl leading-snug mt-2 !text-white">Invite friends.<br/>Earn on every session.</h2>
+      <div className="relative grid grid-cols-2 gap-2.5 mt-5">
+        <div className="rounded-2xl bg-white/[0.12] border border-white/[0.15] p-3"><Gift size={16} className="text-emerald-100"/><p className="num text-2xl font-bold mt-2">+500</p><p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-100/80">HNR bonus</p></div>
+        <div className="rounded-2xl bg-white/[0.12] border border-white/[0.15] p-3"><Percent size={16} className="text-emerald-100"/><p className="num text-2xl font-bold mt-2">10%</p><p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-100/80">Lifetime commission</p></div></div>
+    </div>
+    <div className="card p-4 space-y-3">
+      <div className="inset p-3"><p className="lbl mb-1.5 flex items-center gap-1"><Link2 size={11}/>Your referral link</p><p className="num text-[11px] break-all text-emerald-700 leading-relaxed">{link}</p></div>
       <div className="grid grid-cols-3 gap-2"><button onClick={()=>copyText(link,'Referral link copied')} className="btn-soft"><Copy size={14}/>Copy</button>
         <button onClick={()=>shareRef(p.ref_code)} className="btn-primary col-span-2"><Share2 size={14}/>Share on Telegram</button></div></div>
-    <div className="grid grid-cols-2 gap-3"><div className="card p-3 flex items-center gap-3"><Ico i={Users} c="indigo"/><div><p className="num text-xl font-bold">{p.referrals.length}</p><p className="lbl">Total invited</p></div></div>
-      <div className="card p-3 flex items-center gap-3"><Ico i={BadgeCheck} c="emerald"/><div><p className="num text-xl font-bold">{p.verified_refs}</p><p className="lbl">Verified</p></div></div></div>
-    <div className="card divide-y divide-slate-100">{p.referrals.length===0&&<p className="p-6 text-center text-sm text-muted">No invites yet — share your link.</p>}
-      {p.referrals.map((r,i)=><div key={i} className="p-3 flex items-center gap-3"><span className="w-9 h-9 rounded-lg bg-slate-100/90 border border-slate-200/80 text-slate-600 grid place-items-center font-semibold text-sm">{(r.name||'U')[0].toUpperCase()}</span>
-        <span className="flex-1 text-sm font-medium">{r.name}</span><Pill c={r.verified?'green':'amber'}>{r.verified?'Verified':'Pending'}</Pill></div>)}</div></div>;
+    <div className="card p-4 space-y-3"><Sec i={Pickaxe} t="How it works"/>
+      {[[Share2,'Share your link','Send it to friends or post it in your groups.'],[Pickaxe,'Friend mines','They join and claim their first 3-hour session.'],[Coins,'You earn','Get +500 HNR once verified, plus 10% of their mining for life.']].map(([I,t,d],i)=><div key={t} className="flex items-start gap-3">
+        <span className="w-6 h-6 shrink-0 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-700 grid place-items-center num text-[11px] font-bold">{i+1}</span>
+        <div><p className="text-[13px] font-semibold leading-tight">{t}</p><p className="text-[11px] text-slate-500 mt-0.5">{d}</p></div></div>)}</div>
+    <div className="grid grid-cols-2 gap-3"><div className="card p-3.5 flex items-center gap-3"><Ico i={Users}/><div><p className="num text-xl font-bold leading-none">{p.referrals.length}</p><p className="lbl mt-1.5">Total invited</p></div></div>
+      <div className="card p-3.5 flex items-center gap-3"><Ico i={BadgeCheck}/><div><p className="num text-xl font-bold leading-none">{p.verified_refs}</p><p className="lbl mt-1.5">Verified</p></div></div></div>
+    <div className="card divide-y divide-slate-100 overflow-hidden">{p.referrals.length===0&&<p className="p-6 text-center text-sm text-slate-400">No invites yet — share your link to get started.</p>}
+      {p.referrals.map((r,i)=><div key={i} className="p-3.5 flex items-center gap-3"><span className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 text-slate-600 grid place-items-center font-semibold text-sm">{(r.name||'U')[0].toUpperCase()}</span>
+        <span className="flex-1 text-sm font-medium truncate">{r.name}</span><Pill c={r.verified?'green':'amber'}>{r.verified?'Verified':'Pending'}</Pill></div>)}</div></div>;
 }

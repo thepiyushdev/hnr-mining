@@ -1,10 +1,11 @@
-import {useEffect,useState,useCallback} from 'react';import {Zap,Plus,Cpu,Check,Crown,Server,RefreshCw} from 'lucide-react';
+import {useEffect,useState,useCallback} from 'react';import {Zap,Plus,Cpu,Check,Crown,Server,RefreshCw,Layers} from 'lucide-react';
 import {sb} from '../lib/supabase';import {Ico,f,Sk,toast,celebrate} from '../components/ui.jsx';
+/* Hardware tiers: differentiated with slate -> emerald accents, no gradients. */
 const TI={
-  STARTER:{I:Cpu,tone:'slate',badge:'bg-slate-100/90 text-slate-600',bar:'bg-white/20',pct:'text-ink',ring:''},
-  POPULAR:{I:Zap,tone:'indigo',badge:'bg-emerald-50 text-emerald-600',bar:'bg-gold/50',pct:'text-gold',ring:'!border-gold/40'},
-  PRO:{I:Server,tone:'indigo',badge:'bg-emerald-50 text-emerald-600',bar:'bg-gold/70',pct:'text-gold',ring:''},
-  WHALE:{I:Crown,tone:'indigo',badge:'bg-gold text-white',bar:'bg-gold',pct:'text-gold',ring:'!border-gold/50'}};
+  STARTER:{I:Cpu,bar:'bg-slate-300',badge:'bg-slate-100 text-slate-600 border-slate-200',tile:'slate',ring:''},
+  POPULAR:{I:Zap,bar:'bg-emerald-300',badge:'bg-emerald-50 text-emerald-700 border-emerald-200',tile:'emerald',ring:'!border-emerald-300'},
+  PRO:{I:Server,bar:'bg-emerald-500',badge:'bg-emerald-100 text-emerald-800 border-emerald-200',tile:'emerald',ring:''},
+  WHALE:{I:Crown,bar:'bg-emerald-700',badge:'bg-emerald-700 text-white border-emerald-700',tile:'emerald',ring:'!border-emerald-400'}};
 const tierOf=p=>p<3?'STARTER':p<5?'POPULAR':p<25?'PRO':'WHALE';
 export default function Boost({go}){
   const [arm,setArm]=useState(null),[ms,setMs]=useState([]),[p,setP]=useState(null),[s,setS]=useState(null),[loaded,setLoaded]=useState(false),[err,setErr]=useState(null);
@@ -21,31 +22,34 @@ export default function Boost({go}){
     setArm(null);const {error}=await sb.rpc('buy_machine',{mid:m.id});if(error)return toast('error','Purchase failed',error.message);
     celebrate({title:'Machine activated',value:'+'+m.boost_pct+'%',sub:m.name+' · permanent boost'});load()};
   const owned=n=>p?.machines?.filter(x=>x.name===n).length||0;
-  if(!loaded) return <div className="p-4 space-y-3"><Sk c="h-28"/><Sk c="h-44"/><Sk c="h-44"/><Sk c="h-44"/></div>;
+  if(!loaded) return <div className="p-4 space-y-3.5"><Sk c="h-32"/><Sk c="h-56"/><Sk c="h-56"/><Sk c="h-56"/></div>;
   const base=Number(s?.rate||0),mb=Number(s?.machine_boost||0);
-  return <div className="p-4 space-y-3">
-    <div className="card p-4 space-y-3">
-      <div className="grid grid-cols-2 gap-3"><div><p className="lbl">Permanent multiplier</p><p className="num text-3xl font-bold text-gold mt-1">+{mb}%</p></div>
-        <div className="text-right"><p className="lbl">USDT balance</p><p className="num text-3xl font-bold mt-1">{f(p?.usdt)}</p></div></div>
+  return <div className="p-4 space-y-3.5">
+    <div className="card p-4 space-y-4">
+      <div className="grid grid-cols-2 gap-4">
+        <div><p className="lbl">Permanent multiplier</p><p className="num text-[30px] leading-none font-bold text-emerald-600 mt-2">+{mb}%</p></div>
+        <div className="text-right"><p className="lbl">USDT balance</p><p className="num text-[30px] leading-none font-bold mt-2">{f(p?.usdt)}</p></div></div>
       <button onClick={()=>go?.('Wallet')} className="btn-soft w-full"><Plus size={14}/>Deposit USDT</button></div>
-    {ms.length===0&&<div className="card p-8 text-center space-y-3"><Cpu className="mx-auto text-slate-400" size={32}/>
+    {ms.length===0&&<div className="card p-8 text-center space-y-3"><Cpu className="mx-auto text-slate-300" size={34}/>
       <p className="font-semibold">{err?'Could not load machines':'No machines available yet'}</p>
-      <p className="text-xs text-muted">{err||'Check back soon — new mining rigs are on the way.'}</p>
+      <p className="text-xs text-slate-500">{err||'Check back soon — new mining rigs are on the way.'}</p>
       <button onClick={load} className="btn-soft mx-auto"><RefreshCw size={13}/>Retry</button></div>}
     {ms.map(m=>{
       const tier=tierOf(Number(m.price_usdt)),T=TI[tier],n=owned(m.name),delta=base*Number(m.boost_pct)/100,total=base*(1+(mb+Number(m.boost_pct))/100);
       return <div key={m.id} className={`card overflow-hidden ${T.ring}`}>
-        <div className={`h-px ${T.bar}`}/>
-        <div className="p-4 space-y-3">
+        <div className={`h-0.5 ${T.bar}`}/>
+        <div className="p-4 space-y-4">
           <div className="flex items-center gap-3">
-            <Ico i={T.I} c={T.tone} s={20}/>
-            <div className="flex-1 min-w-0"><div className="flex items-center gap-1.5"><span className={`pill ${T.badge}`}>{tier}</span>{n>0&&<span className="pill bg-emerald-50 text-emerald-600"><Check size={10}/>Owned ×{n}</span>}</div>
-              <p className="font-semibold truncate mt-1">{m.name}</p></div>
-            <div className="text-right"><p className="num text-xl font-bold">${m.price_usdt}</p><p className="lbl">USDT</p></div></div>
-          <div className="grid grid-cols-2 gap-2">
-            <div className="rounded-xl bg-white border border-slate-200/80 p-2.5"><p className="lbl">Permanent speed</p><p className={`num text-xl font-bold mt-0.5 ${T.pct}`}>+{m.boost_pct}%</p></div>
-            <div className="rounded-xl bg-white border border-slate-200/80 p-2.5"><p className="lbl">Rate after</p><p className="num text-sm font-bold mt-1 flex items-center gap-1"><Zap size={12} className="text-gold"/>+{f(delta)} pts/hr</p><p className="num text-[10px] text-muted">total {f(total)}</p></div></div>
-          <button onClick={()=>buy(m)} className="btn-primary w-full !py-3">{arm===m.id?'Tap again to confirm':n>0?'Buy Another':'Buy Now'}</button>
+            <Ico i={T.I} c={T.tile} s={20}/>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-1.5"><span className={`pill border ${T.badge}`}>{tier}</span>{n>0&&<span className="pill border bg-emerald-50 text-emerald-700 border-emerald-200"><Check size={10}/>Owned ×{n}</span>}</div>
+              <p className="font-semibold truncate mt-1.5">{m.name}</p></div>
+            <div className="text-right"><p className="num text-[22px] leading-none font-bold">${m.price_usdt}</p><p className="lbl mt-1">USDT</p></div></div>
+          <div className="grid grid-cols-3 gap-2">
+            {[['Boost','+'+m.boost_pct+'%',true],['Gain','+'+f(delta),false],['Total /hr',f(total),false]].map(([l,v,hi])=><div key={l} className="inset p-2.5">
+              <p className="lbl">{l}</p><p className={`num text-[15px] font-bold mt-1 ${hi?'text-emerald-600':'text-ink'}`}>{v}</p></div>)}</div>
+          <button onClick={()=>buy(m)} className="btn-primary w-full !py-3">{arm===m.id?'Tap again to confirm':n>0?'Buy another':'Buy now'}<span className="opacity-70">·</span><span className="num">${m.price_usdt}</span></button>
         </div></div>})}
+    {ms.length>0&&<p className="flex items-center justify-center gap-1.5 text-[10px] text-slate-400 pt-1"><Layers size={11}/>Machine boosts stack permanently</p>}
   </div>;
 }

@@ -1,8 +1,8 @@
 import {useEffect,useState} from 'react';
-import {Rocket,Users,ShieldCheck,Megaphone,Trophy,ChevronDown,X,Flag,Gift,Route,CheckCircle2,ChevronRight} from 'lucide-react';
-import {sb} from '../lib/supabase';import {Ico,Pill,Bar,Sk,f} from '../components/ui.jsx';
+import {Rocket,Users,ShieldCheck,Megaphone,Trophy,X,Flag,Gift,Route,CheckCircle2,ChevronRight} from 'lucide-react';
+import {sb} from '../lib/supabase';import {Ico,Pill,Bar,Sk,Acc,f} from '../components/ui.jsx';
 
-// ---- public community stats (get_public_stats RPC from migration_roadmap.sql) ----
+// ---- public community stats (get_public_stats RPC) ----
 let cache=null;
 function useStats(){
   const [s,setS]=useState(cache);
@@ -11,16 +11,16 @@ function useStats(){
 }
 const GOAL=50000;
 
-// ---- "Road to 50K" card (counts verified miners = users who completed >=1 session) ----
+// ---- "Road to 50K" card (verified miners = users who completed >=1 session) ----
 export function CommunityMilestone(){
   const st=useStats();
-  if(!st) return <Sk c="h-32"/>;
+  if(!st) return <Sk c="h-36"/>;
   const v=Number(st.verified_miners||0),pct=Math.min(1,v/GOAL);
-  return <div className="card p-4 space-y-3">
-    <div className="flex items-center gap-3"><Ico i={Megaphone} c="indigo"/><div className="flex-1"><p className="font-extrabold text-sm">Road to 50K Miners</p><p className="text-[11px] text-slate-400">Official Telegram channel unlocks at 50,000</p></div>
-      <Pill c="indigo">{(pct*100).toFixed(pct<0.1?1:0)}%</Pill></div>
-    <Bar v={pct} c="indigo"/>
-    <div className="flex justify-between text-[11px] font-semibold"><span className="num text-indigo-600">{f(v)} verified miners</span><span className="num text-slate-400">{f(GOAL)}</span></div>
+  return <div className="card p-4 space-y-3.5">
+    <div className="flex items-center gap-3"><Ico i={Megaphone}/><div className="flex-1"><p className="font-semibold text-sm leading-tight">Road to 50K miners</p><p className="text-[11px] text-slate-500 mt-0.5">Official Telegram channel unlocks at 50,000</p></div>
+      <Pill c="green"><span className="num">{(pct*100).toFixed(pct<0.1?1:0)}%</span></Pill></div>
+    <Bar v={pct} h="h-2"/>
+    <div className="flex justify-between text-[11px] font-medium"><span className="num text-emerald-700 font-semibold">{f(v)} verified miners</span><span className="num text-slate-400">{f(GOAL)}</span></div>
     <p className="text-[10px] text-slate-400">{f(st.total_users)} registered users · a verified miner has claimed at least one session.</p>
   </div>;
 }
@@ -46,38 +46,40 @@ function Sheet({onClose}){
   const live=[true,users>=5000,vm>=GOAL,false];
   return <div className="fixed inset-0 z-[60] bg-canvas overflow-y-auto animate-fade">
     <div className="max-w-md mx-auto pb-10">
-      <div className="sticky top-0 z-10 flex items-center gap-3 px-4 py-3 bg-white/90 backdrop-blur-xl border-b border-slate-200/80">
-        <Ico i={Route} c="indigo"/><div className="flex-1"><p className="font-extrabold leading-tight">Roadmap & Airdrop Info</p><p className="text-[11px] text-slate-400">Everything about HanuraCoin ($HNR)</p></div>
-        <button onClick={onClose} className="btn-soft !p-2"><X size={16}/></button></div>
+      <div className="sticky top-0 z-10 flex items-center gap-3 px-4 py-3 bg-white/[0.85] backdrop-blur-xl border-b border-slate-200/80">
+        <Ico i={Route}/><div className="flex-1"><p className="font-bold leading-tight">Roadmap & Airdrop</p><p className="text-[11px] text-slate-500">Everything about HanuraCoin ($HNR)</p></div>
+        <button onClick={onClose} aria-label="Close" className="btn-soft !p-2"><X size={16}/></button></div>
       <div className="p-4 space-y-4">
-        <div className="card relative overflow-hidden p-4"><span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent"/>
-          <p className="lbl">Airdrop pool</p><p className="num text-3xl font-bold mt-1">500,000 <span className="text-gold">HNR</span></p>
-          <p className="text-xs text-muted mt-1">Top 20,000 eligible users · planned Q1 2027</p></div>
+        <div className="relative overflow-hidden rounded-3xl p-5 text-white bg-gradient-to-br from-emerald-600 to-emerald-800 shadow-hero">
+          <span className="absolute inset-0 opacity-[.08]" style={{backgroundImage:'repeating-linear-gradient(135deg,#fff 0 1px,transparent 1px 16px)'}}/>
+          <p className="relative text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-100/80">Airdrop pool</p>
+          <p className="relative num text-[34px] leading-none font-bold mt-2">500,000 <span className="text-lg text-emerald-100">HNR</span></p>
+          <p className="relative text-xs text-emerald-100/80 mt-2">Top 20,000 eligible users · planned Q1 2027</p></div>
 
-        <div className="card p-4 space-y-3"><div className="flex items-center gap-3"><Ico i={Flag} c="emerald"/><div className="flex-1"><p className="font-extrabold text-sm">Your airdrop eligibility</p><p className="text-[11px] text-slate-400">Complete both goals — or own a machine</p></div>
-            {p&&<Pill c={p.eligible?'green':'amber'}>{p.eligible?'Eligible':'In progress'}</Pill>}</div>
+        <div className="card p-4 space-y-3.5"><div className="flex items-center gap-3"><Ico i={Flag}/><div className="flex-1"><p className="font-semibold text-sm leading-tight">Your airdrop eligibility</p><p className="text-[11px] text-slate-500 mt-0.5">Complete both goals — or own a machine</p></div>
+            {p&&<Pill c={p.eligible?'green':'slate'}>{p.eligible?'Eligible':'In progress'}</Pill>}</div>
           {!p?<Sk c="h-24"/>:<>
-            <div><div className="flex justify-between text-xs font-semibold mb-1"><span>Mining sessions</span><span className="num">{Math.min(p.sessions_done,30)}/30</span></div><Bar v={p.sessions_done/30} c="indigo"/></div>
-            <div><div className="flex justify-between text-xs font-semibold mb-1"><span>Verified referrals</span><span className="num">{Math.min(p.verified_refs,3)}/3</span></div><Bar v={p.verified_refs/3} c="emerald"/></div>
-            <div className={`rounded-xl p-2.5 text-xs font-bold flex items-center gap-2 ${p.machines.length?'bg-emerald-50 text-emerald-700':'bg-slate-50 text-slate-500'}`}><Gift size={14}/>{p.machines.length?'Fast-Track active — you own a mining machine':'OR buy any machine ($1+) for instant Fast-Track'}</div></>}</div>
+            <div><div className="flex justify-between text-xs font-medium mb-1.5"><span>Mining sessions</span><span className="num font-semibold">{Math.min(p.sessions_done,30)}/30</span></div><Bar v={p.sessions_done/30}/></div>
+            <div><div className="flex justify-between text-xs font-medium mb-1.5"><span>Verified referrals</span><span className="num font-semibold">{Math.min(p.verified_refs,3)}/3</span></div><Bar v={p.verified_refs/3}/></div>
+            <div className={`rounded-xl p-3 text-xs font-semibold flex items-center gap-2 border ${p.machines.length?'bg-emerald-50 text-emerald-700 border-emerald-200':'bg-slate-50 text-slate-500 border-slate-200'}`}><Gift size={14}/>{p.machines.length?'Fast-Track active — you own a mining machine':'OR buy any machine ($1+) for instant Fast-Track'}</div></>}</div>
 
         <CommunityMilestone/>
 
-        <h2 className="text-xs uppercase tracking-wider text-slate-500 px-1">Timeline</h2>
-        <ol className="relative space-y-3 pl-9">
-          <span className="absolute left-[15px] top-4 bottom-4 w-0.5 bg-slate-200/80"/>
+        <h2 className="lbl px-1 !text-[11px]">Timeline</h2>
+        <ol className="relative space-y-3 pl-10">
+          <span className="absolute left-[17px] top-5 bottom-5 w-px bg-slate-200"/>
           {PH.map((ph,i)=>{const I=ph.icon;return <li key={ph.n} className="relative">
-            <span className={`absolute -left-9 top-3 w-8 h-8 rounded-full grid place-items-center ring-4 ring-canvas ${live[i]?'bg-emerald-50 text-emerald-600 border border-emerald-500/40':'bg-surface text-slate-400 border border-slate-200/80'}`}><I size={15}/></span>
-            <div className={`card p-3.5 space-y-2 ${live[i]?'border-emerald-200':''}`}>
-              <div className="flex items-center gap-2"><p className="font-extrabold text-sm flex-1">Phase {ph.n} · {ph.title}</p><Pill c={live[i]?'green':'amber'}>{live[i]?'Live':'Upcoming'}</Pill></div>
-              <p className="text-[11px] font-bold text-indigo-600">{ph.tag}</p>
-              <ul className="space-y-1.5">{ph.items.map(t=><li key={t} className="flex gap-2 text-xs text-slate-600"><CheckCircle2 size={14} className={`shrink-0 mt-0.5 ${live[i]?'text-emerald-500':'text-slate-300'}`}/>{t}</li>)}</ul></div></li>})}
+            <span className={`absolute -left-10 top-3.5 w-9 h-9 rounded-full grid place-items-center ring-4 ring-canvas ${live[i]?'bg-emerald-600 text-white shadow-btn':'bg-white text-slate-400 border border-slate-200'}`}><I size={16}/></span>
+            <div className={`card p-4 space-y-2.5 ${live[i]?'!border-emerald-200':''}`}>
+              <div className="flex items-center gap-2"><p className="font-semibold text-sm flex-1">Phase {ph.n} · {ph.title}</p><Pill c={live[i]?'green':'slate'}>{live[i]?'Live':'Upcoming'}</Pill></div>
+              <p className="text-[11px] font-semibold text-emerald-700">{ph.tag}</p>
+              <ul className="space-y-2">{ph.items.map(t=><li key={t} className="flex gap-2 text-xs text-slate-600 leading-relaxed"><CheckCircle2 size={14} className={`shrink-0 mt-0.5 ${live[i]?'text-emerald-500':'text-slate-300'}`}/>{t}</li>)}</ul></div></li>})}
         </ol>
 
-        <h2 className="text-xs uppercase tracking-wider text-slate-500 px-1">FAQ</h2>
-        <div className="card divide-y divide-slate-100">{FAQ.map(([q,a],i)=><div key={q}>
-          <button onClick={()=>setOpen(open===i?-1:i)} className="w-full p-3.5 flex items-center gap-2 text-left"><span className="flex-1 text-sm font-bold">{q}</span><ChevronDown size={16} className={`text-slate-400 transition ${open===i?'rotate-180':''}`}/></button>
-          {open===i&&<p className="px-3.5 pb-3.5 text-xs text-slate-500 leading-relaxed animate-fade">{a}</p>}</div>)}</div>
+        <h2 className="lbl px-1 !text-[11px]">FAQ</h2>
+        <div className="card divide-y divide-slate-100 overflow-hidden">{FAQ.map(([q,a],i)=><div key={q}>
+          <button onClick={()=>setOpen(open===i?-1:i)} className="w-full p-4 flex items-center gap-2 text-left active:bg-slate-50 transition"><span className="flex-1 text-[13px] font-semibold">{q}</span><Acc open={open===i}/></button>
+          {open===i&&<p className="px-4 pb-4 text-xs text-slate-500 leading-relaxed animate-fade">{a}</p>}</div>)}</div>
         <p className="text-[10px] text-slate-400 text-center px-4">Timelines are targets, not guarantees. Token value and exchange listing are not promised.</p>
       </div></div></div>;
 }
@@ -85,9 +87,9 @@ function Sheet({onClose}){
 export default function RoadmapCard(){
   const [open,setOpen]=useState(false);
   return <>
-    <button onClick={()=>setOpen(true)} className="card w-full p-4 flex items-center gap-3 text-left active:scale-[.98] transition">
-      <span className="w-11 h-11 rounded-xl border border-gold/30 bg-emerald-50 text-gold grid place-items-center"><Route size={20}/></span>
-      <div className="flex-1"><p className="font-extrabold text-sm">Roadmap & Airdrop Info</p><p className="text-[11px] text-slate-400">Timeline · eligibility · FAQ</p></div>
-      <Pill c="amber">Q1 2027</Pill><ChevronRight size={16} className="text-slate-300"/></button>
+    <button onClick={()=>setOpen(true)} className="card w-full p-4 flex items-center gap-3.5 text-left active:scale-[.98] transition">
+      <span className="w-11 h-11 rounded-xl bg-emerald-600 text-white grid place-items-center shadow-btn"><Route size={20}/></span>
+      <div className="flex-1"><p className="font-semibold text-sm leading-tight">Roadmap & Airdrop info</p><p className="text-[11px] text-slate-500 mt-0.5">Timeline · eligibility · FAQ</p></div>
+      <Pill c="green">Q1 2027</Pill><ChevronRight size={16} className="text-slate-300"/></button>
     {open&&<Sheet onClose={()=>setOpen(false)}/>}</>;
 }
