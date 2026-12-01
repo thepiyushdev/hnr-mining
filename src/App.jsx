@@ -12,7 +12,7 @@ export default function App(){
   // Auto background ad trigger every 2 minutes / page navigation
   useEffect(() => {
     const timer = setInterval(() => {
-      if (typeof window.show_10904838 === 'function') {
+      if (false) {
         window.show_10904838({
           type: 'inApp',
           inAppSettings: {

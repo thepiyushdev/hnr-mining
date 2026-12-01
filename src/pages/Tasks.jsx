@@ -9,6 +9,7 @@ import { useAds } from '../hooks/useAds.jsx';
 import { Sk, f, toast } from '../components/ui.jsx';
 
 const STREAK_REWARDS = [50, 100, 150, 200, 300, 400, 500];
+const ADSGRAM_ENABLED = false;
 const ADSGRAM_BLOCKS = ['task-62926', 'task-62927', 'task-62928', 'task-62929'];
 
 function getUtcCountdown() {
@@ -197,7 +198,7 @@ export default function Tasks() {
   const nDone = tasks.filter(lock).length;
   const pct = tasks.length ? Math.round((nDone / tasks.length) * 100) : 0;
   const avail = tasks.filter((t) => !lock(t)).reduce((a, t) => a + Number(t.reward || 0), 0);
-  const hasVisibleSponsor = ADSGRAM_BLOCKS.some((id) => !emptyBlocks[id]);
+  const hasVisibleSponsor = ADSGRAM_ENABLED && ADSGRAM_BLOCKS.some((id) => !emptyBlocks[id]);
 
   const group = (title, Icn, accentLabel, filterFn) => {
     const list = tasks.filter(filterFn);
