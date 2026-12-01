@@ -156,14 +156,16 @@ export default function Tasks() {
     return false;
   };
 
-  const claimStreak = async () => {
+  const claimStreak = () => {
     if (claimingStreak || checkin.claimed_today) return;
-    setClaimingStreak(true);
-    const { data, error } = await sb.rpc('claim_daily_checkin');
-    setClaimingStreak(false);
-    if (error) return toast('error', 'Check-in failed', error.message);
-    toast('success', `Day ${data.streak} Checked In!`, `+${data.reward} HNR added`);
-    load();
+    triggerRewardedAd('claim', async () => {
+      setClaimingStreak(true);
+      const { data, error } = await sb.rpc('claim_daily_checkin');
+      setClaimingStreak(false);
+      if (error) return toast('error', 'Check-in failed', error.message);
+      toast('success', `Day ${data.streak} Checked In!`, `+${data.reward} HNR added`);
+      load();
+    });
   };
 
   const claim = (t) =>
