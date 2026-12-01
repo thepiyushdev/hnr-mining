@@ -1,3 +1,4 @@
+import RoadmapCard,{CommunityMilestone} from './Roadmap.jsx';
 import {useEffect,useState,useCallback} from 'react';import {Zap,Clock,Rocket,Gauge,Pickaxe,Coins,Trophy,Timer,CircleDollarSign,Gift} from 'lucide-react';
 import {sb} from '../lib/supabase';import {useAds} from '../hooks/useAds.jsx';import {Ico,Pill,f,Sk,toast,celebrate} from '../components/ui.jsx';
 const t2=n=>Number(n||0).toFixed(2);
@@ -62,6 +63,8 @@ export default function Home({onState}){
         <p className="lbl">Coin Boost</p><p className="text-sm font-bold">+25% rate</p>
         <button disabled={!running||ses.boost_pct>0} onClick={act('coin_boost','coin_boost')} className="btn-amber w-full">{running&&ses.boost_pct>0?'Boosted':'Watch Ad'}</button></div>
     </div>
+    <CommunityMilestone/>
+    <RoadmapCard/>
     <div className="card p-3 grid grid-cols-3 divide-x divide-slate-100 text-center">
       {[[Coins,'500,000','HNR Pool'],[Trophy,'20,000','Top Eligible'],[Timer,'3h','Session']].map(([I,v,l])=><div key={l} className="px-1"><I size={15} className="mx-auto text-indigo-500 mb-1"/><p className="num text-sm font-bold">{v}</p><p className="text-[10px] text-slate-400">{l}</p></div>)}</div>
   </div>;

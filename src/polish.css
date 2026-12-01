@@ -1,0 +1,20 @@
+/* Additive polish layer — import after index.css. Pure CSS, no markup changes. */
+html{-webkit-tap-highlight-color:transparent;scroll-behavior:smooth}
+::selection{background:#c7d2fe}
+.num{font-feature-settings:"tnum" 1,"zero" 0}
+.card{transition:box-shadow .2s ease,border-color .2s ease,transform .15s ease}
+.btn{transition:transform .12s ease,box-shadow .2s ease,filter .2s ease}
+.btn:not(:disabled):active{transform:scale(.96)}
+.input{transition:border-color .15s ease,box-shadow .15s ease,background .15s ease}
+.input:focus{background:#fff}
+@keyframes hnrIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:no-preference){
+  .card{animation:hnrIn .38s cubic-bezier(.2,.8,.2,1) both}
+  .card:nth-child(2){animation-delay:.04s}.card:nth-child(3){animation-delay:.08s}.card:nth-child(4){animation-delay:.12s}
+  .card:nth-child(5){animation-delay:.16s}.card:nth-child(n+6){animation-delay:.2s}
+}
+@media (hover:hover){
+  .card:hover{border-color:#c7d2fe;box-shadow:0 2px 4px rgba(15,23,42,.05),0 16px 34px -14px rgba(79,70,229,.2)}
+  .btn:not(:disabled):hover{filter:brightness(1.06)}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
