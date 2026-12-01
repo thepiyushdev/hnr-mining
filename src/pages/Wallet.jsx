@@ -14,8 +14,8 @@ export default function Wallet(){
   const fast=p.machines.length>0;
   return <div className="p-4 space-y-4">
     <div className="grid grid-cols-2 gap-3">
-      <div className="rounded-2xl p-4 text-white bg-gradient-to-br from-indigo-600 to-blue-600 shadow-[0_14px_30px_-12px_rgba(79,70,229,.6)]"><Coins size={18} className="text-indigo-100"/><p className="text-[11px] text-indigo-100 mt-2">HNR Points</p><p className="num text-xl font-bold">{f(p.points)}</p></div>
-      <div className="card p-4"><CircleDollarSign size={18} className="text-emerald-500"/><p className="lbl mt-2">USDT Balance</p><p className="num text-xl font-bold">{f(p.usdt)}</p></div></div>
+      <div className="card relative overflow-hidden p-4"><span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent"/><Coins size={18} className="text-gold"/><p className="lbl mt-2">HNR Points</p><p className="num text-xl font-bold">{f(p.points)}</p></div>
+      <div className="card p-4"><CircleDollarSign size={18} className="text-muted"/><p className="lbl mt-2">USDT Balance</p><p className="num text-xl font-bold">{f(p.usdt)}</p></div></div>
     <div className="card p-4 space-y-3"><div className="flex items-center gap-3"><Ico i={Trophy} c="amber"/><div className="flex-1"><p className="font-extrabold text-sm">Top 20,000 Eligibility</p><p className="text-[11px] text-slate-400">Reward pool: 500,000 HNR</p></div>
         <Pill c={p.eligible?'green':'amber'}>{p.eligible?'Eligible':'In progress'}</Pill></div>
       {fast&&<div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 flex items-center gap-2 text-xs font-bold text-emerald-700"><Zap size={14}/>Fast-Track unlocked — machine owned</div>}
@@ -23,7 +23,7 @@ export default function Wallet(){
       <div><div className="flex justify-between text-xs font-semibold mb-1"><span>Verified referrals</span><span className="num">{Math.min(p.verified_refs,3)}/3</span></div><Bar v={p.verified_refs/3} c="emerald"/></div>
       {!fast&&<p className="text-[11px] text-slate-400 text-center">…or buy any machine ($1+) for instant Fast-Track</p>}</div>
     <div className="card p-4 space-y-3"><div className="flex items-center gap-3"><Ico i={ArrowDownToLine} c="emerald"/><p className="font-extrabold flex-1">Deposit USDT</p><Pill c="amber">BEP20 · BSC</Pill></div>
-      <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center gap-2"><p className="num text-[11px] break-all flex-1 text-indigo-600">{addr}</p>
+      <div className="rounded-xl bg-[#0D1017] border border-white/[0.08] p-3 flex items-center gap-2"><p className="num text-[11px] break-all flex-1 text-indigo-600">{addr}</p>
         <button onClick={()=>copyText(addr,'Address copied')} className="btn-soft !p-2"><Copy size={14}/></button></div>
       <div className="rounded-xl bg-amber-50 border border-amber-200 p-2.5 flex gap-2 text-[11px] font-semibold text-amber-700"><AlertTriangle size={14} className="shrink-0"/>Send ONLY USDT on the BEP20 network. Other tokens/networks are lost.</div>
       <input className="input" placeholder="Your sending wallet (0x…)" value={dep.from} onChange={e=>setDep({...dep,from:e.target.value})}/>

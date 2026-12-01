@@ -1,8 +1,8 @@
 import {useEffect,useState,useCallback} from 'react';import {CalendarCheck,Send,Twitter,Youtube,Instagram,PlayCircle,Gift,CheckCircle2,Trophy} from 'lucide-react';
 import {sb} from '../lib/supabase';import {useAds} from '../hooks/useAds.jsx';import {openLink} from '../lib/tg';import {Ico,Pill,Sk,toast} from '../components/ui.jsx';
 const plat=t=>{const u=(t.url||'').toLowerCase();
-  if(t.type==='ad')return [PlayCircle,'amber'];if(u.includes('t.me'))return [Send,'sky'];if(/x\.com|twitter/.test(u))return [Twitter,'slate'];
-  if(u.includes('youtu'))return [Youtube,'rose'];if(u.includes('instagram'))return [Instagram,'violet'];return [CalendarCheck,'indigo']};
+  if(t.type==='ad')return [PlayCircle,'amber'];if(u.includes('t.me'))return [Send,'slate'];if(/x\.com|twitter/.test(u))return [Twitter,'slate'];
+  if(u.includes('youtu'))return [Youtube,'slate'];if(u.includes('instagram'))return [Instagram,'slate'];return [CalendarCheck,'indigo']};
 export default function Tasks(){
   const [tasks,setTasks]=useState([]),[loaded,setLoaded]=useState(false),[done,setDone]=useState({}),[ready,setReady]=useState({}),{triggerRewardedAd,AdModal}=useAds();
   const load=useCallback(async()=>{
@@ -18,13 +18,13 @@ export default function Tasks(){
       <span className="pill bg-amber-50 text-amber-600 mt-1">+{t.reward} Pts</span></div>
       {lock(t)?<Pill c="green"><CheckCircle2 size={12}/>Claimed</Pill>
        :t.url&&ready[t.id]!=='ok'?<button disabled={ready[t.id]==='wait'} onClick={()=>go(t)} className="btn-soft">{ready[t.id]==='wait'?'Verifying…':'Start'}</button>
-       :<button onClick={()=>claim(t)} className="btn-em">{t.url?'Verify & Claim':'Claim'}</button>}</div>)})}</div>};
+       :<button onClick={()=>claim(t)} className="btn-primary">{t.url?'Verify & Claim':'Claim'}</button>}</div>)})}</div>};
   if(!loaded) return <div className="p-4 space-y-3"><Sk c="h-20"/><Sk c="h-16"/><Sk c="h-16"/><Sk c="h-16"/></div>;
   return <div className="p-4 space-y-4">{AdModal}
-    <div className="rounded-3xl p-4 text-white bg-gradient-to-br from-indigo-600 to-blue-600 flex items-center gap-3 shadow-[0_14px_30px_-12px_rgba(79,70,229,.6)]">
-      <span className="w-11 h-11 rounded-2xl bg-white/15 grid place-items-center"><Trophy size={22}/></span>
-      <div className="flex-1"><p className="text-xs text-indigo-100">Completed</p><p className="num text-xl font-bold">{nDone}<span className="text-sm text-indigo-200">/{tasks.length}</span></p></div>
-      <div className="text-right"><p className="text-xs text-indigo-100">Bonus available</p><p className="num text-xl font-bold text-amber-300">+{avail}</p></div></div>
+    <div className="card p-4 flex items-center gap-3">
+      <Ico i={Trophy} c="indigo"/>
+      <div className="flex-1"><p className="lbl">Completed</p><p className="num text-xl font-bold">{nDone}<span className="text-sm text-muted">/{tasks.length}</span></p></div>
+      <div className="text-right"><p className="lbl">Bonus available</p><p className="num text-xl font-bold text-gold">+{avail}</p></div></div>
     {group('Daily Check-in',CalendarCheck,t=>t.type==='daily'&&!t.url)}{group('Social Tasks',Send,t=>!!t.url&&t.type!=='ad')}{group('Watch Ad Bonus',Gift,t=>t.type==='ad')}
     {tasks.length===0&&<p className="text-center text-sm text-slate-400 py-10">No tasks yet — check back soon.</p>}</div>;
 }

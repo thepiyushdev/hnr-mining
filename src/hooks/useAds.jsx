@@ -45,11 +45,11 @@ export function useAds() {
   }, []);
 
   const AdModal = modal ? (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm grid place-items-center">
-      <div className="card p-8 text-center space-y-2 bg-white rounded-2xl shadow-xl max-w-xs mx-4">
-        <p className="lbl uppercase tracking-wider text-xs font-semibold text-indigo-600">Sponsored Ad</p>
-        <p className="num text-4xl font-bold text-slate-800">{modal}s</p>
-        <p className="text-xs text-slate-500">Reward unlocks after the ad...</p>
+    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm grid place-items-center">
+      <div className="card p-8 text-center space-y-2 max-w-xs mx-4">
+        <p className="lbl">Sponsored</p>
+        <p className="num text-4xl font-bold text-gold">{modal}s</p>
+        <p className="text-xs text-muted">Reward unlocks after the ad...</p>
       </div>
     </div>
   ) : null;
