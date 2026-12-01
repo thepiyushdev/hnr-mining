@@ -6,17 +6,17 @@ const MSG={start_mining:['Mining started','Your 3-hour countdown is live'],time_
 const R=88,C=2*Math.PI*R;
 // Precision reactor: tick ring + progress arc + metallic core button. Emerald only while mining.
 function Reactor({prog,running,done,hms,onClick}){
-  const on=running||done,col=running?'#10B981':'#27ECAB',lit=Math.round(prog*72);
+  const on=running||done,col=running?'#10B981':'#059669',lit=Math.round(prog*72);
   return <div className="relative w-56 h-56 mx-auto">
     <svg viewBox="0 0 220 220" className="absolute inset-0 w-full h-full pointer-events-none" fill="none">
       {Array.from({length:72},(_,i)=><line key={i} x1="110" y1="3" x2="110" y2={i%6===0?13:8} transform={`rotate(${i*5} 110 110)`}
-        stroke={on&&i<lit?col:'#ffffff'} strokeOpacity={on&&i<lit?1:i%6===0?.28:.12} strokeWidth={i%6===0?1.5:1}/>)}
-      <circle cx="110" cy="110" r={R} stroke="#ffffff" strokeOpacity=".07" strokeWidth="5"/>
+        stroke={on&&i<lit?col:'#CBD5E1'} strokeOpacity={on&&i<lit?1:i%6===0?.95:.5} strokeWidth={i%6===0?1.5:1}/>)}
+      <circle cx="110" cy="110" r={R} stroke="#E2E8F0" strokeOpacity="1" strokeWidth="5"/>
       {on&&<circle cx="110" cy="110" r={R} stroke={col} strokeWidth="5" strokeLinecap="round" strokeDasharray={`${C*prog} ${C}`} transform="rotate(-90 110 110)" style={{transition:'stroke-dasharray 1s linear'}}/>}
       {running&&<circle cx="110" cy="110" r="96" stroke={col} strokeOpacity=".35" className="animate-pulse"/>}
-      <circle cx="110" cy="110" r="76" stroke="#ffffff" strokeOpacity=".05"/>
+      <circle cx="110" cy="110" r="76" stroke="#E2E8F0" strokeOpacity=".8"/>
     </svg>
-    <button disabled={running} onClick={onClick} className="absolute inset-[42px] rounded-full border border-white/10 bg-[radial-gradient(circle_at_30%_25%,#262C3B,#0D1017_72%)] shadow-[inset_0_1px_0_rgba(255,255,255,.08),0_10px_30px_rgba(0,0,0,.55)] flex flex-col items-center justify-center gap-1 transition active:scale-[.97] disabled:active:scale-100">
+    <button disabled={running} onClick={onClick} className="absolute inset-[42px] rounded-full border border-slate-200 bg-[radial-gradient(circle_at_30%_25%,#FFFFFF,#F1F5F9_82%)] shadow-[0_12px_28px_-8px_rgba(15,23,42,0.14),0_2px_6px_-2px_rgba(15,23,42,0.06),inset_0_1px_0_#FFFFFF] flex flex-col items-center justify-center gap-1 transition active:scale-[.97] disabled:active:scale-100">
       {running?<><span className="lbl !text-emerald-500">Remaining</span><span className="num text-2xl font-bold text-ink">{hms}</span></>
        :done?<><Coins size={20} className="text-gold"/><span className="text-[11px] font-bold uppercase tracking-widest text-gold">Claim</span><span className="lbl">Reward ready</span></>
        :<><Pickaxe size={20} className="text-gold"/><span className="text-[11px] font-bold uppercase tracking-widest text-gold">Start Mining</span><span className="lbl">3h session</span></>}
@@ -47,13 +47,13 @@ export default function Home({onState}){
     <div className="card relative overflow-hidden p-4">
       <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent"/>
       <div className="flex items-center justify-between"><p className="lbl">HNR Points</p>
-        <span className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] text-[11px] num text-slate-700"><CircleDollarSign size={13} className="text-muted"/>{f(s.usdt)} USDT</span></div>
+        <span className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-100/90 border border-slate-200/80 text-[11px] num text-slate-700"><CircleDollarSign size={13} className="text-muted"/>{f(s.usdt)} USDT</span></div>
       <p className="num text-4xl font-bold mt-2 text-ink">{f(s.points)}</p>
       <div className="mt-4"><div className="flex justify-between lbl mb-1.5"><span>Halving {s.stage}/10</span><span>{Math.round(s.stage_progress*100)}% to next</span></div><Bar v={s.stage_progress} c="indigo"/></div>
     </div>
     <div className="card py-5 flex flex-col items-center gap-3">
       <Reactor prog={prog} running={running} done={done} hms={hms} onClick={onCore}/>
-      <span className={`pill num ${running?'bg-emerald-50 text-emerald-600':'bg-white/[0.04] text-slate-500'}`}><Zap size={11}/>{t2(rate)} pts/hr</span>
+      <span className={`pill num ${running?'bg-emerald-50 text-emerald-600':'bg-slate-100/90 text-slate-500'}`}><Zap size={11}/>{t2(rate)} pts/hr</span>
     </div>
     <div className="grid grid-cols-2 gap-3">
       <div className="card p-3 space-y-2"><div className="flex justify-between items-start"><Ico i={Gauge} c="indigo"/><Pill c={running?'green':'slate'}>{running?'Live':'Idle'}</Pill></div>
@@ -71,7 +71,7 @@ export default function Home({onState}){
     </div>
     <CommunityMilestone/>
     <RoadmapCard/>
-    <div className="card p-3 grid grid-cols-3 divide-x divide-white/[0.06] text-center">
+    <div className="card p-3 grid grid-cols-3 divide-x divide-slate-100 text-center">
       {[[Coins,'500,000','HNR Pool'],[Trophy,'20,000','Top Eligible'],[Timer,'3h','Session']].map(([I,v,l])=><div key={l} className="px-1"><I size={15} className="mx-auto text-gold mb-1"/><p className="num text-sm font-bold">{v}</p><p className="lbl">{l}</p></div>)}</div>
   </div>;
 }

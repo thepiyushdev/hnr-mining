@@ -23,7 +23,7 @@ export default function Wallet(){
       <div><div className="flex justify-between text-xs font-semibold mb-1"><span>Verified referrals</span><span className="num">{Math.min(p.verified_refs,3)}/3</span></div><Bar v={p.verified_refs/3} c="emerald"/></div>
       {!fast&&<p className="text-[11px] text-slate-400 text-center">…or buy any machine ($1+) for instant Fast-Track</p>}</div>
     <div className="card p-4 space-y-3"><div className="flex items-center gap-3"><Ico i={ArrowDownToLine} c="emerald"/><p className="font-extrabold flex-1">Deposit USDT</p><Pill c="amber">BEP20 · BSC</Pill></div>
-      <div className="rounded-xl bg-[#101012] border border-white/[0.08] p-3 flex items-center gap-2"><p className="num text-[11px] break-all flex-1 text-indigo-600">{addr}</p>
+      <div className="rounded-xl bg-white border border-slate-200/80 p-3 flex items-center gap-2"><p className="num text-[11px] break-all flex-1 text-indigo-600">{addr}</p>
         <button onClick={()=>copyText(addr,'Address copied')} className="btn-soft !p-2"><Copy size={14}/></button></div>
       <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-2.5 flex gap-2 text-[11px] font-semibold text-emerald-700"><AlertTriangle size={14} className="shrink-0"/>Send ONLY USDT on the BEP20 network. Other tokens/networks are lost.</div>
       <input className="input" placeholder="Your sending wallet (0x…)" value={dep.from} onChange={e=>setDep({...dep,from:e.target.value})}/>

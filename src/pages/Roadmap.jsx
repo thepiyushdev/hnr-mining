@@ -46,7 +46,7 @@ function Sheet({onClose}){
   const live=[true,users>=5000,vm>=GOAL,false];
   return <div className="fixed inset-0 z-[60] bg-canvas overflow-y-auto animate-fade">
     <div className="max-w-md mx-auto pb-10">
-      <div className="sticky top-0 z-10 flex items-center gap-3 px-4 py-3 bg-[#101012]/85 backdrop-blur-xl border-b border-white/[0.08]">
+      <div className="sticky top-0 z-10 flex items-center gap-3 px-4 py-3 bg-white/90 backdrop-blur-xl border-b border-slate-200/80">
         <Ico i={Route} c="indigo"/><div className="flex-1"><p className="font-extrabold leading-tight">Roadmap & Airdrop Info</p><p className="text-[11px] text-slate-400">Everything about HanuraCoin ($HNR)</p></div>
         <button onClick={onClose} className="btn-soft !p-2"><X size={16}/></button></div>
       <div className="p-4 space-y-4">
@@ -65,9 +65,9 @@ function Sheet({onClose}){
 
         <h2 className="text-xs uppercase tracking-wider text-slate-500 px-1">Timeline</h2>
         <ol className="relative space-y-3 pl-9">
-          <span className="absolute left-[15px] top-4 bottom-4 w-0.5 bg-white/10"/>
+          <span className="absolute left-[15px] top-4 bottom-4 w-0.5 bg-slate-200/80"/>
           {PH.map((ph,i)=>{const I=ph.icon;return <li key={ph.n} className="relative">
-            <span className={`absolute -left-9 top-3 w-8 h-8 rounded-full grid place-items-center ring-4 ring-canvas ${live[i]?'bg-emerald-50 text-emerald-600 border border-emerald-500/40':'bg-surface text-slate-400 border border-white/[0.08]'}`}><I size={15}/></span>
+            <span className={`absolute -left-9 top-3 w-8 h-8 rounded-full grid place-items-center ring-4 ring-canvas ${live[i]?'bg-emerald-50 text-emerald-600 border border-emerald-500/40':'bg-surface text-slate-400 border border-slate-200/80'}`}><I size={15}/></span>
             <div className={`card p-3.5 space-y-2 ${live[i]?'border-emerald-200':''}`}>
               <div className="flex items-center gap-2"><p className="font-extrabold text-sm flex-1">Phase {ph.n} · {ph.title}</p><Pill c={live[i]?'green':'amber'}>{live[i]?'Live':'Upcoming'}</Pill></div>
               <p className="text-[11px] font-bold text-indigo-600">{ph.tag}</p>

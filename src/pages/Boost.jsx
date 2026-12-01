@@ -1,10 +1,10 @@
 import {useEffect,useState,useCallback} from 'react';import {Zap,Plus,Cpu,Check,Crown,Server,RefreshCw} from 'lucide-react';
 import {sb} from '../lib/supabase';import {Ico,f,Sk,toast,celebrate} from '../components/ui.jsx';
 const TI={
-  STARTER:{I:Cpu,tone:'slate',badge:'bg-white/[0.05] text-slate-600',bar:'bg-white/20',pct:'text-ink',ring:''},
+  STARTER:{I:Cpu,tone:'slate',badge:'bg-slate-100/90 text-slate-600',bar:'bg-white/20',pct:'text-ink',ring:''},
   POPULAR:{I:Zap,tone:'indigo',badge:'bg-emerald-50 text-emerald-600',bar:'bg-gold/50',pct:'text-gold',ring:'!border-gold/40'},
   PRO:{I:Server,tone:'indigo',badge:'bg-emerald-50 text-emerald-600',bar:'bg-gold/70',pct:'text-gold',ring:''},
-  WHALE:{I:Crown,tone:'indigo',badge:'bg-gold text-[#0D0D0E]',bar:'bg-gold',pct:'text-gold',ring:'!border-gold/50'}};
+  WHALE:{I:Crown,tone:'indigo',badge:'bg-gold text-white',bar:'bg-gold',pct:'text-gold',ring:'!border-gold/50'}};
 const tierOf=p=>p<3?'STARTER':p<5?'POPULAR':p<25?'PRO':'WHALE';
 export default function Boost({go}){
   const [arm,setArm]=useState(null),[ms,setMs]=useState([]),[p,setP]=useState(null),[s,setS]=useState(null),[loaded,setLoaded]=useState(false),[err,setErr]=useState(null);
@@ -43,8 +43,8 @@ export default function Boost({go}){
               <p className="font-semibold truncate mt-1">{m.name}</p></div>
             <div className="text-right"><p className="num text-xl font-bold">${m.price_usdt}</p><p className="lbl">USDT</p></div></div>
           <div className="grid grid-cols-2 gap-2">
-            <div className="rounded-xl bg-[#101012] border border-white/[0.06] p-2.5"><p className="lbl">Permanent speed</p><p className={`num text-xl font-bold mt-0.5 ${T.pct}`}>+{m.boost_pct}%</p></div>
-            <div className="rounded-xl bg-[#101012] border border-white/[0.06] p-2.5"><p className="lbl">Rate after</p><p className="num text-sm font-bold mt-1 flex items-center gap-1"><Zap size={12} className="text-gold"/>+{f(delta)} pts/hr</p><p className="num text-[10px] text-muted">total {f(total)}</p></div></div>
+            <div className="rounded-xl bg-white border border-slate-200/80 p-2.5"><p className="lbl">Permanent speed</p><p className={`num text-xl font-bold mt-0.5 ${T.pct}`}>+{m.boost_pct}%</p></div>
+            <div className="rounded-xl bg-white border border-slate-200/80 p-2.5"><p className="lbl">Rate after</p><p className="num text-sm font-bold mt-1 flex items-center gap-1"><Zap size={12} className="text-gold"/>+{f(delta)} pts/hr</p><p className="num text-[10px] text-muted">total {f(total)}</p></div></div>
           <button onClick={()=>buy(m)} className="btn-primary w-full !py-3">{arm===m.id?'Tap again to confirm':n>0?'Buy Another':'Buy Now'}</button>
         </div></div>})}
   </div>;

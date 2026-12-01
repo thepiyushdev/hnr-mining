@@ -19,9 +19,9 @@ adsgram-task {
   display: block;
   width: 100%;
   --adsgram-task-font-size: 13px;
-  --adsgram-task-icon-size: 42px;
+  --adsgram-task-icon-size: 44px;
   --adsgram-task-icon-title-gap: 12px;
-  --adsgram-task-icon-border-radius: 10px;
+  --adsgram-task-icon-border-radius: 12px;
   --adsgram-task-button-width: 78px;
-  color: #f8fafc;
+  color: #0f172a;
 }
