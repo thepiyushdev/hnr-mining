@@ -1,5 +1,5 @@
 import {useEffect,useState,useCallback} from 'react';
-import {Users,Pickaxe,BadgeCheck,Clock,Wallet,Lock,Plus,Trash2,Save,Search,Send,X} from 'lucide-react';
+import {Users,Pickaxe,BadgeCheck,Clock,Wallet,Lock,Plus,Trash2,Save,Search,Send,X,Megaphone} from 'lucide-react';
 import {sb} from '../lib/supabase';
 import {Ico,Pill,Mark,stat,f,toast,Toaster,ask,Prompt} from '../components/ui.jsx';
 
@@ -117,6 +117,134 @@ function DmModal({user,pw,onClose}){
   );
 }
 
+
+const BCAST_PRESETS=[
+  {
+    id:'sprint',
+    label:'1. 48h Referral Sprint',
+    btn:'👥 Invite Friends & Win USDT',
+    text:`🔥 48-Hour Referral Sprint is LIVE!
+
+Hey {name}, want extra USDT in your HNR Wallet? Top 3 referrers over the next 48 hours win instant USDT Boost Credit:
+
+🥇 1st Place: $2.00 USDT
+🥈 2nd Place: $1.00 USDT
+🥉 3rd Place: $0.50 USDT
+(Minimum 5 verified referrals to qualify)
+
+Plus, every verified friend still gives you +500 HNR instant + 10% Lifetime Commission! Open your Refer tab, copy your link, and start sharing now.`
+  },
+  {
+    id:'mine',
+    label:'2. Mine & Spin Reminder',
+    btn:'⛏️ Open HNR Miner',
+    text:`Hey {name}, your HanuraCoin ($HNR) rewards are waiting!
+
+• Start or claim your free 3-hour mining session
+• Use your 3 Daily Lucky Spins (win up to 500 HNR)
+• Open your Daily Ad Chest (+200 HNR)
+
+Every Stage 0 point counts toward your Q1 2027 airdrop!`
+  }
+];
+
+function BroadcastModal({users,pw,onClose}){
+  const targets=(users||[]).filter(u=>u.telegram_id&&!u.banned);
+  const [sel,setSel]=useState(BCAST_PRESETS[0].id);
+  const [text,setText]=useState(BCAST_PRESETS[0].text);
+  const [btnText,setBtnText]=useState(BCAST_PRESETS[0].btn);
+  const [running,setRunning]=useState(false);
+  const [done,setDone]=useState(0);
+  const [okCnt,setOkCnt]=useState(0);
+  const [failCnt,setFailCnt]=useState(0);
+  const stopRef=useState({stop:false})[0];
+
+  const pick=p=>{setSel(p.id);setText(p.text);setBtnText(p.btn)};
+
+  const start=async()=>{
+    if(!text.trim()||running||targets.length===0)return;
+    stopRef.stop=false;
+    setRunning(true);setDone(0);setOkCnt(0);setFailCnt(0);
+    let sent=0,failed=0;
+    for(let i=0;i<targets.length;i+=4){
+      if(stopRef.stop)break;
+      const batch=targets.slice(i,i+4);
+      await Promise.all(batch.map(async u=>{
+        const name=u.first_name||u.username||'Miner';
+        const msg=text.replaceAll('{name}',name);
+        try{
+          const r=await fetch('/api/admin-dm',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({pw,telegram_id:u.telegram_id,text:msg,btnText})
+          });
+          const data=await r.json().catch(()=>({}));
+          if(r.ok&&data.ok)sent++;else failed++;
+        }catch{failed++}
+      }));
+      setDone(Math.min(targets.length,i+batch.length));
+      setOkCnt(sent);setFailCnt(failed);
+      if(i+4<targets.length&&!stopRef.stop)await new Promise(r=>setTimeout(r,250));
+    }
+    setRunning(false);
+    toast('success','Broadcast finished',`Delivered: ${sent} · Blocked/Failed: ${failed}`);
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm p-4 flex items-center justify-center" onClick={()=>!running&&onClose()}>
+      <div className="card w-full max-w-md max-h-[90vh] overflow-y-auto p-4 space-y-3.5 shadow-pop" onClick={e=>e.stopPropagation()}>
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <p className="lbl">Broadcast to All Miners</p>
+            <p className="font-bold text-sm text-ink mt-0.5">{targets.length} active users <span className="text-xs font-normal text-slate-400">(use {'{name}'} for user's name)</span></p>
+          </div>
+          <button disabled={running} onClick={onClose} className="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 grid place-items-center shrink-0"><X size={15}/></button>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5">
+          {BCAST_PRESETS.map(p=>(
+            <button key={p.id} type="button" disabled={running} onClick={()=>pick(p)} className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition ${sel===p.id?'bg-violet-600 text-white border-violet-600':'bg-slate-50 text-slate-600 border-slate-200'}`}>
+              {p.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="space-y-1">
+          <p className="lbl">Broadcast Message</p>
+          <textarea rows={7} disabled={running} className="input text-xs leading-relaxed resize-none" value={text} onChange={e=>setText(e.target.value)}/>
+        </div>
+
+        <div className="space-y-1">
+          <p className="lbl">Button Label</p>
+          <input disabled={running} className="input text-xs" value={btnText} onChange={e=>setBtnText(e.target.value)}/>
+        </div>
+
+        {(running||done>0)&&(
+          <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1.5 text-xs">
+            <div className="flex justify-between font-semibold">
+              <span>{running?'Sending…':'Completed'}</span>
+              <span className="num">{done} / {targets.length}</span>
+            </div>
+            <div className="h-1.5 rounded-full bg-slate-200 overflow-hidden">
+              <div className="h-full bg-violet-600 transition-all" style={{width:`${targets.length?(done/targets.length)*100:0}%`}}/>
+            </div>
+            <p className="num text-[11px] text-slate-500">✅ Delivered: {okCnt} · ❌ Blocked/Failed: {failCnt}</p>
+          </div>
+        )}
+
+        <div className="flex gap-2 pt-1">
+          {running
+            ?<button type="button" onClick={()=>{stopRef.stop=true}} className="btn-danger flex-1">Stop</button>
+            :<button type="button" onClick={onClose} className="btn-soft flex-1">Close</button>}
+          <button type="button" disabled={running||!text.trim()||targets.length===0} onClick={start} className="btn-violet flex-1">
+            <Megaphone size={13}/>{running?'Sending…':`Send to ${targets.length} Users`}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function AdminInner(){
   const [pw,setPw]=useState(''),[ok,setOk]=useState(false),[tab,setTab]=useState('Overview');
   if(!ok) return <div className="min-h-screen grid place-items-center p-6"><div className="card p-6 space-y-4 w-full max-w-sm"><Ico i={Lock}/><h1 className="text-xl">Admin Console</h1>
@@ -133,7 +261,7 @@ function useList(call,what,q=''){const [d,setD]=useState(null);const load=useCal
 
 function Panel({tab,call,pw}){
   const [q,setQ]=useState('');
-  const [dmUser,setDmUser]=useState(null);
+  const [dmUser,setDmUser]=useState(null),[bcast,setBcast]=useState(false);
   const [d,load]=useList(call,{Overview:'stats',Ads:'ads',Settings:'settings',Tasks:'tasks',Machines:'machines',Deposits:'deposits',Withdrawals:'withdrawals',Users:'users'}[tab],q);
   if(!d) return <p className="text-slate-400 text-sm">Loading…</p>;
   if(tab==='Overview') return <div className="grid grid-cols-2 md:grid-cols-3 gap-3">{Object.entries(d).map(([k,v])=>{const [I,c]=KPI[k]||[Users,'slate'];return <div key={k} className="card p-4 space-y-2"><Ico i={I} c={c}/><p className="num text-2xl font-bold">{k==='usdt_deposited'?'$'+f(v):v}</p><p className="lbl capitalize">{k.replaceAll('_',' ')}</p></div>})}</div>;
@@ -150,7 +278,11 @@ function Panel({tab,call,pw}){
   const adj=async(u,dp,du,ban)=>{await call('admin_adjust_user',{uid:u.id,dp,du,ban});load()};
   return <div className="space-y-3">
     {dmUser&&<DmModal user={dmUser} pw={pw} onClose={()=>setDmUser(null)}/>}
-    <div className="relative"><Search size={14} className="absolute left-3 top-3.5 text-slate-400"/><input className="input !pl-9" placeholder="Search username / name / Telegram ID, press Enter" onKeyDown={e=>e.key==='Enter'&&setQ(e.target.value)}/></div>
+    {bcast&&<BroadcastModal users={d} pw={pw} onClose={()=>setBcast(false)}/>}
+    <div className="flex gap-2">
+      <div className="relative flex-1"><Search size={14} className="absolute left-3 top-3.5 text-slate-400"/><input className="input !pl-9" placeholder="Search username / name / Telegram ID, press Enter" onKeyDown={e=>e.key==='Enter'&&setQ(e.target.value)}/></div>
+      <button type="button" onClick={()=>setBcast(true)} className="btn-violet shrink-0"><Megaphone size={13}/>Broadcast ({d.filter(u=>u.telegram_id&&!u.banned).length})</button>
+    </div>
     {d.map(u=><div key={u.id} className="card p-3 space-y-2 text-xs"><div className="flex items-center gap-2"><span className="font-bold text-sm">@{u.username||u.first_name}</span><span className="num text-slate-400">{u.telegram_id}</span>{u.eligible&&<Pill c="green">Eligible</Pill>}{u.banned&&<Pill c="rose">Banned</Pill>}</div>
       <p className="num text-slate-500">{f(u.points)} pts · ${f(u.usdt)} · {u.sessions_done} sessions · {u.verified_refs} refs</p>
       <div className="flex flex-wrap gap-1.5">
