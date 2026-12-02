@@ -12,8 +12,8 @@ export default function WelcomePass({s,onStart}){
     <span className="flex-1"><b className="block text-sm leading-tight">Start your free 3h session</b><span className="text-[11px] text-slate-500">Welcome Pass · no deposit needed</span></span><ArrowRight size={16} className="text-violet-500"/></button>;
   return <div className="fixed inset-0 z-[65] bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center animate-fade" onClick={close}>
     <div className="hnr-sheet relative overflow-hidden max-w-md mx-auto w-full rounded-t-3xl bg-white p-5 pb-7 shadow-pop" onClick={e=>e.stopPropagation()}>
-      <div className="relative overflow-hidden rounded-2xl p-5 text-white bg-g-hero-violet bg-[length:220%_220%] animate-gradx">
-        <span className="absolute inset-y-0 w-1/3 bg-g-shine animate-sweep pointer-events-none"/>
+      <div className="relative overflow-hidden rounded-2xl p-5 text-white bg-g-hero-violet">
+        
         <p className="relative text-[10px] font-semibold uppercase tracking-[0.14em] text-white/80">Welcome Pass</p>
         <h2 className="relative text-[22px] leading-tight mt-1 !text-white">Mine free HNR<br/>every 3 hours</h2>
         <div className="relative grid grid-cols-2 gap-2 mt-4">

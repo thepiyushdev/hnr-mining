@@ -26,10 +26,10 @@ export function useCountUp(v,ms=800){
 }
 /* ---------- ambient background + live ticker ---------- */
 export const Aurora=()=><div aria-hidden className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
-  <span className="absolute -top-40 -left-32 w-[480px] h-[480px] rounded-full animate-blob bg-[radial-gradient(circle,rgba(16,185,129,.24),transparent_65%)]"/>
-  <span className="absolute top-1/3 -right-44 w-[460px] h-[460px] rounded-full animate-blob-b bg-[radial-gradient(circle,rgba(139,92,246,.22),transparent_65%)]"/>
-  <span className="absolute -bottom-44 left-1/4 w-[520px] h-[520px] rounded-full animate-blob bg-[radial-gradient(circle,rgba(14,165,233,.2),transparent_65%)]"/>
-  <span className="absolute top-2/3 -left-40 w-[360px] h-[360px] rounded-full animate-blob-b bg-[radial-gradient(circle,rgba(244,63,94,.12),transparent_65%)]"/></div>;
+  <span className="absolute -top-40 -left-32 w-[480px] h-[480px] rounded-full bg-[radial-gradient(circle,rgba(16,185,129,.24),transparent_65%)]"/>
+  <span className="absolute top-1/3 -right-44 w-[460px] h-[460px] rounded-full bg-[radial-gradient(circle,rgba(139,92,246,.22),transparent_65%)]"/>
+  <span className="absolute -bottom-44 left-1/4 w-[520px] h-[520px] rounded-full bg-[radial-gradient(circle,rgba(14,165,233,.2),transparent_65%)]"/>
+  <span className="absolute top-2/3 -left-40 w-[360px] h-[360px] rounded-full bg-[radial-gradient(circle,rgba(244,63,94,.12),transparent_65%)]"/></div>;
 export function Ticker(){
   const it=[['bg-emerald-500','Reward pool','500,000 HNR'],['bg-violet-500','Top eligible','20,000'],['bg-sky-500','Refer bonus','+500 HNR'],['bg-rose-500','Airdrop','Q1 2027']];
   const row=k=>it.map(([c,l,v],i)=><span key={k+i} className="flex items-center gap-1.5 px-4 text-[10px] font-medium text-slate-500 whitespace-nowrap"><span className={`w-1.5 h-1.5 rounded-full ${c}`}/>{l}<b className="num font-semibold text-ink">{v}</b></span>);

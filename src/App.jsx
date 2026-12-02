@@ -46,7 +46,7 @@ export default function App(){
   const u=tg?.initDataUnsafe?.user,muted=!(snd.music||snd.sfx);
   return <div className="relative min-h-screen"><Aurora/>
    <div className="relative z-10 max-w-md mx-auto min-h-screen pb-28">{O}
-    <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-slate-200/70">
+    <header className="sticky top-0 z-30 bg-white/95 border-b border-slate-200/70">
       <div className="flex items-center justify-between px-4 py-2.5">
         <span className="flex items-center gap-2"><Mark size={30}/><span className="font-display text-[15px] font-extrabold tracking-tight">Hanura<span className="bg-g-hero gtext">Coin</span></span></span>
         <span className="pill border border-slate-200 bg-white text-slate-600 !text-[11px] !px-2.5 !py-1 shadow-sm"><Layers size={11} className="text-violet-500"/>Stage <span className="num bg-g-violet gtext font-bold">{st?.stage??0}</span><span className="text-slate-400">/10</span></span>
@@ -59,7 +59,7 @@ export default function App(){
     </header>
     {tab==='Home'&&<Home onState={setSt} go={setTab}/>}{tab==='Tasks'&&<Tasks/>}{tab==='Boost'&&<Boost go={setTab}/>}{tab==='Refer'&&<Refer/>}{tab==='Wallet'&&<WalletTab/>}
     {prof&&<Profile onClose={()=>setProf(false)}/>}
-    <nav className="fixed bottom-0 inset-x-0 max-w-md mx-auto z-30 grid grid-cols-5 px-2 pt-1.5 pb-[max(env(safe-area-inset-bottom),10px)] bg-white/90 backdrop-blur-xl border-t border-slate-200/70">
+    <nav className="fixed bottom-0 inset-x-0 max-w-md mx-auto z-30 grid grid-cols-5 px-2 pt-1.5 pb-[max(env(safe-area-inset-bottom),10px)] bg-white/95 border-t border-slate-200/70">
       {tabs.map(([n,I,g,gl,tx])=>{const a=tab===n;return <button key={n} onClick={()=>setTab(n)} className="relative py-1 flex flex-col items-center gap-1 text-[10px] font-semibold tracking-wide transition active:scale-90">
         <span className={`w-10 h-8 rounded-xl grid place-items-center transition-all duration-300 ${a?`${g} ${gl} text-white -translate-y-1.5 scale-110`:'text-slate-400'}`}><I size={19}/></span>
         <span className={`transition ${a?tx+' -translate-y-1':'text-slate-400'}`}>{n}</span></button>})}
