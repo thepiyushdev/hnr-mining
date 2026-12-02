@@ -1,3 +1,5 @@
+import HeroCoin from '../components/HeroCoin.jsx';
+import PromoCarousel from '../components/PromoCarousel.jsx';
 import {ConfettiLayer,confettiBurst} from '../components/Confetti.jsx';
 import WelcomePass from '../components/WelcomePass.jsx';
 import EligibilityStrip from '../components/EligibilityStrip.jsx';
@@ -69,6 +71,7 @@ export default function Home({onState,go}){
     <div className="relative overflow-hidden rounded-3xl p-5 text-white bg-g-hero shadow-hero">
       <span className="absolute inset-0 opacity-[.07]" style={{backgroundImage:'repeating-linear-gradient(135deg,#fff 0 1px,transparent 1px 16px)'}}/>
       <span className="absolute -right-14 -top-14 w-48 h-48 rounded-full border border-white/20"/><span className="absolute -right-4 -top-4 w-28 h-28 rounded-full border border-white/20"/>
+      <HeroCoin/>
       <div className="relative flex items-center justify-between"><p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/80">HNR balance</p>
         <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/20 border border-white/25 text-[11px] num font-medium"><CircleDollarSign size={12}/>{f(s.usdt)} USDT</span></div>
       <p className="relative font-display text-[42px] leading-none font-extrabold mt-4 tracking-tight tabular-nums"><BalancePts v={s.points}/></p>
@@ -80,6 +83,7 @@ export default function Home({onState,go}){
     </div>
     {/* Quick actions */}
     <div className="grid grid-cols-4 gap-2.5">{QA.map(([n,I,c])=><button key={n} onClick={()=>go?.(n)} className="card py-3 flex flex-col items-center gap-2 active:scale-95"><Ico i={I} c={c}/><span className="text-[11px] font-semibold text-slate-700">{n}</span></button>)}</div>
+    <PromoCarousel go={go}/>
     {/* Mining reactor */}
     <div className="card py-7 flex flex-col items-center gap-5 bg-[radial-gradient(circle_at_50%_0%,rgba(139,92,246,.09),transparent_62%)]">
       <Reactor prog={prog} running={running} done={done} hms={hms} amount={t2(mined)} onClick={onCore}/>

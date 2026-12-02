@@ -1,0 +1,62 @@
+/* HanuraCoin MAXIMALISM layer. Revert any time: delete the `import './maximal.js'` line in main.jsx.
+   Only transform/opacity animations; no filters or heavy blurs, so it stays smooth in Telegram Android WebView. */
+:root{--rainbow:linear-gradient(90deg,#10B981,#06B6D4,#8B5CF6,#EC4899,#F59E0B,#10B981)}
+
+/* ---- layered mesh + dot-grid world ---- */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(60% 40% at 8% 0%,rgba(16,185,129,.22),transparent 70%),
+  radial-gradient(55% 40% at 100% 25%,rgba(139,92,246,.22),transparent 70%),
+  radial-gradient(60% 45% at 30% 100%,rgba(14,165,233,.2),transparent 70%),
+  radial-gradient(40% 30% at 92% 96%,rgba(244,63,94,.14),transparent 70%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.6;
+  background:radial-gradient(rgba(79,70,229,.18) 1px,transparent 1.3px) 0 0/20px 20px;
+  -webkit-mask-image:linear-gradient(180deg,#000,transparent 72%);mask-image:linear-gradient(180deg,#000,transparent 72%)}
+
+/* ---- cards: gradient hairline + colored depth that cycles emerald/violet/sky/rose ---- */
+.card{--sh:99,102,241;border-color:rgba(255,255,255,.65);
+  box-shadow:0 1px 0 rgba(255,255,255,.95) inset,0 16px 34px -16px rgba(var(--sh),.5),0 2px 6px rgba(15,23,42,.05)}
+.card:nth-child(4n+1){--sh:16,185,129}.card:nth-child(4n+2){--sh:139,92,246}.card:nth-child(4n+3){--sh:14,165,233}.card:nth-child(4n+4){--sh:244,63,94}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;opacity:.85;
+  background:linear-gradient(135deg,rgba(16,185,129,.6),rgba(139,92,246,.5) 50%,rgba(14,165,233,.55));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+
+/* ---- 3D candy buttons ---- */
+.btn{border:1px solid rgba(255,255,255,.4)}
+.btn-primary,.btn-em{--bg:16,185,129}.btn-violet{--bg:139,92,246}.btn-sky{--bg:14,165,233}.btn-amber{--bg:249,115,22}.btn-rose{--bg:244,63,94}
+.btn-primary,.btn-em,.btn-violet,.btn-sky,.btn-amber,.btn-rose{text-shadow:0 1px 1px rgba(0,0,0,.2);
+  box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 -3px 0 rgba(0,0,0,.14) inset,0 12px 22px -8px rgba(var(--bg),.75)}
+.btn-soft,.btn-danger{box-shadow:0 1px 0 #fff inset,0 -2px 0 rgba(15,23,42,.06) inset,0 5px 10px -5px rgba(15,23,42,.14)}
+.btn:not(:disabled):active{transform:translateY(2px) scale(.985)}
+
+/* ---- glossy pills, glossy gradient tiles/heroes (gloss sits UNDER content) ---- */
+.pill{box-shadow:0 1px 0 rgba(255,255,255,.85) inset;text-transform:uppercase;letter-spacing:.07em}
+[class*="bg-g-"]:not([class*="bg-g-shine"]){isolation:isolate}
+[class*="bg-g-"]:not([class*="bg-g-shine"]):not(.absolute):not(.fixed):not(.sticky):not(.relative){position:relative}
+[class*="bg-g-"]:not([class*="bg-g-shine"])::before{content:"";position:absolute;inset:0 0 48% 0;border-radius:inherit;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,0))}
+
+/* ---- header rainbow edge + floating dock nav ---- */
+header.sticky::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--rainbow);background-size:200% 100%;animation:gradx 7s linear infinite}
+nav.fixed{border-radius:22px 22px 0 0;box-shadow:0 -16px 40px -16px rgba(99,102,241,.45)}
+nav.fixed::before{content:"";position:absolute;left:12%;right:12%;top:0;height:2px;border-radius:2px;background:var(--rainbow);opacity:.9}
+
+/* ---- twinkle field + tap sparks (created by maximal.js) ---- */
+#hnr-fx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#hnr-fx i{position:absolute;width:var(--s);height:var(--s);background:var(--c);opacity:0;
+  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:hnrTw 4.6s ease-in-out var(--d) infinite}
+@keyframes hnrTw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:.85;transform:scale(1) rotate(90deg)}}
+.hnr-spark{position:fixed;z-index:95;pointer-events:none;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%}
+
+/* ---- 3D hero coin ---- */
+.hnr-coin3d{perspective:420px}
+.hnr-coin-spin{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:hnrSpin3d 6s linear infinite}
+@keyframes hnrSpin3d{to{transform:rotateY(360deg)}}
+.hnr-coin-face{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(from 200deg,#FDE68A,#F59E0B,#FDE68A 40%,#34D399 72%,#0D9488,#FDE68A);
+  box-shadow:0 0 0 3px rgba(255,255,255,.6),0 0 26px 4px rgba(253,224,71,.5),inset 0 0 0 5px rgba(255,255,255,.35)}
+.hnr-coin-face::after{content:"";position:absolute;inset:9px;border-radius:50%;border:2px solid rgba(255,255,255,.55)}
+.hnr-coin-shadow{position:absolute;left:14%;right:14%;bottom:-12px;height:8px;border-radius:50%;background:rgba(0,0,0,.28);animation:hnrShadow 3s ease-in-out infinite}
+@keyframes hnrShadow{0%,100%{transform:scaleX(1);opacity:.5}50%{transform:scaleX(.55);opacity:.28}}
+
+/* ---- promo carousel helpers ---- */
+.hnr-noscroll{scrollbar-width:none;-webkit-overflow-scrolling:touch}.hnr-noscroll::-webkit-scrollbar{display:none}
