@@ -31,8 +31,7 @@ export const Aurora=()=><div aria-hidden className="fixed inset-0 z-0 overflow-h
   <span className="absolute -bottom-44 left-1/4 w-[520px] h-[520px] rounded-full animate-blob bg-[radial-gradient(circle,rgba(14,165,233,.2),transparent_65%)]"/>
   <span className="absolute top-2/3 -left-40 w-[360px] h-[360px] rounded-full animate-blob-b bg-[radial-gradient(circle,rgba(244,63,94,.12),transparent_65%)]"/></div>;
 export function Ticker(){
-  const st=useStats();
-  const it=[['bg-emerald-500','Reward pool','500,000 HNR'],['bg-violet-500','Top eligible','20,000'],['bg-sky-500','Verified miners',st?f(st.verified_miners):'—'],['bg-amber-500','Registered',st?f(st.total_users):'—'],['bg-rose-500','Airdrop','Q1 2027']];
+  const it=[['bg-emerald-500','Reward pool','500,000 HNR'],['bg-violet-500','Top eligible','20,000'],['bg-sky-500','Refer bonus','+500 HNR'],['bg-rose-500','Airdrop','Q1 2027']];
   const row=k=>it.map(([c,l,v],i)=><span key={k+i} className="flex items-center gap-1.5 px-4 text-[10px] font-medium text-slate-500 whitespace-nowrap"><span className={`w-1.5 h-1.5 rounded-full ${c}`}/>{l}<b className="num font-semibold text-ink">{v}</b></span>);
   return <div className="overflow-hidden py-1.5 [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]"><div className="flex w-max animate-marquee">{row('a')}{row('b')}{row('c')}{row('d')}</div></div>;
 }
