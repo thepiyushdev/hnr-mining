@@ -1,3 +1,5 @@
+import AdChest from '../components/AdChest.jsx';
+import LuckySpin from '../components/LuckySpin.jsx';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import {
   Trophy, CalendarCheck, Globe, Play, CheckCircle2, Clock,
@@ -331,6 +333,9 @@ export default function Tasks() {
         )}
       </div>
 
+      <AdChest ad={triggerRewardedAd} onDone={load} />
+      <LuckySpin ad={triggerRewardedAd} onDone={load} />
+
       {/* AdsGram sponsored partner tasks (4 blocks: 62926 - 62929) */}
       {hasVisibleSponsor && (
         <div className="space-y-2.5">
@@ -365,7 +370,7 @@ export default function Tasks() {
             return (
               <div key={u.rank} className={`relative px-3.5 py-3 flex items-center gap-3 ${u.is_me ? 'bg-emerald-50/70' : ''}`}>
                 {u.is_me && <span className="absolute inset-y-0 left-0 w-1 bg-emerald-500" />}
-                <span className={`w-8 h-8 rounded-xl grid place-items-center num text-xs font-bold shrink-0 ${u.rank === 1 ? 'bg-g-amber text-white shadow-glow-amber' : u.rank === 2 ? 'bg-gradient-to-br from-slate-300 to-slate-500 text-white' : u.rank === 3 ? 'bg-gradient-to-br from-orange-300 to-amber-700 text-white' : 'bg-slate-100 text-slate-500'}`}>
+                <span className={`w-8 h-8 rounded-xl grid place-items-center num text-xs font-bold shrink-0 ${u.rank <= 3 ? 'hnr-rank-glow ' : ''}${u.rank === 1 ? 'bg-g-amber text-white shadow-glow-amber' : u.rank === 2 ? 'bg-gradient-to-br from-slate-300 to-slate-500 text-white' : u.rank === 3 ? 'bg-gradient-to-br from-orange-300 to-amber-700 text-white' : 'bg-slate-100 text-slate-500'}`}>
                   {u.rank === 1 ? <Crown size={14} /> : u.rank}
                 </span>
                 <div className="flex-1 min-w-0">

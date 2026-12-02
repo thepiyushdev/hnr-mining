@@ -1,0 +1,18 @@
+import {useEffect,useState} from 'react';import {Trophy,ChevronRight,Users} from 'lucide-react';import {sb} from '../lib/supabase';import {Ico,Pill,Bar,Sk} from './ui.jsx';
+export default function EligibilityStrip({go,refreshKey}){
+  const [p,setP]=useState(null);
+  useEffect(()=>{let live=true;sb.rpc('get_profile').then(({data,error})=>{if(live)setP(error?false:data)});return()=>{live=false}},[refreshKey]);
+  if(p===false) return null;
+  if(!p) return <Sk c="h-28"/>;
+  const ses=Math.min(p.sessions_done,30),refs=Math.min(p.verified_refs,3),fast=p.machines.length>0;
+  return <button onClick={()=>go?.('Refer')} className="card w-full p-3.5 text-left space-y-3 active:scale-[.98] transition">
+    <div className="flex items-center gap-3"><Ico i={Trophy} c="amber"/>
+      <div className="flex-1 min-w-0"><p className="font-semibold text-sm leading-tight">Next milestone</p>
+        <p className="text-[11px] text-slate-500 mt-0.5 truncate">{p.eligible?'You are in the Top 20,000 airdrop pool':fast?'Fast-Track active':`${30-ses} sessions · ${3-refs} referrals to qualify`}</p></div>
+      <Pill c={p.eligible?'green':'amber'}>{p.eligible?'Eligible':'Top 20,000'}</Pill><ChevronRight size={16} className="text-slate-300"/></div>
+    <div className="grid grid-cols-2 gap-3">
+      <div><div className="flex justify-between text-[10px] font-semibold text-slate-500 mb-1"><span>Sessions</span><span className="num">{ses}/30</span></div><Bar v={ses/30}/></div>
+      <div><div className="flex justify-between text-[10px] font-semibold text-slate-500 mb-1"><span>Verified refs</span><span className="num">{refs}/3</span></div><Bar v={refs/3} c="violet"/></div></div>
+    {!p.eligible&&!fast&&<p className="flex items-center gap-1.5 text-[11px] font-semibold text-violet-600"><Users size={12}/>Tap to invite friends</p>}
+  </button>;
+}

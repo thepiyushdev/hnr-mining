@@ -1,3 +1,7 @@
+import {ConfettiLayer,confettiBurst} from '../components/Confetti.jsx';
+import WelcomePass from '../components/WelcomePass.jsx';
+import EligibilityStrip from '../components/EligibilityStrip.jsx';
+import {LiveMined,LiveRate} from '../components/LiveMined.jsx';
 import {useEffect,useState,useCallback} from 'react';import {Zap,Clock,Rocket,Gauge,Pickaxe,Coins,Trophy,Timer,CircleDollarSign,ListChecks,Users,Wallet as WalletI,Crown,Star} from 'lucide-react';
 import {sb} from '../lib/supabase';import {useAds} from '../hooks/useAds.jsx';import {Ico,Pill,Dot,Bar,f,Sk,toast,celebrate,useCountUp} from '../components/ui.jsx';
 import {sfx} from '../lib/sound.js';import RoadmapCard,{CommunityMilestone} from './Roadmap.jsx';
@@ -22,6 +26,7 @@ function Reactor({prog,running,done,hms,amount,onClick}){
       {on&&prog>0.01&&prog<0.999&&<circle cx={110+R*Math.cos(ang)} cy={110+R*Math.sin(ang)} r="6" fill="#fff" stroke="#8B5CF6" strokeWidth="3"/>}
       <circle cx="110" cy="110" r="77" stroke="#E2E8F0"/>
     </svg>
+    {!on&&<span className="absolute inset-[40px] rounded-full bg-violet-400/40 animate-ring"/>}
     {done&&<span className="absolute inset-[44px] rounded-full bg-amber-400/40 animate-ring"/>}
     <div className={`absolute inset-[44px] ${!on?'animate-float-slow':''}`}>
       <button disabled={running} onClick={onClick} aria-label={running?'Mining in progress':done?'Claim reward':'Start mining'}
@@ -30,7 +35,7 @@ function Reactor({prog,running,done,hms,amount,onClick}){
         <span className="absolute inset-y-0 w-1/2 bg-g-shine animate-sweep pointer-events-none"/>
         {running?<><span className="relative text-[10px] font-bold uppercase tracking-[0.16em] text-white/80">Mining</span><span className="relative num text-[27px] font-bold leading-none mt-0.5">{hms}</span><span className="relative text-[10px] text-white/70 mt-1">remaining</span></>
          :done?<><Coins size={22} className="relative"/><span className="relative font-display text-[13px] font-extrabold uppercase tracking-[0.14em] mt-0.5">Claim</span><span className="relative num text-[11px] text-white/90">+{amount} HNR</span></>
-         :<><Pickaxe size={22} className="relative"/><span className="relative font-display text-[13px] font-extrabold uppercase tracking-[0.14em] mt-0.5">Start</span><span className="relative text-[10px] text-white/80">3-hour session</span></>}
+         :<><Pickaxe size={22} className="relative"/><span className="relative font-display text-[13px] font-extrabold uppercase tracking-[0.14em] mt-0.5">Start</span><span className="relative text-[10px] font-bold uppercase tracking-[0.2em] text-white animate-pulse">Tap to start</span></>}
       </button></div></div>;
 }
 export default function Home({onState,go}){
@@ -53,10 +58,12 @@ export default function Home({onState,go}){
   const rate=s.rate*(1+s.machine_boost/100)*(1+(open?ses.boost_pct:0)/100);
   const left=running?Math.max(0,Math.floor((en-now)/1000)):0;
   const hms=`${String(Math.floor(left/3600)).padStart(2,'0')}:${String(Math.floor(left%3600/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;
+  const FIRST_SESSION_AD=false; // true = show the rewarded 'start' ad before a first-timer's very first session
+  const startPass=()=>{const run=async()=>{const {error}=await sb.rpc('start_mining');if(error){toast('error','Action failed',error.message);return load()}await load();toast('success','Mining started','Your 3-hour countdown is live',{quiet:true});sfx.start();confettiBurst()};FIRST_SESSION_AD?triggerRewardedAd('start',run):run()};
   const onCore=running?undefined:done?act('claim_mining','claim'):act('start_mining','start');
   const mined=rate*3*prog;
   const ri=RANKS.reduce((a,[,t],i)=>Number(s.points)>=t?i:a,0),nx=RANKS[ri+1],rp=nx?(Number(s.points)-RANKS[ri][1])/(nx[1]-RANKS[ri][1]):1;
-  return <div className="p-4 space-y-3.5">{AdModal}
+  return <div className="p-4 space-y-3.5">{AdModal}<ConfettiLayer/><WelcomePass s={s} onStart={startPass}/>
     {/* Balance hero */}
     <div className="relative overflow-hidden rounded-3xl p-5 text-white bg-g-hero bg-[length:220%_220%] animate-gradx shadow-hero">
       <span className="absolute inset-0 opacity-[.07]" style={{backgroundImage:'repeating-linear-gradient(135deg,#fff 0 1px,transparent 1px 16px)'}}/>
@@ -79,7 +86,7 @@ export default function Home({onState,go}){
       <Reactor prog={prog} running={running} done={done} hms={hms} amount={t2(mined)} onClick={onCore}/>
       <div className="flex items-center gap-2 flex-wrap justify-center">
         <Pill c={running?'green':done?'amber':'violet'}><Dot on={running||done} c={done?'bg-amber-500':'bg-emerald-500'}/>{running?'Mining in progress':done?'Reward ready':'Idle · ready to start'}</Pill>
-        <Pill c="sky"><Zap size={10}/><span className="num">{t2(rate)}</span> pts/hr</Pill></div>
+        <LiveRate rate={rate} running={running}/></div>
     </div>
     {/* Telemetry & boosts */}
     <div className="grid grid-cols-2 gap-3">
@@ -87,7 +94,7 @@ export default function Home({onState,go}){
         <div><p className="lbl">Hash rate</p><p className="num text-xl font-bold mt-0.5">{t2(rate)}<span className="text-[10px] text-slate-400 font-medium"> /hr</span></p></div>
         <p className="text-[10px] text-slate-400 mt-auto">Base {f(s.rate)} · Machines +{s.machine_boost}%</p></div>
       <div className="card p-3.5 flex flex-col gap-2.5"><div className="flex justify-between items-start"><Ico i={Coins} c="amber"/><Pill c={done?'amber':running?'green':'slate'}>{done?'Ready':running?'Mining':'Idle'}</Pill></div>
-        <div><p className="lbl">Session mined</p><p className="num text-xl font-bold mt-0.5">{t2(open?mined:0)}</p></div>
+        <div><p className="lbl">Session mined</p><LiveMined session={ses} rate={rate}/></div>
         <button disabled={!done} onClick={act('claim_mining','claim')} className="btn-amber w-full !py-2 mt-auto">Claim</button></div>
       <div className="card p-3.5 flex flex-col gap-2.5"><div className="flex justify-between items-start"><Ico i={Clock} c="sky"/><Pill c="sky"><span className="num">{open?ses.time_boosts:0}/2</span> used</Pill></div>
         <div><p className="lbl">Time boost</p><p className="font-display text-[15px] font-bold mt-0.5">−30 minutes</p></div>
@@ -96,6 +103,7 @@ export default function Home({onState,go}){
         <div><p className="lbl">Coin boost</p><p className="font-display text-[15px] font-bold mt-0.5">+25% rate</p></div>
         <button disabled={!running||ses.boost_pct>0} onClick={act('coin_boost','coin_boost')} className="btn-violet w-full !py-2 mt-auto">{running&&ses.boost_pct>0?'Boosted':'Watch ad'}</button></div>
     </div>
+    <EligibilityStrip go={go} refreshKey={s.points}/>
     <CommunityMilestone/>
     <RoadmapCard/>
     <div className="card p-3.5 grid grid-cols-3 divide-x divide-slate-100 text-center">

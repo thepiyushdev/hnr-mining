@@ -3,3 +3,4 @@ dist
 .env
 bot/node_modules
 bot/.env
+.hnr-backup/

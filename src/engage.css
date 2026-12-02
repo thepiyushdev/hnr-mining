@@ -1,0 +1,14 @@
+/* Engagement layer: confetti, chest, spin, glow, tab fade. Pure CSS (transform/opacity only) for Android WebView. */
+@keyframes hnrConf{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),105vh) rotate(var(--r));opacity:.9}}
+.hnr-confetti{position:fixed;inset:0;z-index:75;pointer-events:none;overflow:hidden}
+.hnr-confetti span{position:absolute;top:-14px;border-radius:2px;animation:hnrConf linear forwards}
+@keyframes hnrShake{0%,100%{transform:rotate(0)}15%{transform:rotate(-9deg)}30%{transform:rotate(8deg)}45%{transform:rotate(-6deg)}60%{transform:rotate(4deg)}75%{transform:rotate(0)}}
+.hnr-shake{animation:hnrShake 1.1s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes hnrGlow{0%,100%{transform:scale(1);opacity:.45}50%{transform:scale(1.28);opacity:0}}
+.hnr-rank-glow{position:relative;isolation:isolate}
+.hnr-rank-glow::after{content:"";position:absolute;inset:0;border-radius:inherit;background:inherit;z-index:-1;animation:hnrGlow 2.4s ease-in-out infinite}
+@keyframes hnrTabIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.max-w-md>.p-4{animation:hnrTabIn .28s ease-out both}
+@keyframes hnrSheet{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+.hnr-sheet{animation:hnrSheet .34s cubic-bezier(.2,.9,.3,1) both}
+.hnr-pip{transition:background-color .3s ease,transform .3s cubic-bezier(.3,1.6,.5,1)}
