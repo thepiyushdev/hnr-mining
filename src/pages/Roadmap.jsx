@@ -2,13 +2,7 @@ import {useEffect,useState} from 'react';
 import {Rocket,Users,ShieldCheck,Megaphone,Trophy,X,Flag,Gift,Route,CheckCircle2,ChevronRight} from 'lucide-react';
 import {sb} from '../lib/supabase';import {Ico,Pill,Bar,Sk,Acc,f} from '../components/ui.jsx';
 
-// ---- public community stats (get_public_stats RPC) ----
-let cache=null;
-function useStats(){
-  const [s,setS]=useState(cache);
-  useEffect(()=>{sb.rpc('get_public_stats').then(({data})=>{if(data){cache=data;setS(data)}})},[]);
-  return s;
-}
+import {useStats} from '../lib/stats.js';
 const GOAL=50000;
 
 // ---- "Road to 50K" card (verified miners = users who completed >=1 session) ----
@@ -17,9 +11,9 @@ export function CommunityMilestone(){
   if(!st) return <Sk c="h-36"/>;
   const v=Number(st.verified_miners||0),pct=Math.min(1,v/GOAL);
   return <div className="card p-4 space-y-3.5">
-    <div className="flex items-center gap-3"><Ico i={Megaphone}/><div className="flex-1"><p className="font-semibold text-sm leading-tight">Road to 50K miners</p><p className="text-[11px] text-slate-500 mt-0.5">Official Telegram channel unlocks at 50,000</p></div>
-      <Pill c="green"><span className="num">{(pct*100).toFixed(pct<0.1?1:0)}%</span></Pill></div>
-    <Bar v={pct} h="h-2"/>
+    <div className="flex items-center gap-3"><Ico i={Megaphone} c="sky"/><div className="flex-1"><p className="font-semibold text-sm leading-tight">Road to 50K miners</p><p className="text-[11px] text-slate-500 mt-0.5">Official Telegram channel unlocks at 50,000</p></div>
+      <Pill c="sky"><span className="num">{(pct*100).toFixed(pct<0.1?1:0)}%</span></Pill></div>
+    <Bar v={pct} h="h-2" c="sky"/>
     <div className="flex justify-between text-[11px] font-medium"><span className="num text-emerald-700 font-semibold">{f(v)} verified miners</span><span className="num text-slate-400">{f(GOAL)}</span></div>
     <p className="text-[10px] text-slate-400">{f(st.total_users)} registered users · a verified miner has claimed at least one session.</p>
   </div>;
@@ -32,6 +26,7 @@ const PH=[
   {n:3,icon:ShieldCheck,title:'Community & Smart Contract',tag:'At 50,000 miners',items:['Official Telegram community channel launch — it unlocks at 50,000 verified miners so the community is real from day one','BEP20 smart contract deployment & audit']},
   {n:4,icon:Trophy,title:'Snapshot, TGE & Airdrop',tag:'Q1 2027',items:['Final airdrop eligibility snapshot','$HNR token launch (TGE)','Airdrop distribution: 500,000 HNR pool for the Top 20,000 eligible users','Exchange listing']},
 ];
+const DOT=['bg-g-emerald shadow-glow-emerald','bg-g-sky shadow-glow-sky','bg-g-violet shadow-glow-violet','bg-g-amber shadow-glow-amber'],ICOC=['text-emerald-500','text-sky-500','text-violet-500','text-amber-500'];
 const FAQ=[
   ['How does mining work?','Start a 3-hour session, then claim your HNR Points when it ends. Your hash rate depends on the current halving stage, your permanent machines and any active session boosts.'],
   ['When is the airdrop?','The airdrop is planned for Q1 2027, after the final eligibility snapshot and the $HNR token launch. Dates are targets and may change — we will announce updates in the app and bot.'],
@@ -47,14 +42,14 @@ function Sheet({onClose}){
   return <div className="fixed inset-0 z-[60] bg-canvas overflow-y-auto animate-fade">
     <div className="max-w-md mx-auto pb-10">
       <div className="sticky top-0 z-10 flex items-center gap-3 px-4 py-3 bg-white/[0.85] backdrop-blur-xl border-b border-slate-200/80">
-        <Ico i={Route}/><div className="flex-1"><p className="font-bold leading-tight">Roadmap & Airdrop</p><p className="text-[11px] text-slate-500">Everything about HanuraCoin ($HNR)</p></div>
+        <Ico i={Route} c="violet"/><div className="flex-1"><p className="font-bold leading-tight">Roadmap & Airdrop</p><p className="text-[11px] text-slate-500">Everything about HanuraCoin ($HNR)</p></div>
         <button onClick={onClose} aria-label="Close" className="btn-soft !p-2"><X size={16}/></button></div>
       <div className="p-4 space-y-4">
-        <div className="relative overflow-hidden rounded-3xl p-5 text-white bg-gradient-to-br from-emerald-600 to-emerald-800 shadow-hero">
+        <div className="relative overflow-hidden rounded-3xl p-5 text-white bg-g-hero-violet bg-[length:220%_220%] animate-gradx shadow-hero">
           <span className="absolute inset-0 opacity-[.08]" style={{backgroundImage:'repeating-linear-gradient(135deg,#fff 0 1px,transparent 1px 16px)'}}/>
-          <p className="relative text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-100/80">Airdrop pool</p>
-          <p className="relative num text-[34px] leading-none font-bold mt-2">500,000 <span className="text-lg text-emerald-100">HNR</span></p>
-          <p className="relative text-xs text-emerald-100/80 mt-2">Top 20,000 eligible users · planned Q1 2027</p></div>
+          <p className="relative text-[10px] font-semibold uppercase tracking-[0.12em] text-white/80">Airdrop pool</p>
+          <p className="relative num text-[34px] leading-none font-bold mt-2">500,000 <span className="text-lg text-white/90">HNR</span></p>
+          <p className="relative text-xs text-white/80 mt-2">Top 20,000 eligible users · planned Q1 2027</p></div>
 
         <div className="card p-4 space-y-3.5"><div className="flex items-center gap-3"><Ico i={Flag}/><div className="flex-1"><p className="font-semibold text-sm leading-tight">Your airdrop eligibility</p><p className="text-[11px] text-slate-500 mt-0.5">Complete both goals — or own a machine</p></div>
             {p&&<Pill c={p.eligible?'green':'slate'}>{p.eligible?'Eligible':'In progress'}</Pill>}</div>
@@ -69,7 +64,7 @@ function Sheet({onClose}){
         <ol className="relative space-y-3 pl-10">
           <span className="absolute left-[17px] top-5 bottom-5 w-px bg-slate-200"/>
           {PH.map((ph,i)=>{const I=ph.icon;return <li key={ph.n} className="relative">
-            <span className={`absolute -left-10 top-3.5 w-9 h-9 rounded-full grid place-items-center ring-4 ring-canvas ${live[i]?'bg-emerald-600 text-white shadow-btn':'bg-white text-slate-400 border border-slate-200'}`}><I size={16}/></span>
+            <span className={`absolute -left-10 top-3.5 w-9 h-9 rounded-full grid place-items-center ring-4 ring-canvas ${live[i]?DOT[i]+' text-white':'bg-white border border-slate-200 '+ICOC[i]}`}><I size={16}/></span>
             <div className={`card p-4 space-y-2.5 ${live[i]?'!border-emerald-200':''}`}>
               <div className="flex items-center gap-2"><p className="font-semibold text-sm flex-1">Phase {ph.n} · {ph.title}</p><Pill c={live[i]?'green':'slate'}>{live[i]?'Live':'Upcoming'}</Pill></div>
               <p className="text-[11px] font-semibold text-emerald-700">{ph.tag}</p>
@@ -88,8 +83,8 @@ export default function RoadmapCard(){
   const [open,setOpen]=useState(false);
   return <>
     <button onClick={()=>setOpen(true)} className="card w-full p-4 flex items-center gap-3.5 text-left active:scale-[.98] transition">
-      <span className="w-11 h-11 rounded-xl bg-emerald-600 text-white grid place-items-center shadow-btn"><Route size={20}/></span>
+      <span className="w-11 h-11 rounded-xl bg-g-violet text-white grid place-items-center shadow-glow-violet"><Route size={20}/></span>
       <div className="flex-1"><p className="font-semibold text-sm leading-tight">Roadmap & Airdrop info</p><p className="text-[11px] text-slate-500 mt-0.5">Timeline · eligibility · FAQ</p></div>
-      <Pill c="green">Q1 2027</Pill><ChevronRight size={16} className="text-slate-300"/></button>
+      <Pill c="violet">Q1 2027</Pill><ChevronRight size={16} className="text-slate-300"/></button>
     {open&&<Sheet onClose={()=>setOpen(false)}/>}</>;
 }

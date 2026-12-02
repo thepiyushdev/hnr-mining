@@ -12,22 +12,22 @@ export default function Wallet(){
   const withdraw=async()=>{const {error}=await sb.rpc('request_withdrawal',{pts:Number(wd.pts),wallet:wd.wallet.trim()});if(error)toast('error','Withdrawal failed',error.message);else toast('success','Withdrawal requested','We will process it shortly');load()};
   if(!p) return <div className="p-4 space-y-3.5"><Sk c="h-36"/><Sk c="h-48"/><Sk c="h-80"/><Sk c="h-52"/></div>;
   const fast=p.machines.length>0;
-  const Row=({i,t,v,s,sub})=><div className="p-3.5 flex items-center gap-3"><Ico i={i} s={16}/><div className="flex-1 min-w-0"><p className="text-[13px] font-semibold truncate">{t}</p>{sub&&<p className="text-[10px] text-slate-400 mt-0.5">{sub}</p>}</div><span className="num text-[13px] font-bold">{v}</span><Pill c={stat(s)}>{s==='approved'?'done':s}</Pill></div>;
+  const Row=({i,t,v,s,sub})=><div className="p-3.5 flex items-center gap-3"><Ico i={i} s={16} c={i===ArrowDownToLine?'emerald':i===Cpu?'violet':'amber'}/><div className="flex-1 min-w-0"><p className="text-[13px] font-semibold truncate">{t}</p>{sub&&<p className="text-[10px] text-slate-400 mt-0.5">{sub}</p>}</div><span className="num text-[13px] font-bold">{v}</span><Pill c={stat(s)}>{s==='approved'?'done':s}</Pill></div>;
   return <div className="p-4 space-y-3.5">
     {/* Balance summary */}
-    <div className="relative overflow-hidden rounded-3xl p-5 text-white bg-gradient-to-br from-emerald-600 to-emerald-800 shadow-hero">
+    <div className="relative overflow-hidden rounded-3xl p-5 text-white bg-g-hero-violet bg-[length:220%_220%] animate-gradx shadow-hero">
       <span className="absolute inset-0 opacity-[.08]" style={{backgroundImage:'repeating-linear-gradient(135deg,#fff 0 1px,transparent 1px 16px)'}}/>
-      <p className="relative text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-100/80">Total balance</p>
+      <p className="relative text-[10px] font-semibold uppercase tracking-[0.12em] text-white/80">Total balance</p>
       <div className="relative grid grid-cols-2 gap-4 mt-3">
-        <div><p className="flex items-center gap-1.5 text-[11px] text-emerald-100/80"><Coins size={13}/>HNR points</p><p className="num text-[28px] leading-none font-bold mt-2">{f(p.points)}</p></div>
-        <div className="border-l border-white/[0.15] pl-4"><p className="flex items-center gap-1.5 text-[11px] text-emerald-100/80"><CircleDollarSign size={13}/>USDT</p><p className="num text-[28px] leading-none font-bold mt-2">{f(p.usdt)}</p></div></div>
+        <div><p className="flex items-center gap-1.5 text-[11px] text-white/80"><Coins size={13}/>HNR points</p><p className="num text-[28px] leading-none font-bold mt-2">{f(p.points)}</p></div>
+        <div className="border-l border-white/[0.15] pl-4"><p className="flex items-center gap-1.5 text-[11px] text-white/80"><CircleDollarSign size={13}/>USDT</p><p className="num text-[28px] leading-none font-bold mt-2">{f(p.usdt)}</p></div></div>
     </div>
     {/* Eligibility */}
-    <div className="card p-4 space-y-3.5"><div className="flex items-center gap-3"><Ico i={Trophy}/><div className="flex-1"><p className="font-semibold text-sm leading-tight">Top 20,000 eligibility</p><p className="text-[11px] text-slate-500 mt-0.5">Reward pool: 500,000 HNR</p></div>
+    <div className="card p-4 space-y-3.5"><div className="flex items-center gap-3"><Ico i={Trophy} c="amber"/><div className="flex-1"><p className="font-semibold text-sm leading-tight">Top 20,000 eligibility</p><p className="text-[11px] text-slate-500 mt-0.5">Reward pool: 500,000 HNR</p></div>
         <Pill c={p.eligible?'green':'slate'}>{p.eligible?'Eligible':'In progress'}</Pill></div>
       {fast&&<div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 flex items-center gap-2 text-xs font-semibold text-emerald-700"><Zap size={14}/>Fast-Track unlocked — machine owned</div>}
       <div><div className="flex justify-between text-xs font-medium mb-1.5"><span>Mining sessions</span><span className="num font-semibold">{Math.min(p.sessions_done,30)}/30</span></div><Bar v={p.sessions_done/30}/></div>
-      <div><div className="flex justify-between text-xs font-medium mb-1.5"><span>Verified referrals</span><span className="num font-semibold">{Math.min(p.verified_refs,3)}/3</span></div><Bar v={p.verified_refs/3}/></div>
+      <div><div className="flex justify-between text-xs font-medium mb-1.5"><span>Verified referrals</span><span className="num font-semibold">{Math.min(p.verified_refs,3)}/3</span></div><Bar v={p.verified_refs/3} c="violet"/></div>
       {!fast&&<p className="text-[11px] text-slate-400 text-center">…or buy any machine ($1+) for instant Fast-Track</p>}</div>
     {/* Deposit / Withdraw */}
     <div className="card p-4 space-y-4">
@@ -45,7 +45,7 @@ export default function Wallet(){
         <div className="flex items-center justify-between"><p className="font-semibold text-sm">Withdraw HNR</p>{!p.eligible&&<Pill c="slate">Locked</Pill>}</div>
         <input className="input num" type="number" placeholder="Points" value={wd.pts} onChange={e=>setWd({...wd,pts:e.target.value})}/>
         <input className="input num" placeholder="BEP20 wallet (0x…)" value={wd.wallet} onChange={e=>setWd({...wd,wallet:e.target.value})}/>
-        <button disabled={!p.eligible} onClick={withdraw} className="btn-primary w-full !py-3">Request withdrawal</button>
+        <button disabled={!p.eligible} onClick={withdraw} className="btn-violet w-full !py-3">Request withdrawal</button>
         {!p.eligible&&<p className="text-[11px] text-slate-400 text-center">Withdrawals unlock once you are eligible.</p>}</>}
     </div>
     {/* History */}

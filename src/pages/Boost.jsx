@@ -1,11 +1,11 @@
 import {useEffect,useState,useCallback} from 'react';import {Zap,Plus,Cpu,Check,Crown,Server,RefreshCw,Layers} from 'lucide-react';
 import {sb} from '../lib/supabase';import {Ico,f,Sk,toast,celebrate} from '../components/ui.jsx';
-/* Hardware tiers: differentiated with slate -> emerald accents, no gradients. */
+/* Hardware tiers: each gets its own color identity. */
 const TI={
-  STARTER:{I:Cpu,bar:'bg-slate-300',badge:'bg-slate-100 text-slate-600 border-slate-200',tile:'slate',ring:''},
-  POPULAR:{I:Zap,bar:'bg-emerald-300',badge:'bg-emerald-50 text-emerald-700 border-emerald-200',tile:'emerald',ring:'!border-emerald-300'},
-  PRO:{I:Server,bar:'bg-emerald-500',badge:'bg-emerald-100 text-emerald-800 border-emerald-200',tile:'emerald',ring:''},
-  WHALE:{I:Crown,bar:'bg-emerald-700',badge:'bg-emerald-700 text-white border-emerald-700',tile:'emerald',ring:'!border-emerald-400'}};
+  STARTER:{I:Cpu,tile:'sky',bar:'bg-g-sky',badge:'bg-sky-50 text-sky-700 border-sky-200',pct:'text-sky-600',btn:'btn-sky',ring:''},
+  POPULAR:{I:Zap,tile:'violet',bar:'bg-g-violet',badge:'bg-violet-600 text-white border-violet-600',pct:'text-violet-600',btn:'btn-violet',ring:'!border-violet-300'},
+  PRO:{I:Server,tile:'emerald',bar:'bg-g-emerald',badge:'bg-emerald-50 text-emerald-700 border-emerald-200',pct:'text-emerald-600',btn:'btn-primary',ring:''},
+  WHALE:{I:Crown,tile:'amber',bar:'bg-g-amber',badge:'bg-g-amber text-white border-amber-400',pct:'text-amber-600',btn:'btn-amber',ring:'!border-amber-300'}};
 const tierOf=p=>p<3?'STARTER':p<5?'POPULAR':p<25?'PRO':'WHALE';
 export default function Boost({go}){
   const [arm,setArm]=useState(null),[ms,setMs]=useState([]),[p,setP]=useState(null),[s,setS]=useState(null),[loaded,setLoaded]=useState(false),[err,setErr]=useState(null);
@@ -27,7 +27,7 @@ export default function Boost({go}){
   return <div className="p-4 space-y-3.5">
     <div className="card p-4 space-y-4">
       <div className="grid grid-cols-2 gap-4">
-        <div><p className="lbl">Permanent multiplier</p><p className="num text-[30px] leading-none font-bold text-emerald-600 mt-2">+{mb}%</p></div>
+        <div><p className="lbl">Permanent multiplier</p><p className="num text-[30px] leading-none font-bold bg-g-amber gtext mt-2">+{mb}%</p></div>
         <div className="text-right"><p className="lbl">USDT balance</p><p className="num text-[30px] leading-none font-bold mt-2">{f(p?.usdt)}</p></div></div>
       <button onClick={()=>go?.('Wallet')} className="btn-soft w-full"><Plus size={14}/>Deposit USDT</button></div>
     {ms.length===0&&<div className="card p-8 text-center space-y-3"><Cpu className="mx-auto text-slate-300" size={34}/>
@@ -37,7 +37,7 @@ export default function Boost({go}){
     {ms.map(m=>{
       const tier=tierOf(Number(m.price_usdt)),T=TI[tier],n=owned(m.name),delta=base*Number(m.boost_pct)/100,total=base*(1+(mb+Number(m.boost_pct))/100);
       return <div key={m.id} className={`card overflow-hidden ${T.ring}`}>
-        <div className={`h-0.5 ${T.bar}`}/>
+        <div className={`h-1.5 ${T.bar}`}/>
         <div className="p-4 space-y-4">
           <div className="flex items-center gap-3">
             <Ico i={T.I} c={T.tile} s={20}/>
@@ -47,8 +47,8 @@ export default function Boost({go}){
             <div className="text-right"><p className="num text-[22px] leading-none font-bold">${m.price_usdt}</p><p className="lbl mt-1">USDT</p></div></div>
           <div className="grid grid-cols-3 gap-2">
             {[['Boost','+'+m.boost_pct+'%',true],['Gain','+'+f(delta),false],['Total /hr',f(total),false]].map(([l,v,hi])=><div key={l} className="inset p-2.5">
-              <p className="lbl">{l}</p><p className={`num text-[15px] font-bold mt-1 ${hi?'text-emerald-600':'text-ink'}`}>{v}</p></div>)}</div>
-          <button onClick={()=>buy(m)} className="btn-primary w-full !py-3">{arm===m.id?'Tap again to confirm':n>0?'Buy another':'Buy now'}<span className="opacity-70">·</span><span className="num">${m.price_usdt}</span></button>
+              <p className="lbl">{l}</p><p className={`num text-[15px] font-bold mt-1 ${hi?T.pct:'text-ink'}`}>{v}</p></div>)}</div>
+          <button onClick={()=>buy(m)} className={`${T.btn} w-full !py-3`}>{arm===m.id?'Tap again to confirm':n>0?'Buy another':'Buy now'}<span className="opacity-70">·</span><span className="num">${m.price_usdt}</span></button>
         </div></div>})}
     {ms.length>0&&<p className="flex items-center justify-center gap-1.5 text-[10px] text-slate-400 pt-1"><Layers size={11}/>Machine boosts stack permanently</p>}
   </div>;

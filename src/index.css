@@ -1,19 +1,24 @@
 @tailwind base;@tailwind components;@tailwind utilities;
 @layer base{
-  body{@apply bg-canvas text-ink font-sans antialiased selection:bg-emerald-100 selection:text-emerald-900}
-  h1,h2,h3{@apply font-bold tracking-tight text-ink}
+  body{@apply bg-canvas text-ink font-sans antialiased selection:bg-violet-100 selection:text-violet-900}
+  h1,h2,h3{@apply font-display font-bold tracking-tight text-ink}
 }
 @layer components{
-  .card{@apply bg-white border border-slate-200 rounded-2xl shadow-card}
-  .inset{@apply bg-slate-50 border border-slate-200/80 rounded-xl}
-  .btn{@apply inline-flex items-center justify-center gap-1.5 rounded-xl font-semibold text-[13px] px-4 py-2.5 transition duration-150 select-none active:scale-[.98] disabled:opacity-40 disabled:active:scale-100}
-  .btn-primary{@apply btn bg-emerald-600 text-white shadow-btn hover:bg-emerald-700}
-  .btn-em{@apply btn bg-emerald-600 text-white shadow-btn hover:bg-emerald-700}
+  .card{@apply relative bg-white border border-slate-200/70 rounded-2xl shadow-card}
+  .inset{@apply bg-slate-50/80 border border-slate-200/70 rounded-xl}
+  .btn{@apply relative overflow-hidden inline-flex items-center justify-center gap-1.5 rounded-xl font-semibold text-[13px] px-4 py-2.5 transition duration-150 select-none active:scale-[.97] disabled:opacity-40 disabled:active:scale-100}
+  .btn-primary,.btn-em{@apply btn text-white bg-g-emerald shadow-glow-emerald hover:brightness-105}
+  .btn-violet{@apply btn text-white bg-g-violet shadow-glow-violet hover:brightness-105}
+  .btn-sky{@apply btn text-white bg-g-sky shadow-glow-sky hover:brightness-105}
+  .btn-amber{@apply btn text-white bg-g-amber shadow-glow-amber hover:brightness-105}
+  .btn-rose{@apply btn text-white bg-g-rose shadow-glow-rose hover:brightness-105}
   .btn-soft{@apply btn bg-white text-slate-700 border border-slate-200 shadow-sm hover:bg-slate-50}
-  .btn-amber{@apply btn bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100}
   .btn-danger{@apply btn bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100}
-  .input{@apply w-full bg-white border border-slate-200 rounded-xl px-3.5 py-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10}
+  .btn-primary:not(:disabled)::after,.btn-violet:not(:disabled)::after,.btn-sky:not(:disabled)::after,.btn-amber:not(:disabled)::after,.btn-rose:not(:disabled)::after,.btn-em:not(:disabled)::after{content:"";position:absolute;inset:0;background-image:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.38) 50%,transparent 62%);transform:translateX(-120%);animation:sweep 4.2s ease-in-out infinite;pointer-events:none}
+  .input{@apply w-full bg-white border border-slate-200 rounded-xl px-3.5 py-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-500/10}
   .pill{@apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide}
   .lbl{@apply text-[10px] font-semibold uppercase tracking-[0.09em] text-slate-500}
   .num{@apply font-mono tabular-nums}
+  .gtext{@apply bg-clip-text text-transparent}
 }
+@keyframes sweep{0%{transform:translateX(-120%)}60%,100%{transform:translateX(220%)}}
