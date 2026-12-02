@@ -1,4 +1,5 @@
-import {useEffect,useState,useCallback} from 'react';import {Copy,Check,Coins,CircleDollarSign,Trophy,Zap,Info,ArrowDownToLine,ArrowUpFromLine,Cpu,Circle} from 'lucide-react';
+import {useEffect,useState,useCallback} from 'react';import {Copy,Check,Coins,CircleDollarSign,Trophy,Zap,Info,ArrowDownToLine,ArrowUpFromLine,Cpu,Circle,Lock} from 'lucide-react';
+const WITHDRAWALS_OPEN=false;
 import {sb} from '../lib/supabase';import {Ico,Pill,Bar,stat,f,Sk,toast,copyText} from '../components/ui.jsx';
 export default function Wallet(){
   const [p,setP]=useState(null),[addr,setAddr]=useState(''),[h,setH]=useState({d:[],w:[],m:[]}),[dep,setDep]=useState({amount:'',tx:'',from:''}),[wd,setWd]=useState({pts:'',wallet:''}),[busy,setBusy]=useState(false),[seg,setSeg]=useState('deposit');
@@ -42,11 +43,11 @@ export default function Wallet(){
         <input className="input num" placeholder="Transaction hash (0x…)" value={dep.tx} onChange={e=>setDep({...dep,tx:e.target.value})}/>
         <button disabled={busy} onClick={deposit} className="btn-primary w-full !py-3">{busy?'Verifying…':'Submit deposit'}</button></>
       :<>
-        <div className="flex items-center justify-between"><p className="font-semibold text-sm">Withdraw HNR</p>{!p.eligible&&<Pill c="slate">Locked</Pill>}</div>
-        <input className="input num" type="number" placeholder="Points" value={wd.pts} onChange={e=>setWd({...wd,pts:e.target.value})}/>
-        <input className="input num" placeholder="BEP20 wallet (0x…)" value={wd.wallet} onChange={e=>setWd({...wd,wallet:e.target.value})}/>
-        <button disabled={!p.eligible} onClick={withdraw} className="btn-violet w-full !py-3">Request withdrawal</button>
-        {!p.eligible&&<p className="text-[11px] text-slate-400 text-center">Withdrawals unlock once you are eligible.</p>}</>}
+        <div className="flex items-center justify-between"><p className="font-semibold text-sm">Withdraw HNR</p><Pill c={WITHDRAWALS_OPEN&&p.eligible?'green':'amber'}>{!WITHDRAWALS_OPEN?'Opens Q1 2027':p.eligible?'Unlocked':'Locked'}</Pill></div>
+        <input disabled={!WITHDRAWALS_OPEN} className="input num disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed" type="number" placeholder="Points" value={wd.pts} onChange={e=>setWd({...wd,pts:e.target.value})}/>
+        <input disabled={!WITHDRAWALS_OPEN} className="input num disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed" placeholder="BEP20 wallet (0x…)" value={wd.wallet} onChange={e=>setWd({...wd,wallet:e.target.value})}/>
+        <button disabled={!WITHDRAWALS_OPEN||!p.eligible} onClick={withdraw} className="btn-violet w-full !py-3">{WITHDRAWALS_OPEN?'Request withdrawal':<><Lock size={14}/>Withdrawals open in Q1 2027</>}</button>
+        <div className="rounded-xl bg-amber-50 border border-amber-200 p-2.5 flex gap-2 text-[11px] font-medium text-amber-800"><Info size={14} className="shrink-0 mt-px text-amber-600"/><span>{WITHDRAWALS_OPEN?'Withdrawals unlock once you meet eligibility requirements.':'HNR withdrawals are currently locked and will open in Q1 2027 after the official token launch. Keep mining and stay eligible for the airdrop.'}</span></div></>}
     </div>
     {/* History */}
     <div className="card divide-y divide-slate-100 overflow-hidden"><p className="p-3.5 font-semibold text-sm">Transaction history</p>
