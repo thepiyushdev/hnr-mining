@@ -1,3 +1,4 @@
+import { handleTelegramSupportReply } from './support-chat.js';
 import { createClient } from '@supabase/supabase-js';
 
 const {
@@ -96,7 +97,7 @@ async function getUser(db, from, refCode) {
   return { user: u, isNew };
 }
 
-export default async function handler(req, res) {
+async function originalBotHandler(req, res) {
   if (req.method !== 'POST') {
     return res.status(200).send('HanuraCoin 24/7 Bot Webhook Active 🚀');
   }
@@ -211,4 +212,14 @@ Share your referral link with friends and family to unlock massive rewards:
   }
 
   return res.status(200).json({ ok: true });
+}
+
+export default async function handler(req, res) {
+  try {
+    if (req.method === 'POST' && req.body?.message?.reply_to_message) {
+      const handled = await handleTelegramSupportReply(req.body);
+      if (handled) return res.status(200).json({ ok: true });
+    }
+  } catch (e) {}
+  return originalBotHandler(req, res);
 }
