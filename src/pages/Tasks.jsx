@@ -344,32 +344,37 @@ export default function Tasks() {
       <LuckySpin ad={triggerRewardedAd} onDone={load} />
 
       {/* MyLead Offerwall */}
-      <div className="card p-4 relative overflow-hidden border border-violet-200">
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-g-violet" />
-        <div className="flex items-center gap-3.5 pl-1">
-          <div className="w-11 h-11 rounded-xl bg-g-violet shadow-glow-violet grid place-items-center text-white shrink-0">
-            <Sparkles size={19} />
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-1.5">
-              <p className="text-[13px] font-bold text-ink truncate">Offerwall Tasks</p>
-              <span className="px-1.5 py-0.5 rounded bg-violet-100 text-violet-700 text-[9px] font-bold uppercase">Hot</span>
+      <div className="card overflow-hidden border border-violet-200">
+        <div className="p-3.5 border-b border-slate-100 flex items-center justify-between gap-2 bg-gradient-to-r from-violet-50/80 to-emerald-50/50">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-g-violet shadow-glow-violet grid place-items-center text-white shrink-0">
+              <Sparkles size={16} />
             </div>
-            <p className="text-[11px] text-slate-500 mt-0.5">Install apps &amp; play games for big HNR</p>
-            <div className="flex items-center gap-2 mt-1.5">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-100 text-[11px] font-bold num text-emerald-700">
-                <Zap size={10} />Up to +5,000 HNR
-              </span>
-              <span className="text-[10px] font-medium text-slate-400">Auto-credit</span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <p className="text-[13px] font-bold text-ink truncate">Offerwall Tasks</p>
+                <span className="px-1.5 py-0.5 rounded bg-violet-100 text-violet-700 text-[9px] font-bold uppercase">Hot</span>
+              </div>
+              <p className="text-[10px] text-slate-500 truncate">Install apps &amp; games · Auto-credit HNR</p>
             </div>
           </div>
           <button
             onClick={openOfferwall}
-            className="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 bg-g-violet text-white shadow-glow-violet hover:brightness-105 active:scale-95 transition"
+            className="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 bg-white border border-violet-200 text-violet-700 hover:bg-violet-50 active:scale-95 transition"
           >
-            Open <ExternalLink size={12} />
+            Full <ExternalLink size={11} />
           </button>
         </div>
+        <iframe
+          title="HanuraCoin Offerwall"
+          src={(() => {
+            const id = window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
+            return id ? `${MYLEAD_OFFERWALL_URL}?player_id=${id}` : MYLEAD_OFFERWALL_URL;
+          })()}
+          sandbox="allow-top-navigation allow-scripts allow-same-origin allow-popups allow-forms allow-popups-to-escape-sandbox"
+          className="w-full h-[520px] border-0 bg-white block"
+          loading="lazy"
+        />
       </div>
 
       {/* AdsGram sponsored partner tasks (4 blocks: 62926 - 62929) */}
