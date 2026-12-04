@@ -1,9 +1,10 @@
 import {useEffect,useState,useCallback} from 'react';
 import {Users,Pickaxe,BadgeCheck,Clock,Wallet,Lock,Plus,Trash2,Save,Search,Send,X,Megaphone} from 'lucide-react';
 import {sb} from '../lib/supabase';
+import OfferPayoutsAdmin from '../components/OfferPayoutsAdmin.jsx';
 import {Ico,Pill,Mark,stat,f,toast,Toaster,ask,Prompt} from '../components/ui.jsx';
 
-const TABS=['Overview','Settings','Tasks','Ads','Machines','Deposits','Withdrawals','Users'];
+const TABS=['Overview','Settings','Tasks','Ads','Machines','Deposits','Withdrawals','Offer Payouts','Users'];
 const KPI={users:[Users,'indigo'],active_miners:[Pickaxe,'emerald'],eligible:[BadgeCheck,'emerald'],pending_deposits:[Clock,'amber'],usdt_deposited:[Wallet,'violet']};
 
 const DM_PRESETS=[
@@ -235,7 +236,7 @@ function AdminInner(){
   return <div className="min-h-screen max-w-4xl mx-auto p-4 space-y-4">
     <div className="card p-3 flex items-center gap-3"><span className="flex items-center gap-2 pr-2 shrink-0"><Mark size={26}/><span className="text-sm font-bold">Admin</span></span>
       <div className="flex gap-1 overflow-x-auto">{TABS.map(t=><button key={t} onClick={()=>setTab(t)} className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap ${tab===t?'bg-emerald-50 text-emerald-700 border border-emerald-200':'text-slate-500 border border-transparent hover:bg-slate-50'}`}>{t}</button>)}</div></div>
-    <Panel key={tab} tab={tab} call={call} pw={pw}/></div>;
+    {tab==='Offer Payouts'?<OfferPayoutsAdmin pw={pw}/>:<Panel key={tab} tab={tab} call={call} pw={pw}/>}</div>;
 }
 
 function useList(call,what,q=''){const [d,setD]=useState(null);const load=useCallback(()=>call('admin_list',{what,q}).then(setD),[what,q]);useEffect(()=>{load()},[load]);return [d,load]}

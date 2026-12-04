@@ -1,10 +1,10 @@
-import {useEffect,useState} from 'react';import {Home as HomeI,ListChecks,Zap,Users,Wallet,User,Layers,Volume2,VolumeX} from 'lucide-react';
+import {useEffect,useState} from 'react';import {Home as HomeI,ListChecks,Zap,Users,Wallet,User,Layers,Volume2,VolumeX,Gift} from 'lucide-react';
 import {sb} from './lib/supabase';import {tg,telegramLogin} from './lib/tg';import {Coin,Mark,Aurora,Ticker,Toaster,Celebrate,toast} from './components/ui.jsx';
 import {initSound,useSound,toggleAll} from './lib/sound.js';
-import Home from './pages/Home.jsx';import Tasks from './pages/Tasks.jsx';import Boost from './pages/Boost.jsx';
+import Home from './pages/Home.jsx';import Tasks from './pages/Tasks.jsx';import Earn from './pages/Earn.jsx';import Boost from './pages/Boost.jsx';
 import Refer from './pages/Refer.jsx';import WalletTab from './pages/Wallet.jsx';import Profile from './pages/Profile.jsx';import Admin from './pages/Admin.jsx';
 /* each tab owns a color: [name, icon, active gradient, glow, label color] */
-const tabs=[['Home',HomeI,'bg-g-emerald','shadow-glow-emerald','text-emerald-600'],['Tasks',ListChecks,'bg-g-violet','shadow-glow-violet','text-violet-600'],['Boost',Zap,'bg-g-amber','shadow-glow-amber','text-amber-600'],['Refer',Users,'bg-g-rose','shadow-glow-rose','text-rose-500'],['Wallet',Wallet,'bg-g-sky','shadow-glow-sky','text-sky-600']];
+const tabs=[['Home',HomeI,'bg-g-emerald','shadow-glow-emerald','text-emerald-600'],['Tasks',ListChecks,'bg-g-violet','shadow-glow-violet','text-violet-600'],['Earn',Gift,'bg-g-hero-violet','shadow-glow-violet','text-fuchsia-600'],['Boost',Zap,'bg-g-amber','shadow-glow-amber','text-amber-600'],['Refer',Users,'bg-g-rose','shadow-glow-rose','text-rose-500'],['Wallet',Wallet,'bg-g-sky','shadow-glow-sky','text-sky-600']];
 function Splash({ready}){return <div className="relative min-h-screen grid place-items-center bg-canvas p-8 overflow-hidden"><Aurora/><div className="relative z-10 flex flex-col items-center gap-7 w-full max-w-xs animate-fade">
   <Coin size={132}/><div className="text-center"><h1 className="text-[28px] font-extrabold">Hanura<span className="bg-g-hero gtext">Coin</span></h1>
   <p className="lbl mt-2">$HNR · BEP20 Cloud Mining</p></div>
@@ -57,11 +57,11 @@ export default function App(){
       </div>
       <div className="border-t border-slate-100"><Ticker/></div>
     </header>
-    {tab==='Home'&&<Home onState={setSt} go={setTab}/>}{tab==='Tasks'&&<Tasks/>}{tab==='Boost'&&<Boost go={setTab}/>}{tab==='Refer'&&<Refer/>}{tab==='Wallet'&&<WalletTab/>}
+    {tab==='Home'&&<Home onState={setSt} go={setTab}/>}{tab==='Tasks'&&<Tasks goTab={setTab}/>}{tab==='Earn'&&<Earn/>}{tab==='Boost'&&<Boost go={setTab}/>}{tab==='Refer'&&<Refer/>}{tab==='Wallet'&&<WalletTab/>}
     {prof&&<Profile onClose={()=>setProf(false)}/>}
-    <nav className="fixed bottom-0 inset-x-0 max-w-md mx-auto z-30 grid grid-cols-5 px-2 pt-1.5 pb-[max(env(safe-area-inset-bottom),10px)] bg-white/95 border-t border-slate-200/70">
-      {tabs.map(([n,I,g,gl,tx])=>{const a=tab===n;return <button key={n} onClick={()=>setTab(n)} className="relative py-1 flex flex-col items-center gap-1 text-[10px] font-semibold tracking-wide transition active:scale-90">
-        <span className={`w-10 h-8 rounded-xl grid place-items-center transition-all duration-300 ${a?`${g} ${gl} text-white -translate-y-1.5 scale-110`:'text-slate-400'}`}><I size={19}/></span>
+    <nav className="fixed bottom-0 inset-x-0 max-w-md mx-auto z-30 grid grid-cols-6 px-1 pt-1.5 pb-[max(env(safe-area-inset-bottom),10px)] bg-white/95 border-t border-slate-200/70">
+      {tabs.map(([n,I,g,gl,tx])=>{const a=tab===n;return <button key={n} onClick={()=>setTab(n)} className="relative py-1 flex flex-col items-center gap-1 text-[9.5px] font-semibold tracking-wide transition active:scale-90">
+        <span className={`w-9 h-8 rounded-xl grid place-items-center transition-all duration-300 ${a?`${g} ${gl} text-white -translate-y-1.5 scale-110`:'text-slate-400'}`}><I size={19}/></span>
         <span className={`transition ${a?tx+' -translate-y-1':'text-slate-400'}`}>{n}</span></button>})}
     </nav></div></div>;
 }
