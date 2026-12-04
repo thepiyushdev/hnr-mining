@@ -235,8 +235,8 @@ function AdminInner(){
     <button onClick={async()=>{const {data}=await sb.rpc('verify_admin_password',{pw});data?setOk(true):toast('error','Wrong password','Please try again')}} className="btn-primary w-full !py-2.5 !text-sm">Enter</button></div></div>;
   const call=async(fn,a={})=>{const {data,error}=await sb.rpc(fn,{pw,...a});if(error){toast('error','Request failed',error.message);return null}if(fn!=='admin_list')toast('success','Saved');return data};
   return <div className="min-h-screen max-w-4xl mx-auto p-4 space-y-4">
-    <div className="card p-3 flex items-center gap-3"><span className="flex items-center gap-2 pr-2 shrink-0"><Mark size={26}/><span className="text-sm font-bold">Admin</span></span>
-      <div className="flex gap-1 overflow-x-auto">{TABS.map(t=><button key={t} onClick={()=>setTab(t)} className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap ${tab===t?'bg-emerald-50 text-emerald-700 border border-emerald-200':'text-slate-500 border border-transparent hover:bg-slate-50'}`}>{t}</button>)}</div></div>
+    <div className="card p-3 flex flex-col sm:flex-row sm:items-center gap-2.5"><span className="flex items-center gap-2 pr-2 shrink-0"><Mark size={26}/><span className="text-sm font-bold">Admin</span></span>
+      <div className="flex flex-wrap gap-1.5">{TABS.map(t=><button key={t} onClick={()=>setTab(t)} className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap ${tab===t?'bg-emerald-50 text-emerald-700 border border-emerald-200':'text-slate-500 border border-transparent hover:bg-slate-50'}`}>{t}</button>)}</div></div>
     {tab==='Offer Payouts'?<OfferPayoutsAdmin pw={pw}/>:tab==='Support'?<SupportAdmin pw={pw}/>:<Panel key={tab} tab={tab} call={call} pw={pw}/>}</div>;
 }
 
