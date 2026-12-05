@@ -1,6 +1,7 @@
 import {useEffect,useState,useCallback} from 'react';
 import {Copy,Share2,Gift,Users,BadgeCheck,Percent,Link2,Pickaxe,Coins,Trophy,CheckCircle2,Lock,DollarSign} from 'lucide-react';
 import {sb} from '../lib/supabase';
+import {useAds} from '../hooks/useAds.jsx';
 import {refLink,shareRef} from '../lib/tg';
 import {Ico,Pill,Sk,Sec,copyText,toast} from '../components/ui.jsx';
 
@@ -9,6 +10,7 @@ export default function Refer(){
   const [ms,setMs]=useState([]);
   const [claimed,setClaimed]=useState([]);
   const [claiming,setClaiming]=useState(null);
+  const {triggerRewardedAd,AdModal}=useAds();
 
   const load=useCallback(async()=>{
     const [{data:prof},{data:sess}]=await Promise.all([sb.rpc('get_profile'),sb.auth.getSession()]);
@@ -33,42 +35,44 @@ export default function Refer(){
 
   useEffect(()=>{load();},[load]);
 
-  const claimMilestone=async(m)=>{
+  const claimMilestone=(m)=>{
     if(claiming) return;
-    setClaiming(m.id);
     window.Telegram?.WebApp?.HapticFeedback?.impactOccurred?.('medium');
-    try{
-      const {data:sess}=await sb.auth.getSession();
-      const r=await fetch('/api/ref-milestones',{
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({
-          action:'claim',
-          milestone_id:m.id,
-          initData:window.Telegram?.WebApp?.initData||'',
-          access_token:sess?.session?.access_token||'',
-        }),
-      });
-      const j=await r.json();
-      if(!r.ok||!j?.ok){
-        toast('error','Cannot claim',j?.error||'Try again');
-      }else{
-        toast('success','Reward Claimed!',`${m.badge} added to your account`);
-        setClaimed(j.claimed_ids||[...claimed,m.id]);
-        await load();
+    triggerRewardedAd('claim',async()=>{
+      setClaiming(m.id);
+      try{
+        const {data:sess}=await sb.auth.getSession();
+        const r=await fetch('/api/ref-milestones',{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({
+            action:'claim',
+            milestone_id:m.id,
+            initData:window.Telegram?.WebApp?.initData||'',
+            access_token:sess?.session?.access_token||'',
+          }),
+        });
+        const j=await r.json();
+        if(!r.ok||!j?.ok){
+          toast('error','Cannot claim',j?.error||'Try again');
+        }else{
+          toast('success','Reward Claimed!',`${m.badge} added to your account`);
+          setClaimed(prev=>j.claimed_ids||[...prev,m.id]);
+          await load();
+        }
+      }catch(e){
+        toast('error','Network error',e.message);
+      }finally{
+        setClaiming(null);
       }
-    }catch(e){
-      toast('error','Network error',e.message);
-    }finally{
-      setClaiming(null);
-    }
+    });
   };
 
   if(!p) return <div className="p-4 space-y-3.5"><Sk c="h-52"/><Sk c="h-32"/><Sk c="h-44"/><div className="grid grid-cols-2 gap-3"><Sk c="h-20"/><Sk c="h-20"/></div></div>;
   const link=refLink(p.ref_code);
   const vRefs=Number(p.verified_refs||0);
 
-  return <div className="p-4 space-y-3.5">
+  return <div className="p-4 space-y-3.5">{AdModal}
     {/* Hero */}
     <div className="relative overflow-hidden rounded-3xl p-5 text-white bg-g-hero-rose bg-[length:220%_220%] animate-gradx shadow-hero">
       <span className="absolute inset-0 opacity-[.08]" style={{backgroundImage:'repeating-linear-gradient(135deg,#fff 0 1px,transparent 1px 16px)'}}/>
