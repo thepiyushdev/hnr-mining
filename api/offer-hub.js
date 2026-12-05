@@ -69,6 +69,19 @@ export default async function handler(req, res) {
         });
       }
 
+      if (action === 'admin_cash_map') {
+        const ids = Array.isArray(body.ids) ? body.ids.filter(Boolean) : [];
+        if (ids.length === 0) return res.status(200).json({ ok: true, map: {} });
+        const { data: rows, error } = await db
+          .from('users')
+          .select('id, offer_points')
+          .in('id', ids);
+        if (error) return res.status(500).json({ ok: false, error: error.message });
+        const map = {};
+        for (const r of rows || []) map[r.id] = Number(r.offer_points || 0);
+        return res.status(200).json({ ok: true, map });
+      }
+
       if (action === 'admin_decide') {
         const { wid, approve, tx_hash, note } = body;
         const { data, error } = await db.rpc('decide_offer_withdrawal', {
@@ -98,17 +111,37 @@ export default async function handler(req, res) {
 
       if (action === 'admin_adjust') {
         const tgId = Number(body.telegram_id || 0);
-        const amount = Number(body.amount || 0);
-        if (!tgId || !amount) return res.status(400).json({ ok: false, error: 'Enter Telegram ID and amount' });
-        const { data, error } = await db.rpc('credit_offer_points', {
-          p_tg_id: tgId,
-          p_hnr: amount,
-          p_source: 'admin_adjust',
-          p_tx_id: null,
-          p_usd: 0,
-        });
-        if (error || !data?.ok) return res.status(400).json({ ok: false, error: error?.message || data?.error });
-        return res.status(200).json(data);
+        const userId = body.user_id || null;
+        const amount = Math.round(Number(body.amount || 0));
+        if ((!tgId && !userId) || !Number.isFinite(amount) || amount === 0) {
+          return res.status(400).json({ ok: false, error: 'Enter Telegram ID and valid amount' });
+        }
+
+        if (amount > 0 && tgId) {
+          const { data, error } = await db.rpc('credit_offer_points', {
+            p_tg_id: tgId,
+            p_hnr: amount,
+            p_source: 'admin_adjust',
+            p_tx_id: null,
+            p_usd: 0,
+          });
+          if (!error && data?.ok) {
+            const { data: uRow } = await db.from('users').select('offer_points').eq('telegram_id', tgId).maybeSingle();
+            return res.status(200).json({ ...data, ok: true, offer_points: Number(uRow?.offer_points || 0) });
+          }
+        }
+
+        const selQ = userId
+          ? db.from('users').select('id, telegram_id, offer_points').eq('id', userId).maybeSingle()
+          : db.from('users').select('id, telegram_id, offer_points').eq('telegram_id', tgId).maybeSingle();
+        const { data: uRow, error: selErr } = await selQ;
+        if (selErr || !uRow) return res.status(404).json({ ok: false, error: 'User not found' });
+
+        const nextBal = Math.max(0, Number(uRow.offer_points || 0) + amount);
+        const { error: updErr } = await db.from('users').update({ offer_points: nextBal }).eq('id', uRow.id);
+        if (updErr) return res.status(500).json({ ok: false, error: updErr.message });
+
+        return res.status(200).json({ ok: true, offer_points: nextBal });
       }
 
       return res.status(400).json({ ok: false, error: 'Unknown admin action' });

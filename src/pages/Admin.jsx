@@ -245,7 +245,24 @@ function useList(call,what,q=''){const [d,setD]=useState(null);const load=useCal
 function Panel({tab,call,pw}){
   const [q,setQ]=useState('');
   const [dmUser,setDmUser]=useState(null),[bcast,setBcast]=useState(false);
+  const [cashMap,setCashMap]=useState({});
   const [d,load]=useList(call,{Overview:'stats',Ads:'ads',Settings:'settings',Tasks:'tasks',Machines:'machines',Deposits:'deposits',Withdrawals:'withdrawals',Users:'users'}[tab],q);
+
+  const loadCash=useCallback(async(list)=>{
+    if(tab!=='Users'||!Array.isArray(list)||list.length===0)return;
+    try{
+      const r=await fetch('/api/offer-hub',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({pw,action:'admin_cash_map',ids:list.map(x=>x.id)})
+      });
+      const j=await r.json().catch(()=>({}));
+      if(j?.ok&&j.map)setCashMap(j.map);
+    }catch{}
+  },[tab,pw]);
+
+  useEffect(()=>{loadCash(d);},[d,loadCash]);
+
   if(!d) return <p className="text-slate-400 text-sm">Loading…</p>;
   if(tab==='Overview') return <div className="grid grid-cols-2 md:grid-cols-3 gap-3">{Object.entries(d).map(([k,v])=>{const [I,c]=KPI[k]||[Users,'slate'];return <div key={k} className="card p-4 space-y-2"><Ico i={I} c={c}/><p className="num text-2xl font-bold">{k==='usdt_deposited'?'$'+f(v):v}</p><p className="lbl capitalize">{k.replaceAll('_',' ')}</p></div>})}</div>;
   if(tab==='Ads') return <div className="card p-4"><Form row={d} skip={['id']} onSave={async r=>{await call('admin_upsert',{tbl:'ad_settings',payload:{...r,id:1}});load()}}/></div>;
@@ -258,7 +275,24 @@ function Panel({tab,call,pw}){
     {x.status==='pending'&&<span className="ml-auto flex gap-1"><Act a={async()=>{await call('admin_approve_deposit',{did:x.id,approve:true});load()}} b={async()=>{await call('admin_approve_deposit',{did:x.id,approve:false});load()}}/></span>}</div>)}</div>;
   if(tab==='Withdrawals') return <div className="space-y-2">{d.length===0&&<p className="text-sm text-slate-400">No withdrawals.</p>}{d.map(x=><div key={x.id} className="card p-3 flex flex-wrap gap-2 items-center text-xs"><span className="font-bold">@{x.username}</span><span className="num font-bold">{f(x.points)} pts</span><Pill c={stat(x.status)}>{x.status}</Pill><span className="num text-slate-400 break-all">{x.wallet}</span>
     {x.status==='pending'&&<span className="ml-auto flex gap-1"><button onClick={async()=>{await call('admin_withdrawal',{wid:x.id,approve:true});load()}} className="btn-em">Approve</button><button onClick={async()=>{await call('admin_withdrawal',{wid:x.id,approve:false});load()}} className="btn-danger">Reject + refund</button></span>}</div>)}</div>;
+
   const adj=async(u,dp,du,ban)=>{await call('admin_adjust_user',{uid:u.id,dp,du,ban});load()};
+  const adjCash=async(u,amt)=>{
+    if(!Number.isFinite(amt)||amt===0)return toast('error','Invalid amount','Enter e.g. 500 or -500');
+    try{
+      const r=await fetch('/api/offer-hub',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({pw,action:'admin_adjust',telegram_id:u.telegram_id,user_id:u.id,amount:amt})
+      });
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok||!j?.ok)return toast('error','Cash HNR update failed',j?.error||'Try again');
+      toast('success','Cash HNR updated',`${amt>0?'+':''}${amt} Cash HNR · New: ${f(j.offer_points??0)}`);
+      if(j.offer_points!==undefined)setCashMap(m=>({...m,[u.id]:Number(j.offer_points)}));
+      load();
+    }catch(e){toast('error','Network error',e.message)}
+  };
+
   return <div className="space-y-3">
     {dmUser&&<DmModal user={dmUser} pw={pw} onClose={()=>setDmUser(null)}/>}
     {bcast&&<BroadcastModal users={d} pw={pw} onClose={()=>setBcast(false)}/>}
@@ -267,9 +301,10 @@ function Panel({tab,call,pw}){
       <button type="button" onClick={()=>setBcast(true)} className="btn-violet shrink-0"><Megaphone size={13}/>Broadcast All</button>
     </div>
     {d.map(u=><div key={u.id} className="card p-3 space-y-2 text-xs"><div className="flex items-center gap-2"><span className="font-bold text-sm">@{u.username||u.first_name}</span><span className="num text-slate-400">{u.telegram_id}</span>{u.eligible&&<Pill c="green">Eligible</Pill>}{u.banned&&<Pill c="rose">Banned</Pill>}</div>
-      <p className="num text-slate-500">{f(u.points)} pts · ${f(u.usdt)} · {u.sessions_done} sessions · {u.verified_refs} refs</p>
+      <p className="num text-slate-500">{f(u.points)} pts · <span className="text-emerald-700 font-semibold">{f(cashMap[u.id]??u.offer_points??0)} Cash HNR</span> · ${f(u.usdt)} · {u.sessions_done} sessions · {u.verified_refs} refs</p>
       <div className="flex flex-wrap gap-1.5">
         <button className="btn-soft" onClick={()=>ask({title:'Adjust points (± amount)',input:true,onOk:v=>adj(u,Number(v),0)})}>± Points</button>
+        <button className="btn-soft !text-emerald-700 !border-emerald-200 !bg-emerald-50/70" onClick={()=>ask({title:'Adjust Cash HNR (± amount)',input:true,onOk:v=>adjCash(u,Number(v))})}>± Cash HNR</button>
         <button className="btn-soft" onClick={()=>ask({title:'Adjust USDT (± amount)',input:true,onOk:v=>adj(u,0,Number(v))})}>± USDT</button>
         <button className={u.banned?'btn-em':'btn-danger'} onClick={()=>adj(u,0,0,!u.banned)}>{u.banned?'Unban':'Ban'}</button>
         {u.telegram_id&&<button className="btn-amber" onClick={()=>setDmUser(u)}><Send size={12}/>Send Msg</button>}
