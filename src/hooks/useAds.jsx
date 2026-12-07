@@ -2,8 +2,6 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { sb } from '../lib/supabase';
 
 const DEFAULT_ZONE = '12387901';
-const ADSGRAM_BLOCK_ID = '64105';
-const ADSGRAM_ACTIONS = new Set(['start', 'time_boost', 'coin_boost']);
 let cfg = null;
 
 export function useAds() {
@@ -33,10 +31,18 @@ export function useAds() {
     }, 1000);
   }, []);
 
-  const runMonetag = useCallback((onComplete) => {
+  const triggerRewardedAd = useCallback((actionType, onComplete) => {
+    if (busyRef.current) return;
+
+    if (cfg && (!cfg.ads_enabled || cfg['ad_on_' + actionType] === false)) {
+      return onComplete();
+    }
+
     const adFunc =
       window[`show_${DEFAULT_ZONE}`] ||
       (cfg?.zone_id ? window[`show_${cfg.zone_id}`] : null);
+
+    busyRef.current = true;
 
     if (typeof adFunc === 'function') {
       Promise.resolve(adFunc())
@@ -52,36 +58,6 @@ export function useAds() {
 
     runFallback(onComplete);
   }, [runFallback]);
-
-  const triggerRewardedAd = useCallback((actionType, onComplete) => {
-    if (busyRef.current) return;
-
-    if (cfg && (!cfg.ads_enabled || cfg['ad_on_' + actionType] === false)) {
-      return onComplete();
-    }
-
-    busyRef.current = true;
-
-    if (ADSGRAM_ACTIONS.has(actionType) && window.Adsgram && typeof window.Adsgram.init === 'function') {
-      try {
-        const AdController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
-        AdController.show()
-          .then(() => {
-            busyRef.current = false;
-            onComplete();
-          })
-          .catch(() => {
-            runMonetag(onComplete);
-          });
-        return;
-      } catch {
-        runMonetag(onComplete);
-        return;
-      }
-    }
-
-    runMonetag(onComplete);
-  }, [runMonetag]);
 
   const AdModal = modal ? (
     <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm grid place-items-center">
