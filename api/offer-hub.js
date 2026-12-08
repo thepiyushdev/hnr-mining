@@ -37,7 +37,7 @@ async function notifyUser(chatId, text) {
       chat_id: chatId,
       text,
       parse_mode: 'HTML',
-      reply_markup: { inline_keyboard: [[{ text: '💸 Open Earn Hub', web_app: { url: WEBAPP_URL } }]] },
+      reply_markup: { inline_keyboard: [[{ text: '💸 Open Cash Mode', web_app: { url: WEBAPP_URL } }]] },
     }),
   }).catch(() => {});
 }
@@ -56,16 +56,18 @@ export default async function handler(req, res) {
       if (!valid) return res.status(401).json({ ok: false, error: 'Unauthorized' });
 
       if (action === 'admin_list') {
-        const [{ data: withdrawals }, { data: cfg }, { data: credits }] = await Promise.all([
+        const [{ data: withdrawals }, { data: cfg }, { data: credits }, { data: mega }] = await Promise.all([
           db.from('offer_withdrawals').select('*').order('id', { ascending: false }).limit(200),
           db.from('offer_hub_config').select('*').eq('id', 1).maybeSingle(),
           db.from('offer_credits').select('*').order('id', { ascending: false }).limit(50),
+          db.from('mega_submissions').select('*').order('id', { ascending: false }).limit(100),
         ]);
         return res.status(200).json({
           ok: true,
           withdrawals: withdrawals || [],
           config: cfg || { survey_url: '', min_hnr: 2000, rate_hnr_per_usd: 2000 },
           credits: credits || [],
+          mega_submissions: mega || [],
         });
       }
 
@@ -95,12 +97,62 @@ export default async function handler(req, res) {
         }
         const w = data.withdrawal;
         if (w?.telegram_id) {
+          const isInr = String(w.wallet || '').startsWith('[UPI]') || String(w.wallet || '').startsWith('[REDEEM]');
+          const inrAmt = Math.round((Number(w.hnr_amount || 0) / 2000) * 100);
+          const amtText = isInr
+            ? `<b>₹${inrAmt} INR</b>`
+            : `<b>$${Number(w.usdt_amount).toFixed(2)} USDT (BEP-20)</b>`;
           const msg = approve
-            ? `✅ <b>USDT Payout Sent!</b>\n\nAmount: <b>$${Number(w.usdt_amount).toFixed(2)} USDT (BEP-20)</b>\nSwapped: ${Number(w.hnr_amount).toLocaleString()} Cash HNR\nWallet: <code>${w.wallet}</code>${w.tx_hash ? `\nTx: <code>${w.tx_hash}</code>` : ''}`
-            : `❌ <b>Withdrawal Rejected & Refunded</b>\n\n<b>+${Number(w.hnr_amount).toLocaleString()} Cash HNR</b> has been refunded to your Earn Hub balance.${w.note ? `\nReason: ${w.note}` : ''}`;
+            ? `✅ <b>Payout Sent!</b>\n\nAmount: ${amtText}\nSwapped: ${Number(w.hnr_amount).toLocaleString()} Cash HNR\nTo: <code>${w.wallet}</code>${w.tx_hash ? `\nRef/Code: <code>${w.tx_hash}</code>` : ''}`
+            : `❌ <b>Withdrawal Rejected & Refunded</b>\n\n<b>+${Number(w.hnr_amount).toLocaleString()} Cash HNR</b> has been refunded to your Cash Mode balance.${w.note ? `\nReason: ${w.note}` : ''}`;
           await notifyUser(w.telegram_id, msg);
         }
         return res.status(200).json({ ok: true, withdrawal: w });
+      }
+
+      if (action === 'admin_mega_decide') {
+        const { sid, approve, note } = body;
+        const { data: sub, error: selErr } = await db
+          .from('mega_submissions')
+          .select('*')
+          .eq('id', Number(sid))
+          .maybeSingle();
+        if (selErr || !sub) return res.status(404).json({ ok: false, error: 'Submission not found' });
+        if (sub.status !== 'pending') return res.status(400).json({ ok: false, error: 'Already processed' });
+
+        const nextStatus = approve ? 'approved' : 'rejected';
+        const { error: updErr } = await db
+          .from('mega_submissions')
+          .update({ status: nextStatus, note: note || null })
+          .eq('id', sub.id);
+        if (updErr) return res.status(500).json({ ok: false, error: updErr.message });
+
+        if (approve) {
+          const reward = Number(sub.reward_hnr || 400);
+          const { error: rpcErr } = await db.rpc('credit_offer_points', {
+            p_tg_id: Number(sub.telegram_id),
+            p_hnr: reward,
+            p_source: 'mega_offer',
+            p_tx_id: `mega_${sub.id}`,
+            p_usd: 0,
+          });
+          if (rpcErr) {
+            const { data: uRow } = await db.from('users').select('id, offer_points').eq('telegram_id', sub.telegram_id).maybeSingle();
+            if (uRow) {
+              await db.from('users').update({ offer_points: Number(uRow.offer_points || 0) + reward }).eq('id', uRow.id);
+            }
+          }
+          await notifyUser(
+            sub.telegram_id,
+            `🎉 <b>Mega Offer Approved!</b>\n\n<b>+${reward} Cash HNR</b> has been added to your withdrawable Cash Mode balance!`
+          );
+        } else {
+          await notifyUser(
+            sub.telegram_id,
+            `❌ <b>Mega Offer Proof Rejected</b>\n\nYour screenshot could not be verified.${note ? `\nReason: ${note}` : ''}`
+          );
+        }
+        return res.status(200).json({ ok: true, status: nextStatus });
       }
 
       if (action === 'admin_set_survey') {
@@ -148,15 +200,16 @@ export default async function handler(req, res) {
     }
 
     const tgUser = verifyInitData(initData);
-    if (!tgUser?.id) return res.status(401).json({ ok: false, error: 'Open inside Telegram to access Earn Hub' });
+    if (!tgUser?.id) return res.status(401).json({ ok: false, error: 'Open inside Telegram to access Cash Mode' });
     const tgId = Number(tgUser.id);
 
     if (action === 'get_state') {
-      const [{ data: u }, { data: withdrawals }, { data: credits }, { data: cfg }] = await Promise.all([
+      const [{ data: u }, { data: withdrawals }, { data: credits }, { data: cfg }, { data: mega }] = await Promise.all([
         db.from('users').select('offer_points, points, usdt').eq('telegram_id', tgId).maybeSingle(),
         db.from('offer_withdrawals').select('*').eq('telegram_id', tgId).order('id', { ascending: false }).limit(30),
         db.from('offer_credits').select('*').eq('telegram_id', tgId).order('id', { ascending: false }).limit(20),
         db.from('offer_hub_config').select('*').eq('id', 1).maybeSingle(),
+        db.from('mega_submissions').select('id, gems_used, reward_hnr, status, note, created_at').eq('telegram_id', tgId).order('id', { ascending: false }).limit(15),
       ]);
       return res.status(200).json({
         ok: true,
@@ -165,23 +218,97 @@ export default async function handler(req, res) {
         mining_points: Number(u?.points || 0),
         withdrawals: withdrawals || [],
         credits: credits || [],
+        mega_submissions: mega || [],
         survey_url: cfg?.survey_url || '',
-        min_hnr: 2000,
+        min_hnr: 1000,
         rate: 2000,
       });
     }
 
-    if (action === 'request_withdraw') {
-      const { hnr, wallet } = body;
-      const { data, error } = await db.rpc('request_offer_withdrawal', {
-        p_tg_id: tgId,
-        p_hnr: Number(hnr),
-        p_wallet: String(wallet || '').trim(),
-      });
-      if (error || !data?.ok) {
-        return res.status(400).json({ ok: false, error: error?.message || data?.error || 'Withdrawal failed' });
+    if (action === 'submit_mega') {
+      const screenshot = String(body.screenshot || '');
+      const gemsUsed = Math.max(9, Math.min(20, Number(body.gems_used || 10)));
+      if (!screenshot.startsWith('data:image/') || screenshot.length > 450000) {
+        return res.status(400).json({ ok: false, error: 'Invalid or too large screenshot' });
       }
-      return res.status(200).json(data);
+      const { data: row, error } = await db
+        .from('mega_submissions')
+        .insert({
+          telegram_id: tgId,
+          username: tgUser.username || null,
+          first_name: tgUser.first_name || null,
+          gems_used: gemsUsed,
+          reward_hnr: 400,
+          screenshot_data: screenshot,
+          status: 'pending',
+        })
+        .select('id, status, reward_hnr, created_at')
+        .single();
+      if (error) return res.status(500).json({ ok: false, error: error.message });
+      return res.status(200).json({ ok: true, submission: row });
+    }
+
+    if (action === 'request_withdraw') {
+      const method = String(body.method || 'bep20').toLowerCase();
+      const hnr = Math.floor(Number(body.hnr || 0));
+      const rawDest = String(body.wallet || '').trim();
+
+      const minHnr = method === 'bep20' ? 2000 : 1000;
+      if (!Number.isFinite(hnr) || hnr < minHnr) {
+        return res.status(400).json({ ok: false, error: `Minimum ${minHnr} Cash HNR required` });
+      }
+      if (method === 'bep20' && !/^0x[a-fA-F0-9]{40}$/.test(rawDest)) {
+        return res.status(400).json({ ok: false, error: 'Enter a valid 0x BEP-20 address' });
+      }
+      if (method === 'upi' && (!rawDest.includes('@') || rawDest.length < 5)) {
+        return res.status(400).json({ ok: false, error: 'Enter a valid UPI ID (e.g. name@upi)' });
+      }
+      if (method === 'redeem' && rawDest.length < 4) {
+        return res.status(400).json({ ok: false, error: 'Enter email or phone for Redeem Code delivery' });
+      }
+
+      const destFormatted =
+        method === 'upi' ? `[UPI] ${rawDest}` :
+        method === 'redeem' ? `[REDEEM] ${rawDest}` :
+        rawDest;
+
+      const { data: uRow, error: uErr } = await db
+        .from('users')
+        .select('id, offer_points, username, first_name')
+        .eq('telegram_id', tgId)
+        .maybeSingle();
+      if (uErr || !uRow) return res.status(404).json({ ok: false, error: 'User not found' });
+
+      const curBal = Number(uRow.offer_points || 0);
+      if (curBal < hnr) return res.status(400).json({ ok: false, error: 'Insufficient Cash HNR balance' });
+
+      const { error: dedErr } = await db
+        .from('users')
+        .update({ offer_points: curBal - hnr })
+        .eq('id', uRow.id);
+      if (dedErr) return res.status(500).json({ ok: false, error: dedErr.message });
+
+      const usdtAmt = Number((hnr / 2000).toFixed(4));
+      const { data: wRow, error: insErr } = await db
+        .from('offer_withdrawals')
+        .insert({
+          telegram_id: tgId,
+          username: uRow.username || tgUser.username || null,
+          first_name: uRow.first_name || tgUser.first_name || null,
+          hnr_amount: hnr,
+          usdt_amount: usdtAmt,
+          wallet: destFormatted,
+          status: 'pending',
+        })
+        .select('*')
+        .single();
+
+      if (insErr) {
+        await db.from('users').update({ offer_points: curBal }).eq('id', uRow.id);
+        return res.status(500).json({ ok: false, error: insErr.message });
+      }
+
+      return res.status(200).json({ ok: true, withdrawal: wRow });
     }
 
     return res.status(400).json({ ok: false, error: 'Invalid action' });

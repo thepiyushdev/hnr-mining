@@ -3,46 +3,32 @@ import {sb} from './lib/supabase';import {tg,telegramLogin} from './lib/tg';impo
 import {initSound,useSound,toggleAll} from './lib/sound.js';
 import Home from './pages/Home.jsx';import Tasks from './pages/Tasks.jsx';import Earn from './pages/Earn.jsx';import Boost from './pages/Boost.jsx';
 import Refer from './pages/Refer.jsx';import WalletTab from './pages/Wallet.jsx';import Profile from './pages/Profile.jsx';import SupportModal from './components/SupportModal.jsx';import Admin from './pages/Admin.jsx';
-/* each tab owns a color: [name, icon, active gradient, glow, label color] */
 const tabs=[['Home',HomeI,'bg-g-emerald','shadow-glow-emerald','text-emerald-600'],['Tasks',ListChecks,'bg-g-violet','shadow-glow-violet','text-violet-600'],['Earn',Gift,'bg-g-hero-violet','shadow-glow-violet','text-fuchsia-600'],['Boost',Zap,'bg-g-amber','shadow-glow-amber','text-amber-600'],['Refer',Users,'bg-g-rose','shadow-glow-rose','text-rose-500'],['Wallet',Wallet,'bg-g-sky','shadow-glow-sky','text-sky-600']];
 function Splash({ready}){return <div className="relative min-h-screen grid place-items-center bg-canvas p-8 overflow-hidden"><Aurora/><div className="relative z-10 flex flex-col items-center gap-7 w-full max-w-xs animate-fade">
   <Coin size={132}/><div className="text-center"><h1 className="text-[28px] font-extrabold">Hanura<span className="bg-g-hero gtext">Coin</span></h1>
   <p className="lbl mt-2">$HNR · BEP20 Cloud Mining</p></div>
   <div className="w-44 h-1 rounded-full bg-slate-200/80 overflow-hidden"><div className={`h-full rounded-full bg-g-hero ${ready?'w-full transition-all duration-300':'animate-load-bar'}`}/></div></div></div>}
 export default function App(){
-
-  // Auto background ad trigger every 2 minutes / page navigation
-  useEffect(() => {
-    const timer = setInterval(() => {
-      if (false) {
-        window.show_10904838({
-          type: 'inApp',
-          inAppSettings: {
-            frequency: 2,
-            capping: 0.1,
-            interval: 30,
-            timeout: 5,
-            everyPage: true
-          }
-        });
-      }
-    }, 120000); // 2 minutes (120,000 ms)
-    return () => clearInterval(timer);
-  }, []);
-
   if(location.pathname.startsWith('/admin')) return <Admin/>;
   const [status,setStatus]=useState('loading'),[min,setMin]=useState(false),[tab,setTab]=useState('Home'),[st,setSt]=useState(null),[prof,setProf]=useState(false),[supp,setSupp]=useState(false),[devId,setDevId]=useState('1001');
   const snd=useSound();
   const login=async b=>{try{await telegramLogin(b);setStatus('ready')}catch(e){toast('error','Login failed',e.message);setStatus('fail')}};
-  useEffect(()=>{tg?.ready();tg?.expand();tg?.setHeaderColor?.('#FFFFFF');tg?.setBackgroundColor?.('#F3F6FC');document.querySelector('meta[name=theme-color]')?.setAttribute('content','#F3F6FC');initSound();const t=setTimeout(()=>setMin(true),1600);
+  useEffect(()=>{tg?.ready();tg?.expand();initSound();const t=setTimeout(()=>setMin(true),1600);
     if(tg?.initData) login({initData:tg.initData,start_param:tg.initDataUnsafe?.start_param});
     else setStatus(import.meta.env.DEV?'dev':'blocked');return()=>clearTimeout(t)},[]);
+  useEffect(()=>{
+    const cash=tab==='Earn';
+    tg?.setHeaderColor?.(cash?'#050A07':'#FFFFFF');
+    tg?.setBackgroundColor?.(cash?'#050A07':'#F3F6FC');
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content',cash?'#050A07':'#F3F6FC');
+  },[tab]);
   const O=<><Toaster/><Celebrate/></>;
   if(status==='loading'||!min) return <>{O}<Splash ready={status!=='loading'}/></>;
   if(status==='blocked'||status==='fail') return <>{O}<p className="text-slate-500 p-8 text-center text-sm">Please open this app from Telegram.</p></>;
   if(status==='dev') return <>{O}<div className="max-w-md mx-auto p-6"><div className="card p-5 space-y-3"><h1>Dev Browser Login</h1>
     <input value={devId} onChange={e=>setDevId(e.target.value)} className="input num"/>
     <button onClick={()=>login({dev_id:devId})} className="btn-primary w-full">Login as Telegram ID</button></div></div></>;
+  if(tab==='Earn') return <div className="min-h-screen bg-[#050A07] text-emerald-50">{O}<Earn onExit={()=>setTab('Home')}/></div>;
   const u=tg?.initDataUnsafe?.user,muted=!(snd.music||snd.sfx);
   return <div className="relative min-h-screen"><Aurora/>
    <div className="relative z-10 max-w-md mx-auto min-h-screen pb-28">{O}
@@ -57,7 +43,7 @@ export default function App(){
       </div>
       <div className="border-t border-slate-100"><Ticker/></div>
     </header>
-    {tab==='Home'&&<Home onState={setSt} go={setTab}/>}{tab==='Tasks'&&<Tasks goTab={setTab}/>}{tab==='Earn'&&<Earn/>}{tab==='Boost'&&<Boost go={setTab}/>}{tab==='Refer'&&<Refer/>}{tab==='Wallet'&&<WalletTab/>}
+    {tab==='Home'&&<Home onState={setSt} go={setTab}/>}{tab==='Tasks'&&<Tasks goTab={setTab}/>}{tab==='Boost'&&<Boost go={setTab}/>}{tab==='Refer'&&<Refer/>}{tab==='Wallet'&&<WalletTab/>}
     {prof&&<Profile onClose={()=>setProf(false)}/>}{supp&&<SupportModal onClose={()=>setSupp(false)}/>}
     <nav className="fixed bottom-0 inset-x-0 max-w-md mx-auto z-30 grid grid-cols-6 px-1 pt-1.5 pb-[max(env(safe-area-inset-bottom),10px)] bg-white/95 border-t border-slate-200/70">
       {tabs.map(([n,I,g,gl,tx])=>{const a=tab===n;return <button key={n} onClick={()=>setTab(n)} className="relative py-1 flex flex-col items-center gap-1 text-[9.5px] font-semibold tracking-wide transition active:scale-90">
