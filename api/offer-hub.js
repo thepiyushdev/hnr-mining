@@ -128,7 +128,7 @@ export default async function handler(req, res) {
         if (updErr) return res.status(500).json({ ok: false, error: updErr.message });
 
         if (approve) {
-          const reward = Number(sub.reward_hnr || 400);
+          const reward = Number(sub.reward_hnr || 40);
           const { error: rpcErr } = await db.rpc('credit_offer_points', {
             p_tg_id: Number(sub.telegram_id),
             p_hnr: reward,
@@ -238,7 +238,7 @@ export default async function handler(req, res) {
           username: tgUser.username || null,
           first_name: tgUser.first_name || null,
           gems_used: gemsUsed,
-          reward_hnr: 400,
+          reward_hnr: 40,
           screenshot_data: screenshot,
           status: 'pending',
         })

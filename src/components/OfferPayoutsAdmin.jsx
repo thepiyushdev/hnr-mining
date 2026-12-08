@@ -52,7 +52,7 @@ export default function OfferPayoutsAdmin({ pw }) {
     const j = await r.json();
     setBusyId(null);
     if (!j?.ok) return toast('error', 'Error', j?.error || 'Failed');
-    toast('success', approve ? 'Approved +400 Cash HNR!' : 'Rejected');
+    toast('success', approve ? 'Approved +40 Cash HNR!' : 'Rejected');
     load();
   };
 
@@ -139,7 +139,7 @@ export default function OfferPayoutsAdmin({ pw }) {
                 <span className="text-[10px] text-slate-400">{new Date(m.created_at).toLocaleString()}</span>
                 {m.status === 'pending' && (
                   <div className="flex gap-1.5">
-                    <button disabled={busyId === `m_${m.id}`} onClick={() => decideMega(m.id, true)} className="btn-em">Approve (+400 HNR)</button>
+                    <button disabled={busyId === `m_${m.id}`} onClick={() => decideMega(m.id, true)} className="btn-em">Approve (+40 HNR)</button>
                     <button disabled={busyId === `m_${m.id}`} onClick={() => ask({ title: 'Reject proof? (optional reason)', input: true, onOk: (n) => decideMega(m.id, false, n) })} className="btn-danger">Reject</button>
                   </div>
                 )}

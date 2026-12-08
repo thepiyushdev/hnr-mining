@@ -246,7 +246,7 @@ export default function Earn({ onExit }) {
     await playAdsgramOrMonetag();
     setAdBusy(false);
     setTaskAdDone(true);
-    toast('success', 'Ad Completed', 'Upload the screenshot below to claim +400 Cash HNR!');
+    toast('success', 'Ad Completed', 'Upload the screenshot below to claim +40 Cash HNR!');
   };
 
   const onFilePick = async (e) => {
@@ -273,7 +273,7 @@ export default function Earn({ onExit }) {
       if (!r.ok || !data?.ok) {
         toast('error', 'Submit Failed', data?.error || 'Try again');
       } else {
-        toast('success', 'Proof Submitted!', '+400 Cash HNR will credit once Admin approves');
+        toast('success', 'Proof Submitted!', '+40 Cash HNR will credit once Admin approves');
         setGems(0);
         setTarget(randomTarget());
         setTaskAdDone(false);
@@ -392,7 +392,7 @@ export default function Earn({ onExit }) {
                   </div>
                   <div>
                     <h2 className="text-sm font-black uppercase tracking-wide text-white">Mega Offer Quest</h2>
-                    <p className="text-[11px] text-emerald-300/75">Collect {target} Gems → Unlock +400 Coins Task</p>
+                    <p className="text-[11px] text-emerald-300/75">Collect {target} Gems → Unlock +40 Coins Task</p>
                   </div>
                 </div>
                 <span className="px-2.5 py-1 rounded-xl bg-emerald-500/20 border border-emerald-400/50 num text-xs font-black text-lime-300">
@@ -455,12 +455,12 @@ export default function Earn({ onExit }) {
                 <div className="rounded-2xl p-4 bg-gradient-to-b from-emerald-950/90 to-black border-2 border-lime-400/60 space-y-3.5">
                   <div className="flex items-center justify-between">
                     <span className="px-2.5 py-0.5 rounded-full bg-lime-400 text-[#050A07] text-[10px] font-black uppercase">Task Unlocked!</span>
-                    <span className="num text-sm font-black text-lime-300">+400 Cash HNR</span>
+                    <span className="num text-sm font-black text-lime-300">+40 Cash HNR</span>
                   </div>
                   <p className="text-xs text-emerald-100/90 leading-relaxed">
                     1. Tap <b>Claim &amp; Open Ad</b> below.<br />
                     2. Open the bot / app / website shown in the ad and take a <b>screenshot</b>.<br />
-                    3. Upload the screenshot here — Admin approves &amp; credits <b>+400 Coins</b>!
+                    3. Upload the screenshot here — Admin approves &amp; credits <b>+40 Coins</b>!
                   </p>
 
                   <button
@@ -486,7 +486,7 @@ export default function Earn({ onExit }) {
                         onClick={submitMegaProof}
                         className="w-full py-3.5 rounded-xl bg-lime-400 text-[#050A07] font-black text-sm uppercase tracking-wider active:scale-95"
                       >
-                        {submittingProof ? 'Submitting Proof…' : 'Submit Proof for +400 Coins'}
+                        {submittingProof ? 'Submitting Proof…' : 'Submit Proof for +40 Coins'}
                       </button>
                     </div>
                   )}
@@ -555,7 +555,7 @@ export default function Earn({ onExit }) {
                 </div>
                 <div>
                   <h2 className="text-sm font-black text-white uppercase">Paid Surveys</h2>
-                  <p className="text-[11px] text-emerald-300/75 mt-0.5">Quick 3–8 min surveys paying +400 to +1,800 Cash Coins.</p>
+                  <p className="text-[11px] text-emerald-300/75 mt-0.5">Quick 3–8 min surveys paying +40 to +1,800 Cash Coins.</p>
                 </div>
               </div>
               <button onClick={openSurveys} className="w-full py-3 rounded-xl bg-emerald-950 border border-emerald-400/50 text-emerald-200 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95">
