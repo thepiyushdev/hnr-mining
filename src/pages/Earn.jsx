@@ -1,14 +1,15 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import {
   Sparkles, ClipboardList, Wallet, ArrowRight, Check, ExternalLink, RefreshCw,
-  ShieldCheck, Coins, Flame, Zap, Clock, CheckCircle2, XCircle, TrendingUp,
-  Lock, Gem, Upload, ArrowLeft, Calculator, Smartphone, Gift
+  ShieldCheck, Coins, Flame, Zap, TrendingUp, Lock, Gem, Upload, ArrowLeft,
+  Calculator, Smartphone, Gift
 } from 'lucide-react';
 import { openLink } from '../lib/tg';
 import { f, toast } from '../components/ui.jsx';
 
 const MYLEAD_OFFERWALL_URL = 'https://reward-me.eu/691df650-efa9-11f1-9313-129a1c289511';
 const ADSGRAM_BLOCK_ID = '64105';
+const ADSGRAM_TASK_BLOCK_ID = 'task-64355';
 const MONETAG_ZONE = '12387901';
 const RATE = 2000; // 2,000 Cash HNR = $1 USDT = ₹100 INR
 
@@ -72,6 +73,82 @@ function compressImage(file) {
     };
     reader.readAsDataURL(file);
   });
+}
+
+function AdsgramTaskWidget({ onTaskReady, onFallbackOpen, busy }) {
+  const taskRef = useRef(null);
+  const [noBanner, setNoBanner] = useState(false);
+  const [completed, setCompleted] = useState(false);
+
+  useEffect(() => {
+    const el = taskRef.current;
+    if (!el) return;
+
+    const handleReward = () => {
+      setCompleted(true);
+      onTaskReady?.();
+      toast('success', 'Task Completed!', 'Now upload the screenshot below for +40 Coins');
+    };
+    const handleNotFound = () => setNoBanner(true);
+    const handleError = () => setNoBanner(true);
+
+    el.addEventListener('reward', handleReward);
+    el.addEventListener('onBannerNotFound', handleNotFound);
+    el.addEventListener('onError', handleError);
+
+    return () => {
+      el.removeEventListener('reward', handleReward);
+      el.removeEventListener('onBannerNotFound', handleNotFound);
+      el.removeEventListener('onError', handleError);
+    };
+  }, [onTaskReady]);
+
+  if (noBanner) {
+    return (
+      <button
+        disabled={busy}
+        onClick={onFallbackOpen}
+        className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-400 text-[#050A07] font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95"
+      >
+        <Zap size={15} /> {busy ? 'Opening Task…' : 'Step 1: Open Sponsor Task'}
+      </button>
+    );
+  }
+
+  return (
+    <div
+      className="rounded-xl p-3 bg-[#07150E] border border-emerald-400/50 text-emerald-50"
+      style={{
+        '--adsgram-task-font-size': '13px',
+        '--adsgram-task-icon-size': '40px',
+        '--adsgram-task-icon-title-gap': '10px',
+        '--adsgram-task-icon-border-radius': '10px',
+        '--adsgram-task-button-width': '84px',
+      }}
+    >
+      <adsgram-task ref={taskRef} data-block-id={ADSGRAM_TASK_BLOCK_ID} class="block w-full text-white">
+        <span slot="reward" className="text-[11px] font-black text-lime-300">+40 Coins</span>
+        <span
+          slot="button"
+          className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-lime-400 text-[#050A07] text-xs font-black uppercase"
+        >
+          Start
+        </span>
+        <span
+          slot="claim"
+          className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-lime-400 text-[#050A07] text-xs font-black uppercase"
+        >
+          Claim
+        </span>
+        <span
+          slot="done"
+          className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-emerald-950 border border-emerald-500/40 text-emerald-300 text-xs font-black uppercase"
+        >
+          {completed ? 'Done ✓' : 'Done'}
+        </span>
+      </adsgram-task>
+    </div>
+  );
 }
 
 function SwipeWithdraw({ disabled, busy, label, sub, onConfirm }) {
@@ -159,7 +236,6 @@ function SwipeWithdraw({ disabled, busy, label, sub, onConfirm }) {
 export default function Earn({ onExit }) {
   const [sub, setSub] = useState('mega');
   const [state, setState] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   // Mega Offer state
@@ -169,7 +245,7 @@ export default function Earn({ onExit }) {
   const [answered, setAnswered] = useState(false);
   const [wrongOpt, setWrongOpt] = useState(null);
   const [adBusy, setAdBusy] = useState(false);
-  const [taskAdDone, setTaskAdDone] = useState(false);
+  const [taskDone, setTaskDone] = useState(false);
   const [proofImg, setProofImg] = useState('');
   const [submittingProof, setSubmittingProof] = useState(false);
 
@@ -193,8 +269,7 @@ export default function Earn({ onExit }) {
   }, [method]);
 
   const load = useCallback(async (quiet = false) => {
-    if (!quiet) setLoading(true);
-    else setRefreshing(true);
+    if (quiet) setRefreshing(true);
     try {
       const r = await fetch('/api/offer-hub', {
         method: 'POST',
@@ -204,7 +279,7 @@ export default function Earn({ onExit }) {
       const data = await r.json();
       if (data?.ok) setState(data);
     } catch {}
-    finally { setLoading(false); setRefreshing(false); }
+    finally { setRefreshing(false); }
   }, [initData]);
 
   useEffect(() => { load(); }, [load]);
@@ -240,13 +315,13 @@ export default function Earn({ onExit }) {
     toast('success', '+1 Gem Claimed!', next >= target ? 'Mega Task Unlocked!' : `${next}/${target} Gems collected`);
   };
 
-  const openTaskAd = async () => {
+  const openFallbackTask = async () => {
     if (adBusy) return;
     setAdBusy(true);
     await playAdsgramOrMonetag();
     setAdBusy(false);
-    setTaskAdDone(true);
-    toast('success', 'Ad Completed', 'Upload the screenshot below to claim +40 Cash HNR!');
+    setTaskDone(true);
+    toast('success', 'Task Opened', 'Upload the screenshot below to claim +40 Cash HNR!');
   };
 
   const onFilePick = async (e) => {
@@ -276,7 +351,7 @@ export default function Earn({ onExit }) {
         toast('success', 'Proof Submitted!', '+40 Cash HNR will credit once Admin approves');
         setGems(0);
         setTarget(randomTarget());
-        setTaskAdDone(false);
+        setTaskDone(false);
         setProofImg('');
         setQuiz(makeMathQ());
         load(true);
@@ -383,7 +458,6 @@ export default function Earn({ onExit }) {
         {/* TAB 1: MEGA OFFER */}
         {sub === 'mega' && (
           <div className="space-y-3.5">
-            {/* Gem Progress Banner */}
             <div className="rounded-2xl p-4 bg-[#091810] border-2 border-emerald-500/40 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -451,30 +525,28 @@ export default function Earn({ onExit }) {
                   )}
                 </div>
               ) : (
-                /* UNLOCKED MEGA TASK */
+                /* UNLOCKED MEGA TASK WITH ADSGRAM TASK BLOCK task-64355 */
                 <div className="rounded-2xl p-4 bg-gradient-to-b from-emerald-950/90 to-black border-2 border-lime-400/60 space-y-3.5">
                   <div className="flex items-center justify-between">
                     <span className="px-2.5 py-0.5 rounded-full bg-lime-400 text-[#050A07] text-[10px] font-black uppercase">Task Unlocked!</span>
-                    <span className="num text-sm font-black text-lime-300">+40 Cash HNR</span>
+                    <span className="num text-sm font-black text-lime-300">+40 Cash HNR (₹2)</span>
                   </div>
                   <p className="text-xs text-emerald-100/90 leading-relaxed">
-                    1. Tap <b>Claim &amp; Open Ad</b> below.<br />
-                    2. Open the bot / app / website shown in the ad and take a <b>screenshot</b>.<br />
-                    3. Upload the screenshot here — Admin approves &amp; credits <b>+40 Coins</b>!
+                    1. Tap <b>Start</b> on the sponsor task below to open the bot / channel / website.<br />
+                    2. Complete it and take a <b>screenshot</b>.<br />
+                    3. Upload the screenshot below — Admin approves &amp; credits <b>+40 Coins</b>!
                   </p>
 
-                  <button
-                    disabled={adBusy}
-                    onClick={openTaskAd}
-                    className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-400 text-[#050A07] font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95"
-                  >
-                    <Zap size={15} /> {adBusy ? 'Opening Ad…' : taskAdDone ? 'Open Ad Again' : 'Step 1: Claim & Open Ad'}
-                  </button>
+                  <AdsgramTaskWidget
+                    busy={adBusy}
+                    onTaskReady={() => setTaskDone(true)}
+                    onFallbackOpen={openFallbackTask}
+                  />
 
                   <label className="block w-full py-3 px-3 rounded-xl border-2 border-dashed border-emerald-400/50 bg-black/50 text-center cursor-pointer hover:border-lime-400 transition">
                     <input type="file" accept="image/*" onChange={onFilePick} className="hidden" />
                     <span className="inline-flex items-center gap-2 text-xs font-bold text-emerald-300">
-                      <Upload size={15} /> {proofImg ? 'Change Screenshot' : 'Step 2: Upload Ad Screenshot'}
+                      <Upload size={15} /> {proofImg ? 'Change Screenshot' : taskDone ? 'Upload Completed Task Screenshot' : 'Step 2: Upload Task Screenshot'}
                     </span>
                   </label>
 
@@ -555,7 +627,7 @@ export default function Earn({ onExit }) {
                 </div>
                 <div>
                   <h2 className="text-sm font-black text-white uppercase">Paid Surveys</h2>
-                  <p className="text-[11px] text-emerald-300/75 mt-0.5">Quick 3–8 min surveys paying +40 to +1,800 Cash Coins.</p>
+                  <p className="text-[11px] text-emerald-300/75 mt-0.5">Quick 3–8 min surveys paying +400 to +1,800 Cash Coins.</p>
                 </div>
               </div>
               <button onClick={openSurveys} className="w-full py-3 rounded-xl bg-emerald-950 border border-emerald-400/50 text-emerald-200 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95">
