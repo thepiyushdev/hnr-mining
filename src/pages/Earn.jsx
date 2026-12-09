@@ -403,7 +403,7 @@ export default function Earn({ onExit }) {
     const base = state?.survey_url?.trim();
     if (!base) return toast('warn', 'Surveys', 'Surveys are syncing. Try Mega Offer or Offerwalls!');
     const sep = base.includes('?') ? '&' : '?';
-    openLink(tgId ? `${base}${sep}player_id=${tgId}` : base);
+    const param = base.includes("theoremreach") ? "user_id" : "player_id"; openLink(tgId ? `${base}${sep}${param}=${tgId}` : base);
   };
 
   return (
