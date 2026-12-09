@@ -2,16 +2,17 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import {
   Sparkles, ClipboardList, Wallet, ArrowRight, Check, ExternalLink, RefreshCw,
   ShieldCheck, Coins, Flame, Zap, TrendingUp, Lock, Gem, Upload, ArrowLeft,
-  Calculator, Smartphone, Gift
+  Calculator, Smartphone, Gift, CheckCircle2
 } from 'lucide-react';
 import { openLink } from '../lib/tg';
 import { f, toast } from '../components/ui.jsx';
 
 const MYLEAD_OFFERWALL_URL = 'https://reward-me.eu/691df650-efa9-11f1-9313-129a1c289511';
 const ADSGRAM_BLOCK_ID = '64105';
-const ADSGRAM_TASK_BLOCK_ID = 'task-64355';
+const ADSGRAM_TASK_BLOCKS = ['task-64355', 'task-64531', 'task-64532'];
 const MONETAG_ZONE = '12387901';
 const RATE = 2000; // 2,000 Cash HNR = $1 USDT = ₹100 INR
+const MEGA_REWARD_HNR = 60; // $0.03 / ₹3
 
 function makeMathQ() {
   const ops = ['+', '+', '-'];
@@ -61,13 +62,13 @@ function compressImage(file) {
       const img = new window.Image();
       img.onerror = () => reject(new Error('Invalid image'));
       img.onload = () => {
-        const maxW = 720;
+        const maxW = 560;
         const scale = img.width > maxW ? maxW / img.width : 1;
         const canvas = document.createElement('canvas');
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
         canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', 0.65));
+        resolve(canvas.toDataURL('image/jpeg', 0.58));
       };
       img.src = reader.result;
     };
@@ -75,7 +76,7 @@ function compressImage(file) {
   });
 }
 
-function AdsgramTaskWidget({ onTaskReady, onFallbackOpen, busy }) {
+function AdsgramTaskWidget({ blockId, taskNum, onTaskReady, onFallbackOpen, busy }) {
   const taskRef = useRef(null);
   const [noBanner, setNoBanner] = useState(false);
   const [completed, setCompleted] = useState(false);
@@ -87,7 +88,7 @@ function AdsgramTaskWidget({ onTaskReady, onFallbackOpen, busy }) {
     const handleReward = () => {
       setCompleted(true);
       onTaskReady?.();
-      toast('success', 'Task Completed!', 'Now upload the screenshot below for +40 Coins');
+      toast('success', `Task #${taskNum} Done!`, `Upload Task #${taskNum} join screenshot below`);
     };
     const handleNotFound = () => setNoBanner(true);
     const handleError = () => setNoBanner(true);
@@ -101,33 +102,33 @@ function AdsgramTaskWidget({ onTaskReady, onFallbackOpen, busy }) {
       el.removeEventListener('onBannerNotFound', handleNotFound);
       el.removeEventListener('onError', handleError);
     };
-  }, [onTaskReady]);
+  }, [onTaskReady, taskNum]);
 
   if (noBanner) {
     return (
       <button
         disabled={busy}
         onClick={onFallbackOpen}
-        className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-400 text-[#050A07] font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95"
+        className="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-400 text-[#050A07] font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95"
       >
-        <Zap size={15} /> {busy ? 'Opening Task…' : 'Step 1: Open Sponsor Task'}
+        <Zap size={14} /> {busy ? 'Opening Task…' : `Open Sponsor Task #${taskNum}`}
       </button>
     );
   }
 
   return (
     <div
-      className="rounded-xl p-3 bg-[#07150E] border border-emerald-400/50 text-emerald-50"
+      className="rounded-xl p-2.5 bg-[#07150E] border border-emerald-400/45 text-emerald-50"
       style={{
         '--adsgram-task-font-size': '13px',
-        '--adsgram-task-icon-size': '40px',
+        '--adsgram-task-icon-size': '38px',
         '--adsgram-task-icon-title-gap': '10px',
         '--adsgram-task-icon-border-radius': '10px',
-        '--adsgram-task-button-width': '84px',
+        '--adsgram-task-button-width': '80px',
       }}
     >
-      <adsgram-task ref={taskRef} data-block-id={ADSGRAM_TASK_BLOCK_ID} class="block w-full text-white">
-        <span slot="reward" className="text-[11px] font-black text-lime-300">+40 Coins</span>
+      <adsgram-task ref={taskRef} data-block-id={blockId} class="block w-full text-white">
+        <span slot="reward" className="text-[11px] font-black text-lime-300">Task #{taskNum}</span>
         <span
           slot="button"
           className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-lime-400 text-[#050A07] text-xs font-black uppercase"
@@ -245,8 +246,8 @@ export default function Earn({ onExit }) {
   const [answered, setAnswered] = useState(false);
   const [wrongOpt, setWrongOpt] = useState(null);
   const [adBusy, setAdBusy] = useState(false);
-  const [taskDone, setTaskDone] = useState(false);
-  const [proofImg, setProofImg] = useState('');
+  const [tasksDone, setTasksDone] = useState([false, false, false]);
+  const [proofImgs, setProofImgs] = useState(['', '', '']);
   const [submittingProof, setSubmittingProof] = useState(false);
 
   // Withdraw state
@@ -289,6 +290,8 @@ export default function Earn({ onExit }) {
   const usdtVal = (offerBal / RATE).toFixed(2);
   const inrVal = Math.floor((offerBal / RATE) * 100);
   const taskUnlocked = gems >= target;
+  const uploadedCount = proofImgs.filter(Boolean).length;
+  const allProofsReady = uploadedCount === 3;
 
   // Quiz handlers
   const pickOption = (opt) => {
@@ -312,47 +315,51 @@ export default function Earn({ onExit }) {
     setAnswered(false);
     setWrongOpt(null);
     setQuiz(makeMathQ());
-    toast('success', '+1 Gem Claimed!', next >= target ? 'Mega Task Unlocked!' : `${next}/${target} Gems collected`);
+    toast('success', '+1 Gem Claimed!', next >= target ? '3 Mega Tasks Unlocked!' : `${next}/${target} Gems collected`);
   };
 
-  const openFallbackTask = async () => {
+  const markTaskDone = useCallback((idx) => {
+    setTasksDone((prev) => prev.map((v, i) => (i === idx ? true : v)));
+  }, []);
+
+  const openFallbackTask = async (idx) => {
     if (adBusy) return;
     setAdBusy(true);
     await playAdsgramOrMonetag();
     setAdBusy(false);
-    setTaskDone(true);
-    toast('success', 'Task Opened', 'Upload the screenshot below to claim +40 Cash HNR!');
+    markTaskDone(idx);
+    toast('success', `Task #${idx + 1} Opened`, `Upload Task #${idx + 1} join screenshot below`);
   };
 
-  const onFilePick = async (e) => {
+  const onFilePick = async (idx, e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
       const dataUrl = await compressImage(file);
-      setProofImg(dataUrl);
+      setProofImgs((prev) => prev.map((v, i) => (i === idx ? dataUrl : v)));
     } catch (err) {
       toast('error', 'Image Error', err.message);
     }
   };
 
   const submitMegaProof = async () => {
-    if (!proofImg || submittingProof) return;
+    if (!allProofsReady || submittingProof) return;
     setSubmittingProof(true);
     try {
       const r = await fetch('/api/offer-hub', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'submit_mega', initData, screenshot: proofImg, gems_used: target }),
+        body: JSON.stringify({ action: 'submit_mega', initData, screenshots: proofImgs, gems_used: target }),
       });
       const data = await r.json();
       if (!r.ok || !data?.ok) {
         toast('error', 'Submit Failed', data?.error || 'Try again');
       } else {
-        toast('success', 'Proof Submitted!', '+40 Cash HNR will credit once Admin approves');
+        toast('success', 'All 3 Proofs Submitted!', `+${MEGA_REWARD_HNR} Cash HNR ($0.03) will credit once Admin approves`);
         setGems(0);
         setTarget(randomTarget());
-        setTaskDone(false);
-        setProofImg('');
+        setTasksDone([false, false, false]);
+        setProofImgs(['', '', '']);
         setQuiz(makeMathQ());
         load(true);
       }
@@ -403,7 +410,8 @@ export default function Earn({ onExit }) {
     const base = state?.survey_url?.trim();
     if (!base) return toast('warn', 'Surveys', 'Surveys are syncing. Try Mega Offer or Offerwalls!');
     const sep = base.includes('?') ? '&' : '?';
-    const param = base.includes("theoremreach") ? "user_id" : "player_id"; openLink(tgId ? `${base}${sep}${param}=${tgId}` : base);
+    const param = base.includes('theoremreach') ? 'user_id' : 'player_id';
+    openLink(tgId ? `${base}${sep}${param}=${tgId}` : base);
   };
 
   return (
@@ -466,7 +474,7 @@ export default function Earn({ onExit }) {
                   </div>
                   <div>
                     <h2 className="text-sm font-black uppercase tracking-wide text-white">Mega Offer Quest</h2>
-                    <p className="text-[11px] text-emerald-300/75">Collect {target} Gems → Unlock +40 Coins Task</p>
+                    <p className="text-[11px] text-emerald-300/75">Collect {target} Gems → 3 Tasks (+{MEGA_REWARD_HNR} Coins / $0.03)</p>
                   </div>
                 </div>
                 <span className="px-2.5 py-1 rounded-xl bg-emerald-500/20 border border-emerald-400/50 num text-xs font-black text-lime-300">
@@ -525,43 +533,75 @@ export default function Earn({ onExit }) {
                   )}
                 </div>
               ) : (
-                /* UNLOCKED MEGA TASK WITH ADSGRAM TASK BLOCK task-64355 */
+                /* UNLOCKED: 3 ADSGRAM TASKS + 3 JOIN SCREENSHOTS */
                 <div className="rounded-2xl p-4 bg-gradient-to-b from-emerald-950/90 to-black border-2 border-lime-400/60 space-y-3.5">
-                  <div className="flex items-center justify-between">
-                    <span className="px-2.5 py-0.5 rounded-full bg-lime-400 text-[#050A07] text-[10px] font-black uppercase">Task Unlocked!</span>
-                    <span className="num text-sm font-black text-lime-300">+40 Cash HNR (₹2)</span>
+                  <div className="flex items-center justify-between flex-wrap gap-1.5">
+                    <span className="px-2.5 py-0.5 rounded-full bg-lime-400 text-[#050A07] text-[10px] font-black uppercase">3 Tasks Unlocked!</span>
+                    <span className="num text-xs font-black text-lime-300">+{MEGA_REWARD_HNR} Cash HNR ($0.03 / ₹3)</span>
                   </div>
                   <p className="text-xs text-emerald-100/90 leading-relaxed">
-                    1. Tap <b>Start</b> on the sponsor task below to open the bot / channel / website.<br />
-                    2. Complete it and take a <b>screenshot</b>.<br />
-                    3. Upload the screenshot below — Admin approves &amp; credits <b>+40 Coins</b>!
+                    Complete all <b>3 sponsor tasks</b> below, take a <b>join screenshot</b> of each, and upload all <b>3 screenshots</b> to claim <b>+{MEGA_REWARD_HNR} Coins ($0.03)</b>!
                   </p>
 
-                  <AdsgramTaskWidget
-                    busy={adBusy}
-                    onTaskReady={() => setTaskDone(true)}
-                    onFallbackOpen={openFallbackTask}
-                  />
+                  <div className="space-y-3">
+                    {ADSGRAM_TASK_BLOCKS.map((blockId, idx) => (
+                      <div key={blockId} className="rounded-xl p-3 bg-black/65 border border-emerald-500/35 space-y-2.5">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] font-black uppercase tracking-wider text-emerald-300">
+                            Task {idx + 1} of 3
+                          </span>
+                          {proofImgs[idx] ? (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-black text-lime-300">
+                              <CheckCircle2 size={12} /> Screenshot Ready
+                            </span>
+                          ) : tasksDone[idx] ? (
+                            <span className="text-[10px] font-bold text-amber-300">Upload Screenshot</span>
+                          ) : (
+                            <span className="text-[10px] font-bold text-emerald-400/60">Join &amp; Screenshot</span>
+                          )}
+                        </div>
 
-                  <label className="block w-full py-3 px-3 rounded-xl border-2 border-dashed border-emerald-400/50 bg-black/50 text-center cursor-pointer hover:border-lime-400 transition">
-                    <input type="file" accept="image/*" onChange={onFilePick} className="hidden" />
-                    <span className="inline-flex items-center gap-2 text-xs font-bold text-emerald-300">
-                      <Upload size={15} /> {proofImg ? 'Change Screenshot' : taskDone ? 'Upload Completed Task Screenshot' : 'Step 2: Upload Task Screenshot'}
-                    </span>
-                  </label>
+                        <AdsgramTaskWidget
+                          blockId={blockId}
+                          taskNum={idx + 1}
+                          busy={adBusy}
+                          onTaskReady={() => markTaskDone(idx)}
+                          onFallbackOpen={() => openFallbackTask(idx)}
+                        />
 
-                  {proofImg && (
-                    <div className="space-y-2.5">
-                      <img src={proofImg} alt="Proof" className="w-full max-h-48 object-contain rounded-xl border border-emerald-500/40 bg-black" />
-                      <button
-                        disabled={submittingProof}
-                        onClick={submitMegaProof}
-                        className="w-full py-3.5 rounded-xl bg-lime-400 text-[#050A07] font-black text-sm uppercase tracking-wider active:scale-95"
-                      >
-                        {submittingProof ? 'Submitting Proof…' : 'Submit Proof for +40 Coins'}
-                      </button>
-                    </div>
-                  )}
+                        <label className="block w-full py-2.5 px-3 rounded-xl border border-dashed border-emerald-400/50 bg-[#07150E]/80 text-center cursor-pointer hover:border-lime-400 transition">
+                          <input type="file" accept="image/*" onChange={(e) => onFilePick(idx, e)} className="hidden" />
+                          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-200">
+                            <Upload size={13} /> {proofImgs[idx] ? `Change Task #${idx + 1} Screenshot` : `Upload Task #${idx + 1} Join Screenshot`}
+                          </span>
+                        </label>
+
+                        {proofImgs[idx] && (
+                          <img
+                            src={proofImgs[idx]}
+                            alt={`Task ${idx + 1} proof`}
+                            className="w-full max-h-36 object-contain rounded-lg border border-emerald-500/40 bg-black"
+                          />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+
+                  <button
+                    disabled={!allProofsReady || submittingProof}
+                    onClick={submitMegaProof}
+                    className={`w-full py-3.5 rounded-xl font-black text-xs uppercase tracking-wider transition ${
+                      allProofsReady && !submittingProof
+                        ? 'bg-lime-400 text-[#050A07] shadow-[0_0_20px_rgba(163,230,53,0.45)] active:scale-95'
+                        : 'bg-emerald-950 text-emerald-500/60 border border-emerald-800 cursor-not-allowed'
+                    }`}
+                  >
+                    {submittingProof
+                      ? 'Submitting All 3 Proofs…'
+                      : allProofsReady
+                      ? `Submit All 3 Proofs for +${MEGA_REWARD_HNR} Coins ($0.03)`
+                      : `Upload All 3 Join Screenshots (${uploadedCount}/3)`}
+                  </button>
                 </div>
               )}
             </div>
@@ -578,7 +618,7 @@ export default function Earn({ onExit }) {
                   {state.mega_submissions.map((m) => (
                     <div key={m.id} className="py-2.5 flex items-center justify-between text-xs">
                       <div>
-                        <p className="font-bold text-white">Mega Task (+{m.reward_hnr} Coins)</p>
+                        <p className="font-bold text-white">Mega Task (+{m.reward_hnr} Coins · ${(Number(m.reward_hnr || 60) / RATE).toFixed(2)})</p>
                         <p className="text-[10px] text-emerald-400/60">{new Date(m.created_at).toLocaleString()}</p>
                       </div>
                       <span className={`px-2 py-0.5 rounded-lg text-[10px] font-black uppercase ${

@@ -123,7 +123,7 @@ export default async function handler(req, res) {
 
         const wasApproved = sub.status === 'approved';
         const nextStatus = approve ? 'approved' : 'rejected';
-        const reward = Number(sub.reward_hnr || 40);
+        const reward = Number(sub.reward_hnr || 60);
 
         const { error: updErr } = await db
           .from('mega_submissions')
@@ -137,7 +137,7 @@ export default async function handler(req, res) {
             p_hnr: reward,
             p_source: 'mega_offer',
             p_tx_id: `mega_${sub.id}`,
-            p_usd: 0,
+            p_usd: Number((reward / 2000).toFixed(4)),
           });
           if (rpcErr) {
             const { data: uRow } = await db.from('users').select('id, offer_points').eq('telegram_id', sub.telegram_id).maybeSingle();
@@ -147,9 +147,9 @@ export default async function handler(req, res) {
           }
           await notifyUser(
             sub.telegram_id,
-            `🎉 <b>Mega Offer Approved!</b>\n\n<b>+${reward} Cash HNR</b> has been added to your withdrawable Cash Mode balance!`
+            `🎉 <b>Mega Offer Approved!</b>\n\n<b>+${reward} Cash HNR ($${(reward / 2000).toFixed(2)})</b> has been added to your withdrawable Cash Mode balance!`
           );
-          return res.status(200).json({ ok: true, status: nextStatus, revoked: false });
+          return res.status(200).json({ ok: true, status: nextStatus, reward, revoked: false });
         }
 
         if (wasApproved) {
@@ -177,7 +177,7 @@ export default async function handler(req, res) {
 
         await notifyUser(
           sub.telegram_id,
-          `❌ <b>Mega Offer Proof Rejected</b>\n\nYour screenshot could not be verified.${note ? `\nReason: ${note}` : ''}`
+          `❌ <b>Mega Offer Proofs Rejected</b>\n\nYour 3 task join screenshots could not be verified.${note ? `\nReason: ${note}` : ''}`
         );
         return res.status(200).json({ ok: true, status: nextStatus, revoked: false });
       }
@@ -253,11 +253,22 @@ export default async function handler(req, res) {
     }
 
     if (action === 'submit_mega') {
-      const screenshot = String(body.screenshot || '');
+      const list = Array.isArray(body.screenshots) ? body.screenshots.map((s) => String(s || '')) : [];
       const gemsUsed = Math.max(9, Math.min(20, Number(body.gems_used || 10)));
-      if (!screenshot.startsWith('data:image/') || screenshot.length > 450000) {
-        return res.status(400).json({ ok: false, error: 'Invalid or too large screenshot' });
+      if (list.length !== 3) {
+        return res.status(400).json({ ok: false, error: 'Please upload all 3 task join screenshots' });
       }
+      let totalLen = 0;
+      for (const s of list) {
+        if (!s.startsWith('data:image/') || s.length > 450000) {
+          return res.status(400).json({ ok: false, error: 'One of the screenshots is invalid or too large' });
+        }
+        totalLen += s.length;
+      }
+      if (totalLen > 1400000) {
+        return res.status(400).json({ ok: false, error: 'Total screenshot size is too large' });
+      }
+
       const { data: row, error } = await db
         .from('mega_submissions')
         .insert({
@@ -265,8 +276,8 @@ export default async function handler(req, res) {
           username: tgUser.username || null,
           first_name: tgUser.first_name || null,
           gems_used: gemsUsed,
-          reward_hnr: 40,
-          screenshot_data: screenshot,
+          reward_hnr: 60,
+          screenshot_data: JSON.stringify(list),
           status: 'pending',
         })
         .select('id, status, reward_hnr, created_at')
