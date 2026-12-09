@@ -52,7 +52,9 @@ export default function OfferPayoutsAdmin({ pw }) {
     const j = await r.json();
     setBusyId(null);
     if (!j?.ok) return toast('error', 'Error', j?.error || 'Failed');
-    toast('success', approve ? 'Approved +40 Cash HNR!' : 'Rejected');
+    if (approve) toast('success', 'Approved +40 Cash HNR!');
+    else if (j.revoked) toast('success', `Revoked & Deducted -${j.deducted} Cash HNR`, `New balance: ${f(j.offer_points)} HNR`);
+    else toast('success', 'Rejected');
     load();
   };
 
@@ -128,7 +130,7 @@ export default function OfferPayoutsAdmin({ pw }) {
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div>
                   <span className="font-extrabold text-sm text-ink">@{m.username || m.first_name || 'User'}</span>
-                  <span className="num text-slate-400 ml-2">ID: {m.telegram_id} · {m.gems_used} Gems</span>
+                  <span className="num text-slate-400 ml-2">ID: {m.telegram_id} · {m.gems_used} Gems · +{m.reward_hnr || 40} HNR</span>
                 </div>
                 <Pill c={m.status === 'approved' ? 'green' : m.status === 'rejected' ? 'rose' : 'amber'}>{m.status}</Pill>
               </div>
@@ -136,12 +138,27 @@ export default function OfferPayoutsAdmin({ pw }) {
                 <img src={m.screenshot_data} alt="Mega proof" className="w-full max-h-72 object-contain rounded-xl border border-slate-200 bg-slate-950" />
               </a>
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <span className="text-[10px] text-slate-400">{new Date(m.created_at).toLocaleString()}</span>
+                <span className="text-[10px] text-slate-400">
+                  {new Date(m.created_at).toLocaleString()}{m.note ? ` · Note: ${m.note}` : ''}
+                </span>
                 {m.status === 'pending' && (
                   <div className="flex gap-1.5">
-                    <button disabled={busyId === `m_${m.id}`} onClick={() => decideMega(m.id, true)} className="btn-em">Approve (+40 HNR)</button>
+                    <button disabled={busyId === `m_${m.id}`} onClick={() => decideMega(m.id, true)} className="btn-em">Approve (+{m.reward_hnr || 40} HNR)</button>
                     <button disabled={busyId === `m_${m.id}`} onClick={() => ask({ title: 'Reject proof? (optional reason)', input: true, onOk: (n) => decideMega(m.id, false, n) })} className="btn-danger">Reject</button>
                   </div>
+                )}
+                {m.status === 'approved' && (
+                  <button
+                    disabled={busyId === `m_${m.id}`}
+                    onClick={() => ask({
+                      title: `Revoke approval & deduct -${m.reward_hnr || 40} Cash HNR? (optional reason)`,
+                      input: true,
+                      onOk: (n) => decideMega(m.id, false, n),
+                    })}
+                    className="btn-danger"
+                  >
+                    Reject &amp; Deduct (-{m.reward_hnr || 40} HNR)
+                  </button>
                 )}
               </div>
             </div>

@@ -118,9 +118,13 @@ export default async function handler(req, res) {
           .eq('id', Number(sid))
           .maybeSingle();
         if (selErr || !sub) return res.status(404).json({ ok: false, error: 'Submission not found' });
-        if (sub.status !== 'pending') return res.status(400).json({ ok: false, error: 'Already processed' });
+        if (sub.status === 'rejected') return res.status(400).json({ ok: false, error: 'Already rejected' });
+        if (sub.status === 'approved' && approve) return res.status(400).json({ ok: false, error: 'Already approved' });
 
+        const wasApproved = sub.status === 'approved';
         const nextStatus = approve ? 'approved' : 'rejected';
+        const reward = Number(sub.reward_hnr || 40);
+
         const { error: updErr } = await db
           .from('mega_submissions')
           .update({ status: nextStatus, note: note || null })
@@ -128,7 +132,6 @@ export default async function handler(req, res) {
         if (updErr) return res.status(500).json({ ok: false, error: updErr.message });
 
         if (approve) {
-          const reward = Number(sub.reward_hnr || 40);
           const { error: rpcErr } = await db.rpc('credit_offer_points', {
             p_tg_id: Number(sub.telegram_id),
             p_hnr: reward,
@@ -146,13 +149,37 @@ export default async function handler(req, res) {
             sub.telegram_id,
             `🎉 <b>Mega Offer Approved!</b>\n\n<b>+${reward} Cash HNR</b> has been added to your withdrawable Cash Mode balance!`
           );
-        } else {
+          return res.status(200).json({ ok: true, status: nextStatus, revoked: false });
+        }
+
+        if (wasApproved) {
+          const { data: uRow } = await db
+            .from('users')
+            .select('id, offer_points')
+            .eq('telegram_id', sub.telegram_id)
+            .maybeSingle();
+          let nextBal = 0;
+          if (uRow) {
+            nextBal = Math.max(0, Number(uRow.offer_points || 0) - reward);
+            const { error: dedErr } = await db
+              .from('users')
+              .update({ offer_points: nextBal })
+              .eq('id', uRow.id);
+            if (dedErr) return res.status(500).json({ ok: false, error: dedErr.message });
+          }
+          await db.from('offer_credits').delete().eq('tx_id', `mega_${sub.id}`);
           await notifyUser(
             sub.telegram_id,
-            `❌ <b>Mega Offer Proof Rejected</b>\n\nYour screenshot could not be verified.${note ? `\nReason: ${note}` : ''}`
+            `❌ <b>Mega Offer Approval Revoked</b>\n\n<b>-${reward} Cash HNR</b> has been deducted from your Cash Mode balance.${note ? `\nReason: ${note}` : ''}`
           );
+          return res.status(200).json({ ok: true, status: nextStatus, revoked: true, deducted: reward, offer_points: nextBal });
         }
-        return res.status(200).json({ ok: true, status: nextStatus });
+
+        await notifyUser(
+          sub.telegram_id,
+          `❌ <b>Mega Offer Proof Rejected</b>\n\nYour screenshot could not be verified.${note ? `\nReason: ${note}` : ''}`
+        );
+        return res.status(200).json({ ok: true, status: nextStatus, revoked: false });
       }
 
       if (action === 'admin_set_survey') {
