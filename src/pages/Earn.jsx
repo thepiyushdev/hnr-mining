@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import {
   Sparkles, ClipboardList, Wallet, ArrowRight, Check, ExternalLink, RefreshCw,
   ShieldCheck, Coins, Flame, Zap, TrendingUp, Lock, Gem, Upload, ArrowLeft,
-  Calculator, Smartphone, Gift, CheckCircle2
+  Calculator, Smartphone, Gift, CheckCircle2, X
 } from 'lucide-react';
 import { openLink } from '../lib/tg';
 import { f, toast } from '../components/ui.jsx';
@@ -76,19 +76,20 @@ function compressImage(file) {
   });
 }
 
-function AdsgramTaskWidget({ blockId, taskNum, onTaskReady, onFallbackOpen, busy }) {
+function AdsgramTaskWidget({ blockId, taskNum, completed, onTaskReady, onFallbackOpen, busy }) {
   const taskRef = useRef(null);
+  const readyCbRef = useRef(onTaskReady);
+  readyCbRef.current = onTaskReady;
   const [noBanner, setNoBanner] = useState(false);
-  const [completed, setCompleted] = useState(false);
 
   useEffect(() => {
+    if (completed) return;
     const el = taskRef.current;
     if (!el) return;
 
     const handleReward = () => {
-      setCompleted(true);
-      onTaskReady?.();
-      toast('success', `Task #${taskNum} Done!`, `Upload Task #${taskNum} join screenshot below`);
+      readyCbRef.current?.();
+      toast('success', `Task #${taskNum} Done!`, 'Completed — next task will load in your next Mega Offer.');
     };
     const handleNotFound = () => setNoBanner(true);
     const handleError = () => setNoBanner(true);
@@ -102,7 +103,25 @@ function AdsgramTaskWidget({ blockId, taskNum, onTaskReady, onFallbackOpen, busy
       el.removeEventListener('onBannerNotFound', handleNotFound);
       el.removeEventListener('onError', handleError);
     };
-  }, [onTaskReady, taskNum]);
+  }, [completed, taskNum]);
+
+  // Unmount <adsgram-task> immediately once completed so AdsGram never loads a 4th task
+  if (completed) {
+    return (
+      <div className="rounded-xl px-3 py-3 bg-emerald-500/15 border border-lime-400/55 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <CheckCircle2 size={18} className="text-lime-400 shrink-0" />
+          <div className="min-w-0">
+            <p className="text-xs font-black text-lime-300">Task #{taskNum} Completed</p>
+            <p className="text-[10px] text-emerald-300/75 truncate">Done! New task comes in next offer</p>
+          </div>
+        </div>
+        <span className="px-2.5 py-1 rounded-lg bg-lime-400 text-[#050A07] text-[10px] font-black uppercase shrink-0">
+          Done ✓
+        </span>
+      </div>
+    );
+  }
 
   if (noBanner) {
     return (
@@ -145,7 +164,7 @@ function AdsgramTaskWidget({ blockId, taskNum, onTaskReady, onFallbackOpen, busy
           slot="done"
           className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-emerald-950 border border-emerald-500/40 text-emerald-300 text-xs font-black uppercase"
         >
-          {completed ? 'Done ✓' : 'Done'}
+          Done ✓
         </span>
       </adsgram-task>
     </div>
@@ -246,8 +265,15 @@ export default function Earn({ onExit }) {
   const [answered, setAnswered] = useState(false);
   const [wrongOpt, setWrongOpt] = useState(null);
   const [adBusy, setAdBusy] = useState(false);
-  const [tasksDone, setTasksDone] = useState([false, false, false]);
-  const [proofImgs, setProofImgs] = useState(['', '', '']);
+  const [tasksDone, setTasksDone] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('hnr_mega_tasks_done') || '[]');
+      return Array.isArray(saved) && saved.length === 3 ? saved : [false, false, false];
+    } catch {
+      return [false, false, false];
+    }
+  });
+  const [proofImgs, setProofImgs] = useState([]);
   const [submittingProof, setSubmittingProof] = useState(false);
 
   // Withdraw state
@@ -263,6 +289,10 @@ export default function Earn({ onExit }) {
     localStorage.setItem('hnr_mega_target', String(target));
     localStorage.setItem('hnr_mega_gems', String(gems));
   }, [target, gems]);
+
+  useEffect(() => {
+    localStorage.setItem('hnr_mega_tasks_done', JSON.stringify(tasksDone));
+  }, [tasksDone]);
 
   useEffect(() => {
     setHnrInput(method === 'bep20' ? '2000' : '1000');
@@ -290,7 +320,8 @@ export default function Earn({ onExit }) {
   const usdtVal = (offerBal / RATE).toFixed(2);
   const inrVal = Math.floor((offerBal / RATE) * 100);
   const taskUnlocked = gems >= target;
-  const uploadedCount = proofImgs.filter(Boolean).length;
+  const doneTaskCount = tasksDone.filter(Boolean).length;
+  const uploadedCount = proofImgs.length;
   const allProofsReady = uploadedCount === 3;
 
   // Quiz handlers
@@ -328,18 +359,31 @@ export default function Earn({ onExit }) {
     await playAdsgramOrMonetag();
     setAdBusy(false);
     markTaskDone(idx);
-    toast('success', `Task #${idx + 1} Opened`, `Upload Task #${idx + 1} join screenshot below`);
+    toast('success', `Task #${idx + 1} Completed!`, 'Now upload all 3 join screenshots together below');
   };
 
-  const onFilePick = async (idx, e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const onMultiFilePick = async (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (!files.length) return;
+    const remaining = 3 - proofImgs.length;
+    if (remaining <= 0) {
+      return toast('warn', '3/3 Screenshots Selected', 'Remove any photo using × to replace it.');
+    }
+    const picked = files.slice(0, remaining);
     try {
-      const dataUrl = await compressImage(file);
-      setProofImgs((prev) => prev.map((v, i) => (i === idx ? dataUrl : v)));
+      const compressed = await Promise.all(picked.map((file) => compressImage(file)));
+      setProofImgs((prev) => [...prev, ...compressed].slice(0, 3));
+      if (files.length > remaining) {
+        toast('warn', 'Max 3 Screenshots', `Added ${picked.length} photo(s). All 3/3 ready!`);
+      }
     } catch (err) {
       toast('error', 'Image Error', err.message);
     }
+  };
+
+  const removeProof = (idx) => {
+    setProofImgs((prev) => prev.filter((_, i) => i !== idx));
   };
 
   const submitMegaProof = async () => {
@@ -359,7 +403,7 @@ export default function Earn({ onExit }) {
         setGems(0);
         setTarget(randomTarget());
         setTasksDone([false, false, false]);
-        setProofImgs(['', '', '']);
+        setProofImgs([]);
         setQuiz(makeMathQ());
         load(true);
       }
@@ -533,58 +577,82 @@ export default function Earn({ onExit }) {
                   )}
                 </div>
               ) : (
-                /* UNLOCKED: 3 ADSGRAM TASKS + 3 JOIN SCREENSHOTS */
+                /* UNLOCKED: STRICTLY 3 TASKS + 1 MULTI-SCREENSHOT UPLOAD BOX */
                 <div className="rounded-2xl p-4 bg-gradient-to-b from-emerald-950/90 to-black border-2 border-lime-400/60 space-y-3.5">
                   <div className="flex items-center justify-between flex-wrap gap-1.5">
-                    <span className="px-2.5 py-0.5 rounded-full bg-lime-400 text-[#050A07] text-[10px] font-black uppercase">3 Tasks Unlocked!</span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-lime-400 text-[#050A07] text-[10px] font-black uppercase">
+                      3 Tasks ({doneTaskCount}/3 Done)
+                    </span>
                     <span className="num text-xs font-black text-lime-300">+{MEGA_REWARD_HNR} Cash HNR ($0.03 / ₹3)</span>
                   </div>
                   <p className="text-xs text-emerald-100/90 leading-relaxed">
-                    Complete all <b>3 sponsor tasks</b> below, take a <b>join screenshot</b> of each, and upload all <b>3 screenshots</b> to claim <b>+{MEGA_REWARD_HNR} Coins ($0.03)</b>!
+                    1. Complete only these <b>3 sponsor tasks</b> &amp; take a <b>join screenshot</b> of each.<br />
+                    2. Upload all <b>3 screenshots together</b> below to claim <b>+{MEGA_REWARD_HNR} Coins ($0.03)</b>!
                   </p>
 
-                  <div className="space-y-3">
+                  {/* Strictly 3 Task Slots */}
+                  <div className="space-y-2.5">
                     {ADSGRAM_TASK_BLOCKS.map((blockId, idx) => (
-                      <div key={blockId} className="rounded-xl p-3 bg-black/65 border border-emerald-500/35 space-y-2.5">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-black uppercase tracking-wider text-emerald-300">
-                            Task {idx + 1} of 3
-                          </span>
-                          {proofImgs[idx] ? (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-black text-lime-300">
-                              <CheckCircle2 size={12} /> Screenshot Ready
-                            </span>
-                          ) : tasksDone[idx] ? (
-                            <span className="text-[10px] font-bold text-amber-300">Upload Screenshot</span>
-                          ) : (
-                            <span className="text-[10px] font-bold text-emerald-400/60">Join &amp; Screenshot</span>
-                          )}
-                        </div>
-
-                        <AdsgramTaskWidget
-                          blockId={blockId}
-                          taskNum={idx + 1}
-                          busy={adBusy}
-                          onTaskReady={() => markTaskDone(idx)}
-                          onFallbackOpen={() => openFallbackTask(idx)}
-                        />
-
-                        <label className="block w-full py-2.5 px-3 rounded-xl border border-dashed border-emerald-400/50 bg-[#07150E]/80 text-center cursor-pointer hover:border-lime-400 transition">
-                          <input type="file" accept="image/*" onChange={(e) => onFilePick(idx, e)} className="hidden" />
-                          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-200">
-                            <Upload size={13} /> {proofImgs[idx] ? `Change Task #${idx + 1} Screenshot` : `Upload Task #${idx + 1} Join Screenshot`}
-                          </span>
-                        </label>
-
-                        {proofImgs[idx] && (
-                          <img
-                            src={proofImgs[idx]}
-                            alt={`Task ${idx + 1} proof`}
-                            className="w-full max-h-36 object-contain rounded-lg border border-emerald-500/40 bg-black"
-                          />
-                        )}
-                      </div>
+                      <AdsgramTaskWidget
+                        key={blockId}
+                        blockId={blockId}
+                        taskNum={idx + 1}
+                        completed={tasksDone[idx]}
+                        busy={adBusy}
+                        onTaskReady={() => markTaskDone(idx)}
+                        onFallbackOpen={() => openFallbackTask(idx)}
+                      />
                     ))}
+                  </div>
+
+                  {/* Unified 3-Screenshot Multi-Upload Box */}
+                  <div className="rounded-xl p-3 bg-black/65 border border-emerald-500/35 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-black uppercase tracking-wider text-emerald-300">
+                        Upload 3 Join Screenshots
+                      </span>
+                      <span className={`num text-[11px] font-black ${allProofsReady ? 'text-lime-300' : 'text-amber-300'}`}>
+                        {uploadedCount}/3 Selected
+                      </span>
+                    </div>
+
+                    {uploadedCount < 3 && (
+                      <label className="block w-full py-3.5 px-3 rounded-xl border-2 border-dashed border-emerald-400/50 bg-[#07150E]/80 text-center cursor-pointer hover:border-lime-400 transition">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          onChange={onMultiFilePick}
+                          className="hidden"
+                        />
+                        <span className="inline-flex items-center gap-2 text-xs font-bold text-emerald-200">
+                          <Upload size={15} />
+                          {uploadedCount === 0
+                            ? 'Select All 3 Screenshots Together'
+                            : `Add ${3 - uploadedCount} More Screenshot${3 - uploadedCount === 1 ? '' : 's'}`}
+                        </span>
+                      </label>
+                    )}
+
+                    {uploadedCount > 0 && (
+                      <div className="grid grid-cols-3 gap-2">
+                        {proofImgs.map((src, i) => (
+                          <div key={i} className="relative rounded-lg overflow-hidden border border-emerald-500/40 bg-black">
+                            <span className="absolute top-1 left-1 z-10 px-1.5 py-0.5 rounded bg-black/80 text-[9px] font-black text-lime-300">
+                              #{i + 1}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => removeProof(i)}
+                              className="absolute top-1 right-1 z-10 w-5 h-5 rounded-full bg-rose-600 text-white grid place-items-center"
+                            >
+                              <X size={11} />
+                            </button>
+                            <img src={src} alt={`Proof ${i + 1}`} className="w-full h-24 object-cover" />
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   <button
@@ -600,7 +668,7 @@ export default function Earn({ onExit }) {
                       ? 'Submitting All 3 Proofs…'
                       : allProofsReady
                       ? `Submit All 3 Proofs for +${MEGA_REWARD_HNR} Coins ($0.03)`
-                      : `Upload All 3 Join Screenshots (${uploadedCount}/3)`}
+                      : `Select 3 Join Screenshots (${uploadedCount}/3)`}
                   </button>
                 </div>
               )}
