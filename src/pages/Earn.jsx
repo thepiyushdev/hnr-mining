@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import {
   Sparkles, ClipboardList, Wallet, ArrowRight, Check, ExternalLink, RefreshCw,
   ShieldCheck, Coins, Flame, Zap, TrendingUp, Lock, Gem, Upload, ArrowLeft,
-  Calculator, Smartphone, Gift, CheckCircle2, X
+  Calculator, Smartphone, Gift, CheckCircle2, X, Clock
 } from 'lucide-react';
 import { openLink } from '../lib/tg';
 import { f, toast } from '../components/ui.jsx';
@@ -11,9 +11,17 @@ const MYLEAD_OFFERWALL_URL = 'https://reward-me.eu/691df650-efa9-11f1-9313-129a1
 const ADSGRAM_BLOCK_ID = '64105';
 const ADSGRAM_TASK_BLOCK_ID = 'task-64355';
 const TOTAL_MEGA_TASKS = 3;
+const TASK_WAIT_SECONDS = 120;
 const MONETAG_ZONE = '12387901';
 const RATE = 2000; // 2,000 Cash HNR = $1 USDT = ₹100 INR
 const MEGA_REWARD_HNR = 60; // $0.03 / ₹3
+
+function fmtTimer(sec) {
+  const s = Math.max(0, Number(sec || 0));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
 
 function makeMathQ() {
   const ops = ['+', '+', '-'];
@@ -83,8 +91,27 @@ function AdsgramTaskQueue({ doneCount, onStepDone, onFallbackOpen, busy }) {
   stepDoneRef.current = onStepDone;
   const lastRewardAt = useRef(0);
   const [noBanner, setNoBanner] = useState(false);
+  const [waitSec, setWaitSec] = useState(0);
+  const [retryKey, setRetryKey] = useState(0);
 
   const allDone = doneCount >= TOTAL_MEGA_TASKS;
+
+  // Start 2-minute wait countdown whenever waiting for Task #2 or Task #3
+  useEffect(() => {
+    if (doneCount > 0 && !allDone && !noBanner) {
+      setWaitSec(TASK_WAIT_SECONDS);
+    } else {
+      setWaitSec(0);
+    }
+  }, [doneCount, allDone, noBanner]);
+
+  useEffect(() => {
+    if (waitSec <= 0) return;
+    const id = setInterval(() => {
+      setWaitSec((prev) => (prev > 1 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(id);
+  }, [waitSec > 0]);
 
   // Keep a single <adsgram-task> mounted for all 3 steps so AdsGram advances its own queue to new offers
   useEffect(() => {
@@ -110,7 +137,12 @@ function AdsgramTaskQueue({ doneCount, onStepDone, onFallbackOpen, busy }) {
       el.removeEventListener('onBannerNotFound', handleNotFound);
       el.removeEventListener('onError', handleError);
     };
-  }, [allDone, noBanner]);
+  }, [allDone, noBanner, retryKey]);
+
+  const reloadTaskBlock = () => {
+    setRetryKey((k) => k + 1);
+    setWaitSec(TASK_WAIT_SECONDS);
+  };
 
   return (
     <div className="space-y-2.5">
@@ -162,7 +194,36 @@ function AdsgramTaskQueue({ doneCount, onStepDone, onFallbackOpen, busy }) {
           <Zap size={14} /> {busy ? 'Opening Task…' : `Open Sponsor Task #${doneCount + 1} of 3`}
         </button>
       ) : (
-        <div className="space-y-1.5">
+        <div className="space-y-2">
+          {/* 2-Minute Wait Timer Banner for Task #2 and Task #3 */}
+          {doneCount > 0 && (
+            <div className="rounded-xl px-3 py-2.5 bg-amber-500/10 border border-amber-400/45 flex items-center justify-between gap-2.5">
+              <div className="flex items-start gap-2 min-w-0">
+                <Clock size={14} className="text-amber-300 shrink-0 mt-0.5" />
+                <p className="text-[11px] leading-snug text-amber-100/95">
+                  {waitSec > 0 ? (
+                    <>Please wait up to <b>2 minutes</b> if Task #{doneCount + 1} doesn&apos;t load immediately.</>
+                  ) : (
+                    <>Task #{doneCount + 1} still not showing? Tap <b>Refresh</b> to load it.</>
+                  )}
+                </p>
+              </div>
+              {waitSec > 0 ? (
+                <span className="num px-2 py-1 rounded-lg bg-amber-400/20 border border-amber-400/50 text-[11px] font-black text-amber-300 shrink-0">
+                  {fmtTimer(waitSec)}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={reloadTaskBlock}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-400 text-[#050A07] text-[10px] font-black uppercase shrink-0 active:scale-95"
+                >
+                  <RefreshCw size={11} /> Refresh
+                </button>
+              )}
+            </div>
+          )}
+
           <div className="flex items-center justify-between px-1 text-[10px] font-bold text-emerald-300/80">
             <span>Now Completing: Task #{doneCount + 1} of 3</span>
             <span className="text-lime-300">Auto-loads next task</span>
@@ -177,7 +238,7 @@ function AdsgramTaskQueue({ doneCount, onStepDone, onFallbackOpen, busy }) {
               '--adsgram-task-button-width': '82px',
             }}
           >
-            <adsgram-task ref={taskRef} data-block-id={ADSGRAM_TASK_BLOCK_ID} class="block w-full text-white">
+            <adsgram-task key={retryKey} ref={taskRef} data-block-id={ADSGRAM_TASK_BLOCK_ID} class="block w-full text-white">
               <span slot="reward" className="text-[11px] font-black text-lime-300">Sponsor Task</span>
               <span
                 slot="button"
@@ -385,7 +446,7 @@ export default function Earn({ onExit }) {
         'success',
         `Task #${next} Done!`,
         next < TOTAL_MEGA_TASKS
-          ? `Next sponsor task (#${next + 1}) is loading…`
+          ? `Task #${next + 1} is loading — please wait up to 2 mins if needed.`
           : 'All 3 tasks done! Upload your 3 join screenshots below.'
       );
       return next;
@@ -615,7 +676,7 @@ export default function Earn({ onExit }) {
                   )}
                 </div>
               ) : (
-                /* UNLOCKED: SINGLE QUEUED ADSGRAM TASK (3 STEPS) + 1 MULTI-SCREENSHOT UPLOAD BOX */
+                /* UNLOCKED: SINGLE QUEUED ADSGRAM TASK (3 STEPS) + 2-MIN TIMER + 1 MULTI-SCREENSHOT UPLOAD BOX */
                 <div className="rounded-2xl p-4 bg-gradient-to-b from-emerald-950/90 to-black border-2 border-lime-400/60 space-y-3.5">
                   <div className="flex items-center justify-between flex-wrap gap-1.5">
                     <span className="px-2.5 py-0.5 rounded-full bg-lime-400 text-[#050A07] text-[10px] font-black uppercase">
