@@ -9,7 +9,8 @@ import { f, toast } from '../components/ui.jsx';
 
 const MYLEAD_OFFERWALL_URL = 'https://reward-me.eu/691df650-efa9-11f1-9313-129a1c289511';
 const ADSGRAM_BLOCK_ID = '64105';
-const ADSGRAM_TASK_BLOCKS = ['task-64355', 'task-64531', 'task-64532'];
+const ADSGRAM_TASK_BLOCK_ID = 'task-64355';
+const TOTAL_MEGA_TASKS = 3;
 const MONETAG_ZONE = '12387901';
 const RATE = 2000; // 2,000 Cash HNR = $1 USDT = ₹100 INR
 const MEGA_REWARD_HNR = 60; // $0.03 / ₹3
@@ -76,39 +77,26 @@ function compressImage(file) {
   });
 }
 
-function AdsgramTaskWidget({ blockId, taskNum, locked, completed, onTaskReady, onFallbackOpen, busy }) {
+function AdsgramTaskQueue({ doneCount, onStepDone, onFallbackOpen, busy }) {
   const taskRef = useRef(null);
-  const readyCbRef = useRef(onTaskReady);
-  readyCbRef.current = onTaskReady;
+  const stepDoneRef = useRef(onStepDone);
+  stepDoneRef.current = onStepDone;
+  const lastRewardAt = useRef(0);
   const [noBanner, setNoBanner] = useState(false);
-  const [readyToMount, setReadyToMount] = useState(taskNum === 1);
 
-  // Brief sync delay when unlocking Task #2 or #3 so AdsGram registers previous completion and returns a fresh offer
-  useEffect(() => {
-    if (locked || completed) {
-      setReadyToMount(false);
-      return;
-    }
-    if (taskNum === 1) {
-      setReadyToMount(true);
-      return;
-    }
-    const timer = setTimeout(() => setReadyToMount(true), 900);
-    return () => clearTimeout(timer);
-  }, [locked, completed, taskNum]);
+  const allDone = doneCount >= TOTAL_MEGA_TASKS;
 
+  // Keep a single <adsgram-task> mounted for all 3 steps so AdsGram advances its own queue to new offers
   useEffect(() => {
-    if (locked || completed || !readyToMount) return;
+    if (allDone || noBanner) return;
     const el = taskRef.current;
     if (!el) return;
 
     const handleReward = () => {
-      readyCbRef.current?.();
-      toast(
-        'success',
-        `Task #${taskNum} Done!`,
-        taskNum < 3 ? `Unlocking fresh Task #${taskNum + 1}…` : 'All 3 tasks done! Upload your 3 screenshots below.'
-      );
+      const now = Date.now();
+      if (now - lastRewardAt.current < 1500) return;
+      lastRewardAt.current = now;
+      stepDoneRef.current?.();
     };
     const handleNotFound = () => setNoBanner(true);
     const handleError = () => setNoBanner(true);
@@ -122,98 +110,97 @@ function AdsgramTaskWidget({ blockId, taskNum, locked, completed, onTaskReady, o
       el.removeEventListener('onBannerNotFound', handleNotFound);
       el.removeEventListener('onError', handleError);
     };
-  }, [locked, completed, readyToMount, taskNum]);
-
-  // Unmount <adsgram-task> immediately once completed so AdsGram never loads a 4th task
-  if (completed) {
-    return (
-      <div className="rounded-xl px-3 py-3 bg-emerald-500/15 border border-lime-400/55 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <CheckCircle2 size={18} className="text-lime-400 shrink-0" />
-          <div className="min-w-0">
-            <p className="text-xs font-black text-lime-300">Task #{taskNum} Completed</p>
-            <p className="text-[10px] text-emerald-300/75 truncate">Done! New task comes in next offer</p>
-          </div>
-        </div>
-        <span className="px-2.5 py-1 rounded-lg bg-lime-400 text-[#050A07] text-[10px] font-black uppercase shrink-0">
-          Done ✓
-        </span>
-      </div>
-    );
-  }
-
-  // Keep Task #2 and #3 unmounted until the previous task is completed
-  if (locked) {
-    return (
-      <div className="rounded-xl px-3 py-3 bg-black/50 border border-emerald-500/20 flex items-center justify-between gap-2 opacity-70">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-emerald-950 border border-emerald-500/30 grid place-items-center text-emerald-400/70 shrink-0">
-            <Lock size={14} />
-          </div>
-          <div className="min-w-0">
-            <p className="text-xs font-black text-emerald-200/80">Task #{taskNum} Locked</p>
-            <p className="text-[10px] text-emerald-400/60 truncate">Complete Task #{taskNum - 1} first to load a new offer</p>
-          </div>
-        </div>
-        <span className="px-2 py-1 rounded-lg bg-emerald-950/90 border border-emerald-500/25 text-[10px] font-black uppercase text-emerald-400/60 shrink-0">
-          Locked
-        </span>
-      </div>
-    );
-  }
-
-  if (!readyToMount) {
-    return (
-      <div className="rounded-xl px-3 py-3.5 bg-[#07150E] border border-emerald-400/35 flex items-center justify-center gap-2 text-xs font-bold text-emerald-300">
-        <RefreshCw size={14} className="animate-spin text-lime-400" /> Loading fresh Task #{taskNum}…
-      </div>
-    );
-  }
-
-  if (noBanner) {
-    return (
-      <button
-        disabled={busy}
-        onClick={onFallbackOpen}
-        className="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-400 text-[#050A07] font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95"
-      >
-        <Zap size={14} /> {busy ? 'Opening Task…' : `Open Sponsor Task #${taskNum}`}
-      </button>
-    );
-  }
+  }, [allDone, noBanner]);
 
   return (
-    <div
-      className="rounded-xl p-2.5 bg-[#07150E] border border-emerald-400/45 text-emerald-50"
-      style={{
-        '--adsgram-task-font-size': '13px',
-        '--adsgram-task-icon-size': '38px',
-        '--adsgram-task-icon-title-gap': '10px',
-        '--adsgram-task-icon-border-radius': '10px',
-        '--adsgram-task-button-width': '80px',
-      }}
-    >
-      <adsgram-task ref={taskRef} data-block-id={blockId} class="block w-full text-white">
-        <span slot="reward" className="text-[11px] font-black text-lime-300">Task #{taskNum}</span>
-        <span
-          slot="button"
-          className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-lime-400 text-[#050A07] text-xs font-black uppercase"
+    <div className="space-y-2.5">
+      {/* 3-Step Visual Progress Pills */}
+      <div className="grid grid-cols-3 gap-1.5">
+        {[0, 1, 2].map((i) => {
+          const isDone = i < doneCount;
+          const isCurrent = i === doneCount && !allDone;
+          return (
+            <div
+              key={i}
+              className={`rounded-xl px-2 py-2 border text-center transition ${
+                isDone
+                  ? 'bg-emerald-500/20 border-lime-400/60 text-lime-300'
+                  : isCurrent
+                  ? 'bg-[#07150E] border-emerald-400 text-white shadow-[0_0_12px_rgba(52,211,153,0.25)]'
+                  : 'bg-black/45 border-emerald-500/20 text-emerald-500/50'
+              }`}
+            >
+              <p className="text-[10px] font-black uppercase">Task #{i + 1}</p>
+              <p className="text-[9px] font-bold mt-0.5">
+                {isDone ? 'Done ✓' : isCurrent ? 'Active' : 'Waiting'}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Unmount widget once 3/3 are done so a 4th task never appears */}
+      {allDone ? (
+        <div className="rounded-xl px-3.5 py-3.5 bg-emerald-500/15 border border-lime-400/60 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <CheckCircle2 size={20} className="text-lime-400 shrink-0" />
+            <div className="min-w-0">
+              <p className="text-xs font-black text-lime-300">All 3 Tasks Completed!</p>
+              <p className="text-[10px] text-emerald-200/80">Upload all 3 join screenshots below to claim +60 Coins</p>
+            </div>
+          </div>
+          <span className="px-2.5 py-1 rounded-lg bg-lime-400 text-[#050A07] text-[10px] font-black uppercase shrink-0">
+            3/3 ✓
+          </span>
+        </div>
+      ) : noBanner ? (
+        <button
+          disabled={busy}
+          onClick={onFallbackOpen}
+          className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-400 text-[#050A07] font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95"
         >
-          Start
-        </span>
-        <span
-          slot="claim"
-          className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-lime-400 text-[#050A07] text-xs font-black uppercase"
-        >
-          Claim
-        </span>
-        <span
-          slot="done"
-          className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-emerald-950 border border-emerald-500/40 text-emerald-300 text-xs font-black uppercase"
-        >
-          Done ✓
-        </span>
-      </adsgram-task>
+          <Zap size={14} /> {busy ? 'Opening Task…' : `Open Sponsor Task #${doneCount + 1} of 3`}
+        </button>
+      ) : (
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between px-1 text-[10px] font-bold text-emerald-300/80">
+            <span>Now Completing: Task #{doneCount + 1} of 3</span>
+            <span className="text-lime-300">Auto-loads next task</span>
+          </div>
+          <div
+            className="rounded-xl p-3 bg-[#07150E] border border-emerald-400/50 text-emerald-50"
+            style={{
+              '--adsgram-task-font-size': '13px',
+              '--adsgram-task-icon-size': '40px',
+              '--adsgram-task-icon-title-gap': '10px',
+              '--adsgram-task-icon-border-radius': '10px',
+              '--adsgram-task-button-width': '82px',
+            }}
+          >
+            <adsgram-task ref={taskRef} data-block-id={ADSGRAM_TASK_BLOCK_ID} class="block w-full text-white">
+              <span slot="reward" className="text-[11px] font-black text-lime-300">Sponsor Task</span>
+              <span
+                slot="button"
+                className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-lime-400 text-[#050A07] text-xs font-black uppercase"
+              >
+                Start
+              </span>
+              <span
+                slot="claim"
+                className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-lime-400 text-[#050A07] text-xs font-black uppercase"
+              >
+                Claim
+              </span>
+              <span
+                slot="done"
+                className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-emerald-950 border border-emerald-500/40 text-emerald-300 text-xs font-black uppercase"
+              >
+                Done ✓
+              </span>
+            </adsgram-task>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -312,13 +299,9 @@ export default function Earn({ onExit }) {
   const [answered, setAnswered] = useState(false);
   const [wrongOpt, setWrongOpt] = useState(null);
   const [adBusy, setAdBusy] = useState(false);
-  const [tasksDone, setTasksDone] = useState(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem('hnr_mega_tasks_done') || '[]');
-      return Array.isArray(saved) && saved.length === 3 ? saved : [false, false, false];
-    } catch {
-      return [false, false, false];
-    }
+  const [doneTaskCount, setDoneTaskCount] = useState(() => {
+    const n = Number(localStorage.getItem('hnr_mega_tasks_count') || 0);
+    return Number.isFinite(n) ? Math.max(0, Math.min(TOTAL_MEGA_TASKS, n)) : 0;
   });
   const [proofImgs, setProofImgs] = useState([]);
   const [submittingProof, setSubmittingProof] = useState(false);
@@ -338,8 +321,8 @@ export default function Earn({ onExit }) {
   }, [target, gems]);
 
   useEffect(() => {
-    localStorage.setItem('hnr_mega_tasks_done', JSON.stringify(tasksDone));
-  }, [tasksDone]);
+    localStorage.setItem('hnr_mega_tasks_count', String(doneTaskCount));
+  }, [doneTaskCount]);
 
   useEffect(() => {
     setHnrInput(method === 'bep20' ? '2000' : '1000');
@@ -367,7 +350,6 @@ export default function Earn({ onExit }) {
   const usdtVal = (offerBal / RATE).toFixed(2);
   const inrVal = Math.floor((offerBal / RATE) * 100);
   const taskUnlocked = gems >= target;
-  const doneTaskCount = tasksDone.filter(Boolean).length;
   const uploadedCount = proofImgs.length;
   const allProofsReady = uploadedCount === 3;
 
@@ -396,21 +378,26 @@ export default function Earn({ onExit }) {
     toast('success', '+1 Gem Claimed!', next >= target ? '3 Mega Tasks Unlocked!' : `${next}/${target} Gems collected`);
   };
 
-  const markTaskDone = useCallback((idx) => {
-    setTasksDone((prev) => prev.map((v, i) => (i === idx ? true : v)));
+  const completeOneTask = useCallback(() => {
+    setDoneTaskCount((prev) => {
+      const next = Math.min(TOTAL_MEGA_TASKS, prev + 1);
+      toast(
+        'success',
+        `Task #${next} Done!`,
+        next < TOTAL_MEGA_TASKS
+          ? `Next sponsor task (#${next + 1}) is loading…`
+          : 'All 3 tasks done! Upload your 3 join screenshots below.'
+      );
+      return next;
+    });
   }, []);
 
-  const openFallbackTask = async (idx) => {
+  const openFallbackTask = async () => {
     if (adBusy) return;
     setAdBusy(true);
     await playAdsgramOrMonetag();
     setAdBusy(false);
-    markTaskDone(idx);
-    toast(
-      'success',
-      `Task #${idx + 1} Completed!`,
-      idx < 2 ? `Task #${idx + 2} unlocked!` : 'Upload all 3 join screenshots together below'
-    );
+    completeOneTask();
   };
 
   const onMultiFilePick = async (e) => {
@@ -453,7 +440,7 @@ export default function Earn({ onExit }) {
         toast('success', 'All 3 Proofs Submitted!', `+${MEGA_REWARD_HNR} Cash HNR ($0.03) will credit once Admin approves`);
         setGems(0);
         setTarget(randomTarget());
-        setTasksDone([false, false, false]);
+        setDoneTaskCount(0);
         setProofImgs([]);
         setQuiz(makeMathQ());
         load(true);
@@ -628,7 +615,7 @@ export default function Earn({ onExit }) {
                   )}
                 </div>
               ) : (
-                /* UNLOCKED: SEQUENTIAL 3 TASKS + 1 MULTI-SCREENSHOT UPLOAD BOX */
+                /* UNLOCKED: SINGLE QUEUED ADSGRAM TASK (3 STEPS) + 1 MULTI-SCREENSHOT UPLOAD BOX */
                 <div className="rounded-2xl p-4 bg-gradient-to-b from-emerald-950/90 to-black border-2 border-lime-400/60 space-y-3.5">
                   <div className="flex items-center justify-between flex-wrap gap-1.5">
                     <span className="px-2.5 py-0.5 rounded-full bg-lime-400 text-[#050A07] text-[10px] font-black uppercase">
@@ -637,25 +624,16 @@ export default function Earn({ onExit }) {
                     <span className="num text-xs font-black text-lime-300">+{MEGA_REWARD_HNR} Cash HNR ($0.03 / ₹3)</span>
                   </div>
                   <p className="text-xs text-emerald-100/90 leading-relaxed">
-                    1. Complete <b>3 sponsor tasks one by one</b> &amp; take a <b>join screenshot</b> of each.<br />
-                    2. Upload all <b>3 screenshots together</b> below to claim <b>+{MEGA_REWARD_HNR} Coins ($0.03)</b>!
+                    1. Complete <b>3 sponsor tasks one by one</b> below &amp; take a <b>join screenshot</b> of each.<br />
+                    2. Upload all <b>3 screenshots together</b> to claim <b>+{MEGA_REWARD_HNR} Coins ($0.03)</b>!
                   </p>
 
-                  {/* Sequential 3 Task Slots (Next unlocks only after previous finishes) */}
-                  <div className="space-y-2.5">
-                    {ADSGRAM_TASK_BLOCKS.map((blockId, idx) => (
-                      <AdsgramTaskWidget
-                        key={blockId}
-                        blockId={blockId}
-                        taskNum={idx + 1}
-                        locked={idx > 0 && !tasksDone[idx - 1]}
-                        completed={tasksDone[idx]}
-                        busy={adBusy}
-                        onTaskReady={() => markTaskDone(idx)}
-                        onFallbackOpen={() => openFallbackTask(idx)}
-                      />
-                    ))}
-                  </div>
+                  <AdsgramTaskQueue
+                    doneCount={doneTaskCount}
+                    busy={adBusy}
+                    onStepDone={completeOneTask}
+                    onFallbackOpen={openFallbackTask}
+                  />
 
                   {/* Unified 3-Screenshot Multi-Upload Box */}
                   <div className="rounded-xl p-3 bg-black/65 border border-emerald-500/35 space-y-2.5">
