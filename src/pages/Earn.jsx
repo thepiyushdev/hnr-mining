@@ -76,20 +76,39 @@ function compressImage(file) {
   });
 }
 
-function AdsgramTaskWidget({ blockId, taskNum, completed, onTaskReady, onFallbackOpen, busy }) {
+function AdsgramTaskWidget({ blockId, taskNum, locked, completed, onTaskReady, onFallbackOpen, busy }) {
   const taskRef = useRef(null);
   const readyCbRef = useRef(onTaskReady);
   readyCbRef.current = onTaskReady;
   const [noBanner, setNoBanner] = useState(false);
+  const [readyToMount, setReadyToMount] = useState(taskNum === 1);
+
+  // Brief sync delay when unlocking Task #2 or #3 so AdsGram registers previous completion and returns a fresh offer
+  useEffect(() => {
+    if (locked || completed) {
+      setReadyToMount(false);
+      return;
+    }
+    if (taskNum === 1) {
+      setReadyToMount(true);
+      return;
+    }
+    const timer = setTimeout(() => setReadyToMount(true), 900);
+    return () => clearTimeout(timer);
+  }, [locked, completed, taskNum]);
 
   useEffect(() => {
-    if (completed) return;
+    if (locked || completed || !readyToMount) return;
     const el = taskRef.current;
     if (!el) return;
 
     const handleReward = () => {
       readyCbRef.current?.();
-      toast('success', `Task #${taskNum} Done!`, 'Completed — next task will load in your next Mega Offer.');
+      toast(
+        'success',
+        `Task #${taskNum} Done!`,
+        taskNum < 3 ? `Unlocking fresh Task #${taskNum + 1}…` : 'All 3 tasks done! Upload your 3 screenshots below.'
+      );
     };
     const handleNotFound = () => setNoBanner(true);
     const handleError = () => setNoBanner(true);
@@ -103,7 +122,7 @@ function AdsgramTaskWidget({ blockId, taskNum, completed, onTaskReady, onFallbac
       el.removeEventListener('onBannerNotFound', handleNotFound);
       el.removeEventListener('onError', handleError);
     };
-  }, [completed, taskNum]);
+  }, [locked, completed, readyToMount, taskNum]);
 
   // Unmount <adsgram-task> immediately once completed so AdsGram never loads a 4th task
   if (completed) {
@@ -119,6 +138,34 @@ function AdsgramTaskWidget({ blockId, taskNum, completed, onTaskReady, onFallbac
         <span className="px-2.5 py-1 rounded-lg bg-lime-400 text-[#050A07] text-[10px] font-black uppercase shrink-0">
           Done ✓
         </span>
+      </div>
+    );
+  }
+
+  // Keep Task #2 and #3 unmounted until the previous task is completed
+  if (locked) {
+    return (
+      <div className="rounded-xl px-3 py-3 bg-black/50 border border-emerald-500/20 flex items-center justify-between gap-2 opacity-70">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-lg bg-emerald-950 border border-emerald-500/30 grid place-items-center text-emerald-400/70 shrink-0">
+            <Lock size={14} />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-black text-emerald-200/80">Task #{taskNum} Locked</p>
+            <p className="text-[10px] text-emerald-400/60 truncate">Complete Task #{taskNum - 1} first to load a new offer</p>
+          </div>
+        </div>
+        <span className="px-2 py-1 rounded-lg bg-emerald-950/90 border border-emerald-500/25 text-[10px] font-black uppercase text-emerald-400/60 shrink-0">
+          Locked
+        </span>
+      </div>
+    );
+  }
+
+  if (!readyToMount) {
+    return (
+      <div className="rounded-xl px-3 py-3.5 bg-[#07150E] border border-emerald-400/35 flex items-center justify-center gap-2 text-xs font-bold text-emerald-300">
+        <RefreshCw size={14} className="animate-spin text-lime-400" /> Loading fresh Task #{taskNum}…
       </div>
     );
   }
@@ -359,7 +406,11 @@ export default function Earn({ onExit }) {
     await playAdsgramOrMonetag();
     setAdBusy(false);
     markTaskDone(idx);
-    toast('success', `Task #${idx + 1} Completed!`, 'Now upload all 3 join screenshots together below');
+    toast(
+      'success',
+      `Task #${idx + 1} Completed!`,
+      idx < 2 ? `Task #${idx + 2} unlocked!` : 'Upload all 3 join screenshots together below'
+    );
   };
 
   const onMultiFilePick = async (e) => {
@@ -577,7 +628,7 @@ export default function Earn({ onExit }) {
                   )}
                 </div>
               ) : (
-                /* UNLOCKED: STRICTLY 3 TASKS + 1 MULTI-SCREENSHOT UPLOAD BOX */
+                /* UNLOCKED: SEQUENTIAL 3 TASKS + 1 MULTI-SCREENSHOT UPLOAD BOX */
                 <div className="rounded-2xl p-4 bg-gradient-to-b from-emerald-950/90 to-black border-2 border-lime-400/60 space-y-3.5">
                   <div className="flex items-center justify-between flex-wrap gap-1.5">
                     <span className="px-2.5 py-0.5 rounded-full bg-lime-400 text-[#050A07] text-[10px] font-black uppercase">
@@ -586,17 +637,18 @@ export default function Earn({ onExit }) {
                     <span className="num text-xs font-black text-lime-300">+{MEGA_REWARD_HNR} Cash HNR ($0.03 / ₹3)</span>
                   </div>
                   <p className="text-xs text-emerald-100/90 leading-relaxed">
-                    1. Complete only these <b>3 sponsor tasks</b> &amp; take a <b>join screenshot</b> of each.<br />
+                    1. Complete <b>3 sponsor tasks one by one</b> &amp; take a <b>join screenshot</b> of each.<br />
                     2. Upload all <b>3 screenshots together</b> below to claim <b>+{MEGA_REWARD_HNR} Coins ($0.03)</b>!
                   </p>
 
-                  {/* Strictly 3 Task Slots */}
+                  {/* Sequential 3 Task Slots (Next unlocks only after previous finishes) */}
                   <div className="space-y-2.5">
                     {ADSGRAM_TASK_BLOCKS.map((blockId, idx) => (
                       <AdsgramTaskWidget
                         key={blockId}
                         blockId={blockId}
                         taskNum={idx + 1}
+                        locked={idx > 0 && !tasksDone[idx - 1]}
                         completed={tasksDone[idx]}
                         busy={adBusy}
                         onTaskReady={() => markTaskDone(idx)}
