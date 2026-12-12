@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import {
   Sparkles, ClipboardList, Wallet, ArrowRight, Check, ExternalLink, RefreshCw,
   ShieldCheck, Coins, Flame, Zap, TrendingUp, Lock, Gem, Upload, ArrowLeft,
-  Calculator, Smartphone, Gift, CheckCircle2, X, Clock
+  Calculator, Smartphone, Gift, CheckCircle2, X, Clock, Crown
 } from 'lucide-react';
 import { openLink } from '../lib/tg';
 import { f, toast } from '../components/ui.jsx';
@@ -15,6 +15,16 @@ const TASK_WAIT_SECONDS = 120;
 const MONETAG_ZONE = '12387901';
 const RATE = 2000; // 2,000 Cash HNR = $1 USDT = ₹100 INR
 const MEGA_REWARD_HNR = 60; // $0.03 / ₹3
+
+function buildTrackingUrl(rawUrl, tgId) {
+  const u = String(rawUrl || '').trim();
+  if (!u) return '';
+  const id = tgId ? String(tgId) : '';
+  if (u.includes('{tg_id}')) return u.replaceAll('{tg_id}', encodeURIComponent(id));
+  if (!id) return u;
+  const sep = u.includes('?') ? '&' : '?';
+  return `${u}${sep}ml_sub1=${encodeURIComponent(id)}`;
+}
 
 function fmtTimer(sec) {
   const s = Math.max(0, Number(sec || 0));
@@ -96,7 +106,6 @@ function AdsgramTaskQueue({ doneCount, onStepDone, onFallbackOpen, busy }) {
 
   const allDone = doneCount >= TOTAL_MEGA_TASKS;
 
-  // Start 2-minute wait countdown whenever waiting for Task #2 or Task #3
   useEffect(() => {
     if (doneCount > 0 && !allDone && !noBanner) {
       setWaitSec(TASK_WAIT_SECONDS);
@@ -113,7 +122,6 @@ function AdsgramTaskQueue({ doneCount, onStepDone, onFallbackOpen, busy }) {
     return () => clearInterval(id);
   }, [waitSec > 0]);
 
-  // Keep a single <adsgram-task> mounted for all 3 steps so AdsGram advances its own queue to new offers
   useEffect(() => {
     if (allDone || noBanner) return;
     const el = taskRef.current;
@@ -146,7 +154,6 @@ function AdsgramTaskQueue({ doneCount, onStepDone, onFallbackOpen, busy }) {
 
   return (
     <div className="space-y-2.5">
-      {/* 3-Step Visual Progress Pills */}
       <div className="grid grid-cols-3 gap-1.5">
         {[0, 1, 2].map((i) => {
           const isDone = i < doneCount;
@@ -171,7 +178,6 @@ function AdsgramTaskQueue({ doneCount, onStepDone, onFallbackOpen, busy }) {
         })}
       </div>
 
-      {/* Unmount widget once 3/3 are done so a 4th task never appears */}
       {allDone ? (
         <div className="rounded-xl px-3.5 py-3.5 bg-emerald-500/15 border border-lime-400/60 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -195,7 +201,6 @@ function AdsgramTaskQueue({ doneCount, onStepDone, onFallbackOpen, busy }) {
         </button>
       ) : (
         <div className="space-y-2">
-          {/* 2-Minute Wait Timer Banner for Task #2 and Task #3 */}
           {doneCount > 0 && (
             <div className="rounded-xl px-3 py-2.5 bg-amber-500/10 border border-amber-400/45 flex items-center justify-between gap-2.5">
               <div className="flex items-start gap-2 min-w-0">
@@ -349,9 +354,14 @@ function SwipeWithdraw({ disabled, busy, label, sub, onConfirm }) {
 }
 
 export default function Earn({ onExit }) {
-  const [sub, setSub] = useState('mega');
+  const [sub, setSub] = useState('super');
   const [state, setState] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
+
+  // Super Offer state (ad-free offerwall tasks)
+  const [expandedOffer, setExpandedOffer] = useState(null);
+  const [superProofs, setSuperProofs] = useState({});
+  const [submittingSuperId, setSubmittingSuperId] = useState(null);
 
   // Mega Offer state
   const [target, setTarget] = useState(() => Number(localStorage.getItem('hnr_mega_target')) || randomTarget());
@@ -414,7 +424,57 @@ export default function Earn({ onExit }) {
   const uploadedCount = proofImgs.length;
   const allProofsReady = uploadedCount === 3;
 
-  // Quiz handlers
+  const superOffers = state?.super_offers || [];
+  const superSubs = state?.super_submissions || [];
+  const latestSubByOffer = {};
+  for (const s of superSubs) {
+    if (!latestSubByOffer[s.offer_id]) latestSubByOffer[s.offer_id] = s;
+  }
+
+  // Super Offer handlers
+  const onSuperFilePick = async (offerId, e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const dataUrl = await compressImage(file);
+      setSuperProofs((prev) => ({ ...prev, [offerId]: dataUrl }));
+    } catch (err) {
+      toast('error', 'Image Error', err.message);
+    }
+  };
+
+  const submitSuperProof = async (offer) => {
+    const screenshot = superProofs[offer.id];
+    if (!screenshot || submittingSuperId) return;
+    setSubmittingSuperId(offer.id);
+    try {
+      const r = await fetch('/api/offer-hub', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'submit_super', initData, offer_id: offer.id, screenshot }),
+      });
+      const data = await r.json();
+      if (!r.ok || !data?.ok) {
+        toast('error', 'Submit Failed', data?.error || 'Try again');
+      } else {
+        toast('success', 'Proof Submitted!', `+${f(offer.reward_hnr)} Coins will credit once partner verifies your lead`);
+        setSuperProofs((prev) => {
+          const next = { ...prev };
+          delete next[offer.id];
+          return next;
+        });
+        setExpandedOffer(null);
+        load(true);
+      }
+    } catch (err) {
+      toast('error', 'Network Error', err.message);
+    } finally {
+      setSubmittingSuperId(null);
+    }
+  };
+
+  // Mega Quiz handlers
   const pickOption = (opt) => {
     if (answered || adBusy) return;
     if (opt === quiz.ans) {
@@ -551,7 +611,7 @@ export default function Earn({ onExit }) {
   };
   const openSurveys = () => {
     const base = state?.survey_url?.trim();
-    if (!base) return toast('warn', 'Surveys', 'Surveys are syncing. Try Mega Offer or Offerwalls!');
+    if (!base) return toast('warn', 'Surveys', 'Surveys are syncing. Try Super Offer or Mega Offer!');
     const sep = base.includes('?') ? '&' : '?';
     const param = base.includes('theoremreach') ? 'user_id' : 'player_id';
     openLink(tgId ? `${base}${sep}${param}=${tgId}` : base);
@@ -605,6 +665,202 @@ export default function Earn({ onExit }) {
             </div>
           </div>
         </div>
+
+        {/* TAB 0: SUPER OFFER (AD-FREE OFFERWALL CAMPAIGNS) */}
+        {sub === 'super' && (
+          <div className="space-y-3.5">
+            <div className="rounded-2xl p-4 bg-gradient-to-br from-[#14200A] via-[#0A1810] to-[#050C08] border-2 border-lime-400/50 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-lime-400 to-emerald-500 text-[#050A07] grid place-items-center shadow-[0_0_16px_rgba(163,230,53,0.45)] shrink-0">
+                    <Crown size={20} strokeWidth={2.5} />
+                  </div>
+                  <div>
+                    <h2 className="text-sm font-black uppercase tracking-wide text-white">Super Offers Wall</h2>
+                    <p className="text-[11px] text-emerald-200/75">Direct high-paying tasks · Zero ads · Paid on verification</p>
+                  </div>
+                </div>
+                <span className="px-2 py-1 rounded-lg bg-lime-400/20 border border-lime-400/50 text-[10px] font-black text-lime-300 num shrink-0">
+                  {superOffers.length} Live
+                </span>
+              </div>
+              <p className="text-[11px] text-amber-200/85 bg-amber-500/10 border border-amber-400/30 rounded-xl px-3 py-2 leading-relaxed">
+                Complete any offer genuinely using the <b>Start Offer</b> button below &amp; upload proof. Rewards credit directly after partner verification.
+              </p>
+            </div>
+
+            {superOffers.length === 0 ? (
+              <div className="rounded-2xl p-6 bg-[#091810] border border-emerald-500/30 text-center space-y-1.5">
+                <Crown size={24} className="mx-auto text-emerald-400/50" />
+                <p className="text-xs font-bold text-white">New Super Offers Coming Soon</p>
+                <p className="text-[11px] text-emerald-400/60">Try Mega Offer or Offerwalls while new campaigns load.</p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {superOffers.map((o) => {
+                  const subRow = latestSubByOffer[o.id];
+                  const isApproved = subRow?.status === 'approved';
+                  const isPending = subRow?.status === 'pending';
+                  const isRejected = subRow?.status === 'rejected';
+                  const isLocked = isApproved || isPending;
+                  const isOpen = expandedOffer === o.id;
+                  const inrReward = (Number(o.reward_hnr || 0) / 20).toFixed(2);
+                  const previewImg = superProofs[o.id];
+
+                  return (
+                    <div
+                      key={o.id}
+                      className={`rounded-2xl p-4 bg-[#091810] border-2 space-y-3 transition ${
+                        isApproved
+                          ? 'border-lime-400/60'
+                          : isPending
+                          ? 'border-amber-400/50'
+                          : isOpen
+                          ? 'border-lime-400/70 shadow-[0_0_20px_rgba(163,230,53,0.16)]'
+                          : 'border-emerald-500/35'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2.5">
+                        <div className="min-w-0">
+                          <h3 className="text-sm font-black text-white leading-snug">{o.title}</h3>
+                          <div className="flex items-center gap-1.5 flex-wrap mt-1">
+                            <span className="px-2 py-0.5 rounded-md bg-lime-400 text-[#050A07] num text-[11px] font-black">
+                              +{f(o.reward_hnr)} Coins
+                            </span>
+                            <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/40 num text-[11px] font-black text-lime-300">
+                              ₹{inrReward}
+                            </span>
+                            {isApproved && (
+                              <span className="px-2 py-0.5 rounded-md bg-emerald-500/25 text-lime-300 text-[10px] font-black uppercase">
+                                Verified ✓
+                              </span>
+                            )}
+                            {isPending && (
+                              <span className="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[10px] font-black uppercase">
+                                Pending Review
+                              </span>
+                            )}
+                            {isRejected && (
+                              <span className="px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 text-[10px] font-black uppercase">
+                                Rejected · Retry
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {!isLocked && (
+                          <button
+                            type="button"
+                            onClick={() => setExpandedOffer(isOpen ? null : o.id)}
+                            className={`px-3 py-2 rounded-xl text-[11px] font-black uppercase shrink-0 active:scale-95 transition ${
+                              isOpen
+                                ? 'bg-emerald-950 border border-emerald-500/40 text-emerald-300'
+                                : 'bg-gradient-to-r from-emerald-500 to-lime-400 text-[#050A07]'
+                            }`}
+                          >
+                            {isOpen ? 'Close' : 'Earn →'}
+                          </button>
+                        )}
+                      </div>
+
+                      {isRejected && subRow?.note && (
+                        <p className="text-[11px] text-rose-300 bg-rose-950/50 border border-rose-500/35 rounded-xl px-3 py-2">
+                          Last attempt rejected: {subRow.note}
+                        </p>
+                      )}
+
+                      {isOpen && !isLocked && (
+                        <div className="pt-2 border-t border-emerald-500/20 space-y-3">
+                          <div className="rounded-xl p-3 bg-black/55 border border-emerald-500/25 space-y-1">
+                            <p className="text-[10px] font-black uppercase tracking-wider text-emerald-400">How to Complete</p>
+                            <p className="text-xs text-emerald-100/90 whitespace-pre-line leading-relaxed">{o.steps}</p>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (!tgId) return toast('warn', 'Telegram Required', 'Open inside Telegram.');
+                              openLink(buildTrackingUrl(o.tracking_url, tgId));
+                            }}
+                            className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-400 text-[#050A07] font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95 shadow-[0_0_16px_rgba(52,211,153,0.35)]"
+                          >
+                            Start Offer <ExternalLink size={14} />
+                          </button>
+
+                          <div className="rounded-xl p-3 bg-black/55 border border-emerald-500/30 space-y-2.5">
+                            <p className="text-[11px] font-black uppercase tracking-wider text-emerald-300">
+                              Upload Completion Screenshot
+                            </p>
+                            <label className="block w-full py-3 px-3 rounded-xl border-2 border-dashed border-emerald-400/50 bg-[#07150E]/80 text-center cursor-pointer hover:border-lime-400 transition">
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={(e) => onSuperFilePick(o.id, e)}
+                                className="hidden"
+                              />
+                              <span className="inline-flex items-center gap-2 text-xs font-bold text-emerald-200">
+                                <Upload size={14} /> {previewImg ? 'Change Screenshot' : 'Select Proof Screenshot'}
+                              </span>
+                            </label>
+
+                            {previewImg && (
+                              <img
+                                src={previewImg}
+                                alt="Offer proof"
+                                className="w-full max-h-44 object-contain rounded-lg border border-emerald-500/40 bg-black"
+                              />
+                            )}
+
+                            <button
+                              type="button"
+                              disabled={!previewImg || submittingSuperId === o.id}
+                              onClick={() => submitSuperProof(o)}
+                              className={`w-full py-3 rounded-xl font-black text-xs uppercase tracking-wider transition ${
+                                previewImg && submittingSuperId !== o.id
+                                  ? 'bg-lime-400 text-[#050A07] active:scale-95'
+                                  : 'bg-emerald-950 text-emerald-500/60 border border-emerald-800 cursor-not-allowed'
+                              }`}
+                            >
+                              {submittingSuperId === o.id
+                                ? 'Submitting Proof…'
+                                : `Submit Proof (+${f(o.reward_hnr)} Coins)`}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Super Offer Submission History */}
+            {superSubs.length > 0 && (
+              <div className="rounded-2xl p-4 bg-[#091810] border border-emerald-500/30 space-y-2">
+                <p className="text-xs font-black uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+                  <ShieldCheck size={14} className="text-lime-400" /> Your Super Offer Proofs
+                </p>
+                <div className="divide-y divide-emerald-500/15">
+                  {superSubs.map((s) => (
+                    <div key={s.id} className="py-2.5 flex items-center justify-between gap-2 text-xs">
+                      <div className="min-w-0">
+                        <p className="font-bold text-white truncate">{s.offer_title}</p>
+                        <p className="text-[10px] text-emerald-400/65 num">
+                          +{f(s.reward_hnr)} Coins (₹{(Number(s.reward_hnr || 0) / 20).toFixed(2)}) · {new Date(s.created_at).toLocaleDateString()}
+                        </p>
+                      </div>
+                      <span className={`px-2 py-0.5 rounded-lg text-[10px] font-black uppercase shrink-0 ${
+                        s.status === 'approved' ? 'bg-emerald-500/20 text-lime-300 border border-emerald-400/40' :
+                        s.status === 'rejected' ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' :
+                        'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                      }`}>{s.status}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* TAB 1: MEGA OFFER */}
         {sub === 'mega' && (
@@ -676,7 +932,6 @@ export default function Earn({ onExit }) {
                   )}
                 </div>
               ) : (
-                /* UNLOCKED: SINGLE QUEUED ADSGRAM TASK (3 STEPS) + 2-MIN TIMER + 1 MULTI-SCREENSHOT UPLOAD BOX */
                 <div className="rounded-2xl p-4 bg-gradient-to-b from-emerald-950/90 to-black border-2 border-lime-400/60 space-y-3.5">
                   <div className="flex items-center justify-between flex-wrap gap-1.5">
                     <span className="px-2.5 py-0.5 rounded-full bg-lime-400 text-[#050A07] text-[10px] font-black uppercase">
@@ -696,7 +951,6 @@ export default function Earn({ onExit }) {
                     onFallbackOpen={openFallbackTask}
                   />
 
-                  {/* Unified 3-Screenshot Multi-Upload Box */}
                   <div className="rounded-xl p-3 bg-black/65 border border-emerald-500/35 space-y-2.5">
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-black uppercase tracking-wider text-emerald-300">
@@ -765,7 +1019,6 @@ export default function Earn({ onExit }) {
               )}
             </div>
 
-            {/* Mega Submissions History */}
             <div className="rounded-2xl p-4 bg-[#091810] border border-emerald-500/30 space-y-2.5">
               <p className="text-xs font-black uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
                 <ShieldCheck size={14} className="text-lime-400" /> Your Mega Offer Proofs
@@ -971,20 +1224,21 @@ export default function Earn({ onExit }) {
         )}
       </div>
 
-      {/* Dedicated Cash Mode Bottom Navigation */}
-      <nav className="fixed bottom-0 inset-x-0 max-w-md mx-auto z-30 grid grid-cols-3 px-2 pt-2 pb-[max(env(safe-area-inset-bottom),10px)] bg-[#050A07]/95 backdrop-blur-md border-t border-emerald-500/30">
+      {/* Dedicated Cash Mode Bottom Navigation (4 Tabs) */}
+      <nav className="fixed bottom-0 inset-x-0 max-w-md mx-auto z-30 grid grid-cols-4 px-1.5 pt-2 pb-[max(env(safe-area-inset-bottom),10px)] bg-[#050A07]/95 backdrop-blur-md border-t border-emerald-500/30">
         {[
-          ['mega', 'Mega Offer', Gem],
-          ['offerwalls', 'Offerwalls', Sparkles],
+          ['super', 'Super', Crown],
+          ['mega', 'Mega', Gem],
+          ['offerwalls', 'Walls', Sparkles],
           ['withdraw', 'Withdraw', Wallet],
         ].map(([k, lbl, Icn]) => {
           const active = sub === k;
           return (
             <button key={k} onClick={() => setSub(k)} className="flex flex-col items-center gap-1 active:scale-95 transition">
-              <span className={`w-11 h-8 rounded-xl grid place-items-center transition ${active ? 'bg-gradient-to-r from-emerald-500 to-lime-400 text-[#050A07] shadow-[0_0_16px_rgba(52,211,153,0.5)]' : 'text-emerald-500/60'}`}>
-                <Icn size={18} />
+              <span className={`w-10 h-8 rounded-xl grid place-items-center transition ${active ? 'bg-gradient-to-r from-emerald-500 to-lime-400 text-[#050A07] shadow-[0_0_16px_rgba(52,211,153,0.5)]' : 'text-emerald-500/60'}`}>
+                <Icn size={17} />
               </span>
-              <span className={`text-[10px] font-black uppercase tracking-wider ${active ? 'text-lime-300' : 'text-emerald-500/60'}`}>{lbl}</span>
+              <span className={`text-[9px] font-black uppercase tracking-wider ${active ? 'text-lime-300' : 'text-emerald-500/60'}`}>{lbl}</span>
             </button>
           );
         })}

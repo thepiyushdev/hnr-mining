@@ -8,6 +8,15 @@ const {
   WEBAPP_URL = 'https://hnr-mining.vercel.app',
 } = process.env;
 
+// 40% user share in real INR (1 USD ≈ ₹85, 20 Cash HNR = ₹1 → 0.40 * 85 * 20 = 680 HNR/USD)
+const SUPER_COINS_PER_USD = 680;
+
+function calcSuperReward(usd) {
+  const n = Number(usd || 0);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.max(1, Math.round(n * SUPER_COINS_PER_USD));
+}
+
 function verifyInitData(initData) {
   if (!initData || !BOT_TOKEN) return null;
   const params = new URLSearchParams(initData);
@@ -56,11 +65,20 @@ export default async function handler(req, res) {
       if (!valid) return res.status(401).json({ ok: false, error: 'Unauthorized' });
 
       if (action === 'admin_list') {
-        const [{ data: withdrawals }, { data: cfg }, { data: credits }, { data: mega }] = await Promise.all([
+        const [
+          { data: withdrawals },
+          { data: cfg },
+          { data: credits },
+          { data: mega },
+          { data: superOffers },
+          { data: superSubs },
+        ] = await Promise.all([
           db.from('offer_withdrawals').select('*').order('id', { ascending: false }).limit(200),
           db.from('offer_hub_config').select('*').eq('id', 1).maybeSingle(),
           db.from('offer_credits').select('*').order('id', { ascending: false }).limit(50),
           db.from('mega_submissions').select('*').order('id', { ascending: false }).limit(100),
+          db.from('super_offers').select('*').order('id', { ascending: false }).limit(100),
+          db.from('super_submissions').select('*').order('id', { ascending: false }).limit(150),
         ]);
         return res.status(200).json({
           ok: true,
@@ -68,6 +86,8 @@ export default async function handler(req, res) {
           config: cfg || { survey_url: '', min_hnr: 2000, rate_hnr_per_usd: 2000 },
           credits: credits || [],
           mega_submissions: mega || [],
+          super_offers: superOffers || [],
+          super_submissions: superSubs || [],
         });
       }
 
@@ -82,6 +102,111 @@ export default async function handler(req, res) {
         const map = {};
         for (const r of rows || []) map[r.id] = Number(r.offer_points || 0);
         return res.status(200).json({ ok: true, map });
+      }
+
+      if (action === 'admin_super_save') {
+        const title = String(body.title || '').trim();
+        const tracking_url = String(body.tracking_url || '').trim();
+        const steps = String(body.steps || '').trim() || '1. Click Start Offer & install the app\n2. Open & complete signup/task\n3. Upload screenshot proof below';
+        const payout_usd = Number(body.payout_usd || 0);
+        if (!title || !tracking_url.startsWith('http') || !Number.isFinite(payout_usd) || payout_usd <= 0) {
+          return res.status(400).json({ ok: false, error: 'Enter valid title, https link, and USD payout' });
+        }
+        const reward_hnr = calcSuperReward(payout_usd);
+        const { data: row, error } = await db
+          .from('super_offers')
+          .insert({ title, steps, tracking_url, payout_usd, reward_hnr, active: true })
+          .select('*')
+          .single();
+        if (error) return res.status(500).json({ ok: false, error: error.message });
+        return res.status(200).json({ ok: true, offer: row });
+      }
+
+      if (action === 'admin_super_toggle') {
+        const id = Number(body.id || 0);
+        const active = !!body.active;
+        const { error } = await db.from('super_offers').update({ active }).eq('id', id);
+        if (error) return res.status(500).json({ ok: false, error: error.message });
+        return res.status(200).json({ ok: true, active });
+      }
+
+      if (action === 'admin_super_delete') {
+        const id = Number(body.id || 0);
+        const { error } = await db.from('super_offers').delete().eq('id', id);
+        if (error) return res.status(500).json({ ok: false, error: error.message });
+        return res.status(200).json({ ok: true });
+      }
+
+      if (action === 'admin_super_decide') {
+        const { sid, approve, note } = body;
+        const { data: sub, error: selErr } = await db
+          .from('super_submissions')
+          .select('*')
+          .eq('id', Number(sid))
+          .maybeSingle();
+        if (selErr || !sub) return res.status(404).json({ ok: false, error: 'Submission not found' });
+        if (sub.status === 'rejected') return res.status(400).json({ ok: false, error: 'Already rejected' });
+        if (sub.status === 'approved' && approve) return res.status(400).json({ ok: false, error: 'Already approved' });
+
+        const wasApproved = sub.status === 'approved';
+        const nextStatus = approve ? 'approved' : 'rejected';
+        const reward = Number(sub.reward_hnr || 0);
+
+        const { error: updErr } = await db
+          .from('super_submissions')
+          .update({ status: nextStatus, note: note || null })
+          .eq('id', sub.id);
+        if (updErr) return res.status(500).json({ ok: false, error: updErr.message });
+
+        if (approve) {
+          const { error: rpcErr } = await db.rpc('credit_offer_points', {
+            p_tg_id: Number(sub.telegram_id),
+            p_hnr: reward,
+            p_source: 'super_offer',
+            p_tx_id: `super_${sub.id}`,
+            p_usd: Number(sub.payout_usd || 0),
+          });
+          if (rpcErr) {
+            const { data: uRow } = await db.from('users').select('id, offer_points').eq('telegram_id', sub.telegram_id).maybeSingle();
+            if (uRow) {
+              await db.from('users').update({ offer_points: Number(uRow.offer_points || 0) + reward }).eq('id', uRow.id);
+            }
+          }
+          await notifyUser(
+            sub.telegram_id,
+            `🏆 <b>Super Offer Verified!</b>\n\nOffer: <b>${sub.offer_title}</b>\nReward: <b>+${reward} Cash HNR (₹${(reward / 20).toFixed(2)})</b> added to your Cash Mode balance!`
+          );
+          return res.status(200).json({ ok: true, status: nextStatus, reward, revoked: false });
+        }
+
+        if (wasApproved) {
+          const { data: uRow } = await db
+            .from('users')
+            .select('id, offer_points')
+            .eq('telegram_id', sub.telegram_id)
+            .maybeSingle();
+          let nextBal = 0;
+          if (uRow) {
+            nextBal = Math.max(0, Number(uRow.offer_points || 0) - reward);
+            const { error: dedErr } = await db
+              .from('users')
+              .update({ offer_points: nextBal })
+              .eq('id', uRow.id);
+            if (dedErr) return res.status(500).json({ ok: false, error: dedErr.message });
+          }
+          await db.from('offer_credits').delete().eq('tx_id', `super_${sub.id}`);
+          await notifyUser(
+            sub.telegram_id,
+            `❌ <b>Super Offer Approval Revoked</b>\n\nOffer: <b>${sub.offer_title}</b>\n<b>-${reward} Cash HNR</b> has been deducted from your Cash Mode balance.${note ? `\nReason: ${note}` : ''}`
+          );
+          return res.status(200).json({ ok: true, status: nextStatus, revoked: true, deducted: reward, offer_points: nextBal });
+        }
+
+        await notifyUser(
+          sub.telegram_id,
+          `❌ <b>Super Offer Proof Rejected</b>\n\nOffer: <b>${sub.offer_title}</b>\nLead was not verified by our partner.${note ? `\nReason: ${note}` : ''}`
+        );
+        return res.status(200).json({ ok: true, status: nextStatus, revoked: false });
       }
 
       if (action === 'admin_decide') {
@@ -231,12 +356,22 @@ export default async function handler(req, res) {
     const tgId = Number(tgUser.id);
 
     if (action === 'get_state') {
-      const [{ data: u }, { data: withdrawals }, { data: credits }, { data: cfg }, { data: mega }] = await Promise.all([
+      const [
+        { data: u },
+        { data: withdrawals },
+        { data: credits },
+        { data: cfg },
+        { data: mega },
+        { data: superOffers },
+        { data: superSubs },
+      ] = await Promise.all([
         db.from('users').select('offer_points, points, usdt').eq('telegram_id', tgId).maybeSingle(),
         db.from('offer_withdrawals').select('*').eq('telegram_id', tgId).order('id', { ascending: false }).limit(30),
         db.from('offer_credits').select('*').eq('telegram_id', tgId).order('id', { ascending: false }).limit(20),
         db.from('offer_hub_config').select('*').eq('id', 1).maybeSingle(),
         db.from('mega_submissions').select('id, gems_used, reward_hnr, status, note, created_at').eq('telegram_id', tgId).order('id', { ascending: false }).limit(15),
+        db.from('super_offers').select('id, title, steps, tracking_url, reward_hnr, created_at').eq('active', true).order('id', { ascending: false }).limit(50),
+        db.from('super_submissions').select('id, offer_id, offer_title, reward_hnr, status, note, created_at').eq('telegram_id', tgId).order('id', { ascending: false }).limit(50),
       ]);
       return res.status(200).json({
         ok: true,
@@ -246,10 +381,56 @@ export default async function handler(req, res) {
         withdrawals: withdrawals || [],
         credits: credits || [],
         mega_submissions: mega || [],
+        super_offers: superOffers || [],
+        super_submissions: superSubs || [],
         survey_url: cfg?.survey_url || '',
         min_hnr: 1000,
         rate: 2000,
       });
+    }
+
+    if (action === 'submit_super') {
+      const offerId = Number(body.offer_id || 0);
+      const screenshot = String(body.screenshot || '');
+      if (!offerId || !screenshot.startsWith('data:image/') || screenshot.length > 480000) {
+        return res.status(400).json({ ok: false, error: 'Please upload a valid screenshot proof' });
+      }
+      const { data: offer, error: offErr } = await db
+        .from('super_offers')
+        .select('*')
+        .eq('id', offerId)
+        .eq('active', true)
+        .maybeSingle();
+      if (offErr || !offer) return res.status(404).json({ ok: false, error: 'Offer is no longer active' });
+
+      const { data: existing } = await db
+        .from('super_submissions')
+        .select('id, status')
+        .eq('telegram_id', tgId)
+        .eq('offer_id', offerId)
+        .in('status', ['pending', 'approved'])
+        .limit(1);
+      if (existing && existing.length > 0) {
+        return res.status(400).json({ ok: false, error: 'You already submitted this Super Offer' });
+      }
+
+      const { data: row, error } = await db
+        .from('super_submissions')
+        .insert({
+          offer_id: offer.id,
+          offer_title: offer.title,
+          telegram_id: tgId,
+          username: tgUser.username || null,
+          first_name: tgUser.first_name || null,
+          payout_usd: Number(offer.payout_usd || 0),
+          reward_hnr: Number(offer.reward_hnr || 0),
+          screenshot_data: screenshot,
+          status: 'pending',
+        })
+        .select('id, offer_id, offer_title, reward_hnr, status, created_at')
+        .single();
+      if (error) return res.status(500).json({ ok: false, error: error.message });
+      return res.status(200).json({ ok: true, submission: row });
     }
 
     if (action === 'submit_mega') {
