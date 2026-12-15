@@ -101,30 +101,18 @@ function AdsgramTaskQueue({ doneCount, onStepDone, onFallbackOpen, busy }) {
   const stepDoneRef = useRef(onStepDone);
   stepDoneRef.current = onStepDone;
   const lastRewardAt = useRef(0);
-  const [noBanner, setNoBanner] = useState(false);
-  const [waitSec, setWaitSec] = useState(0);
+  const [adsgramFailed, setAdsgramFailed] = useState(false);
+  const [tadsFailed, setTadsFailed] = useState(false);
+  const [forceTads, setForceTads] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
 
   const allDone = doneCount >= TOTAL_MEGA_TASKS;
+  // Task #1 = AdsGram (unless failed/switched), Task #2 & #3 = TADS #13904
+  const useTads = !allDone && (doneCount >= 1 || adsgramFailed || forceTads);
 
+  // AdsGram listener (Task #1)
   useEffect(() => {
-    if (doneCount > 0 && !allDone && !noBanner) {
-      setWaitSec(TASK_WAIT_SECONDS);
-    } else {
-      setWaitSec(0);
-    }
-  }, [doneCount, allDone, noBanner]);
-
-  useEffect(() => {
-    if (waitSec <= 0) return;
-    const id = setInterval(() => {
-      setWaitSec((prev) => (prev > 1 ? prev - 1 : 0));
-    }, 1000);
-    return () => clearInterval(id);
-  }, [waitSec > 0]);
-
-  useEffect(() => {
-    if (allDone || noBanner) return;
+    if (allDone || useTads) return;
     const el = taskRef.current;
     if (!el) return;
 
@@ -134,24 +122,58 @@ function AdsgramTaskQueue({ doneCount, onStepDone, onFallbackOpen, busy }) {
       lastRewardAt.current = now;
       stepDoneRef.current?.();
     };
-    const handleNotFound = () => setNoBanner(true);
-    const handleError = () => setNoBanner(true);
+    const handleFail = () => setAdsgramFailed(true);
 
     el.addEventListener('reward', handleReward);
-    el.addEventListener('onBannerNotFound', handleNotFound);
-    el.addEventListener('onError', handleError);
+    el.addEventListener('onBannerNotFound', handleFail);
+    el.addEventListener('onError', handleFail);
 
     return () => {
       el.removeEventListener('reward', handleReward);
-      el.removeEventListener('onBannerNotFound', handleNotFound);
-      el.removeEventListener('onError', handleError);
+      el.removeEventListener('onBannerNotFound', handleFail);
+      el.removeEventListener('onError', handleFail);
     };
-  }, [allDone, noBanner, retryKey]);
+  }, [allDone, useTads, retryKey]);
 
-  const reloadTaskBlock = () => {
-    setRetryKey((k) => k + 1);
-    setWaitSec(TASK_WAIT_SECONDS);
-  };
+  // TADS #13904 loader (Task #2, #3, or AdsGram fallback)
+  useEffect(() => {
+    if (allDone || !useTads || tadsFailed) return;
+    let cancelled = false;
+    const el = document.getElementById('tads-container-13904');
+    if (el) el.innerHTML = '';
+
+    const loadTads = () => {
+      if (cancelled) return;
+      if (!window.tads?.ads?.init) {
+        setTadsFailed(true);
+        return;
+      }
+      window.tads.ads
+        .init({
+          placement: 13904,
+          type: 'STATIC',
+          onClickReward: () => {
+            const now = Date.now();
+            if (now - lastRewardAt.current < 1500) return;
+            lastRewardAt.current = now;
+            stepDoneRef.current?.();
+          },
+          onAdsNotFound: () => {
+            if (!cancelled) setTadsFailed(true);
+          },
+        })
+        .then((controller) => controller.loadAd().then(() => controller.showAd()))
+        .catch(() => {
+          if (!cancelled) setTadsFailed(true);
+        });
+    };
+
+    const timer = setTimeout(loadTads, 150);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [allDone, useTads, tadsFailed, doneCount, retryKey]);
 
   return (
     <div className="space-y-2.5">
@@ -192,47 +214,43 @@ function AdsgramTaskQueue({ doneCount, onStepDone, onFallbackOpen, busy }) {
             3/3 ✓
           </span>
         </div>
-      ) : noBanner ? (
-        <button
-          disabled={busy}
-          onClick={onFallbackOpen}
-          className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-400 text-[#050A07] font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95"
-        >
-          <Zap size={14} /> {busy ? 'Opening Task…' : `Open Sponsor Task #${doneCount + 1} of 3`}
-        </button>
+      ) : useTads ? (
+        tadsFailed ? (
+          <button
+            disabled={busy}
+            onClick={onFallbackOpen}
+            className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-400 text-[#050A07] font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95"
+          >
+            <Zap size={14} /> {busy ? 'Opening Task…' : `Open Sponsor Task #${doneCount + 1} of 3`}
+          </button>
+        ) : (
+          <div className="space-y-2">
+            <div className="flex items-center justify-between px-1 text-[10px] font-bold text-emerald-300/80">
+              <span>Now Completing: Task #{doneCount + 1} of 3</span>
+              <button
+                type="button"
+                onClick={() => { setTadsFailed(false); setRetryKey((k) => k + 1); }}
+                className="text-lime-300 inline-flex items-center gap-1"
+              >
+                <RefreshCw size={10} /> Reload
+              </button>
+            </div>
+            <div className="rounded-xl p-3 bg-[#07150E] border border-emerald-400/50 text-emerald-50 min-h-[72px]">
+              <div id="tads-container-13904" />
+            </div>
+          </div>
+        )
       ) : (
         <div className="space-y-2">
-          {doneCount > 0 && (
-            <div className="rounded-xl px-3 py-2.5 bg-amber-500/10 border border-amber-400/45 flex items-center justify-between gap-2.5">
-              <div className="flex items-start gap-2 min-w-0">
-                <Clock size={14} className="text-amber-300 shrink-0 mt-0.5" />
-                <p className="text-[11px] leading-snug text-amber-100/95">
-                  {waitSec > 0 ? (
-                    <>Please wait up to <b>2 minutes</b> if Task #{doneCount + 1} doesn&apos;t load immediately.</>
-                  ) : (
-                    <>Task #{doneCount + 1} still not showing? Tap <b>Refresh</b> to load it.</>
-                  )}
-                </p>
-              </div>
-              {waitSec > 0 ? (
-                <span className="num px-2 py-1 rounded-lg bg-amber-400/20 border border-amber-400/50 text-[11px] font-black text-amber-300 shrink-0">
-                  {fmtTimer(waitSec)}
-                </span>
-              ) : (
-                <button
-                  type="button"
-                  onClick={reloadTaskBlock}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-400 text-[#050A07] text-[10px] font-black uppercase shrink-0 active:scale-95"
-                >
-                  <RefreshCw size={11} /> Refresh
-                </button>
-              )}
-            </div>
-          )}
-
           <div className="flex items-center justify-between px-1 text-[10px] font-bold text-emerald-300/80">
             <span>Now Completing: Task #{doneCount + 1} of 3</span>
-            <span className="text-lime-300">Auto-loads next task</span>
+            <button
+              type="button"
+              onClick={() => setForceTads(true)}
+              className="text-amber-300 underline"
+            >
+              Same task? Switch
+            </button>
           </div>
           <div
             className="rounded-xl p-3 bg-[#07150E] border border-emerald-400/50 text-emerald-50"
