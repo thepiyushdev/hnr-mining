@@ -248,8 +248,8 @@ export default async function handler(req, res) {
 
         const wasApproved = sub.status === 'approved';
         const nextStatus = approve ? 'approved' : 'rejected';
-        const customR = Number(reward_hnr);
-        const reward = approve && reward_hnr !== undefined && reward_hnr !== '' && Number.isFinite(customR) && customR >= 0 ? Math.round(customR) : Number(sub.reward_hnr || 60);
+        const customR = Number(body.reward_hnr);
+        const reward = approve && body.reward_hnr !== undefined && body.reward_hnr !== '' && Number.isFinite(customR) && customR >= 0 ? Math.round(customR) : Number(sub.reward_hnr || 60);
 
         const { error: updErr } = await db
           .from('mega_submissions')
