@@ -273,7 +273,7 @@ export default async function handler(req, res) {
           }
           await notifyUser(
             sub.telegram_id,
-            `🎉 <b>Mega Offer Approved!</b>\n\n<b>+${reward} Cash HNR ($${(reward / 2000).toFixed(2)})</b> has been added to your withdrawable Cash Mode balance!`
+            `🎉 <b>Mega Offer Approved!</b>\n\n<b>+${reward} Cash HNR (${(reward / 2000).toFixed(2)})</b> has been added to your withdrawable Cash Mode balance!${note ? `\n\n📝 <b>Note:</b> ${note}` : ''}`
           );
           return res.status(200).json({ ok: true, status: nextStatus, reward, revoked: false });
         }

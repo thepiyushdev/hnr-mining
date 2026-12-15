@@ -69,6 +69,7 @@ export default function OfferPayoutsAdmin({ pw }) {
   };
 
   const [megaRewards, setMegaRewards] = useState({});
+  const [megaNotes, setMegaNotes] = useState({});
 
   const decideMega = async (sid, approve, note = '', rewardHnr) => {
     setBusyId(`m_${sid}`);
@@ -463,8 +464,9 @@ export default function OfferPayoutsAdmin({ pw }) {
                   {m.status === 'pending' && (
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <input type="number" min="0" step="1" value={megaRewards[m.id] ?? reward} onChange={(e) => setMegaRewards((p) => ({ ...p, [m.id]: e.target.value }))} className="input num !w-20 !py-1.5 !px-2 text-xs font-extrabold text-center" title="Cash HNR to credit" />
-                      <button disabled={busyId === `m_${m.id}`} onClick={() => decideMega(m.id, true, '', Number(megaRewards[m.id] ?? reward))} className="btn-em">
-                        Approve (+{reward} HNR)
+                      <input type="text" placeholder="Reason (optional)" value={megaNotes[m.id] || ""} onChange={(e) => setMegaNotes((p) => ({ ...p, [m.id]: e.target.value }))} className="input !w-36 !py-1.5 !px-2 text-xs" />
+                      <button disabled={busyId === `m_${m.id}`} onClick={() => decideMega(m.id, true, megaNotes[m.id] || '', Number(megaRewards[m.id] ?? reward))} className="btn-em">
+                        Approve (+{megaRewards[m.id] ?? reward} HNR)
                       </button>
                       <button disabled={busyId === `m_${m.id}`} onClick={() => ask({ title: 'Reject proof? (optional reason)', input: true, onOk: (n) => decideMega(m.id, false, n) })} className="btn-danger">
                         Reject
