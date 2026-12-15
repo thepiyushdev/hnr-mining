@@ -389,6 +389,18 @@ export default async function handler(req, res) {
       });
     }
 
+    if (action === 'get_campaign') {
+      // Read-only: 7-day Mega Offer leaderboard + this user's count/rank (see 20261215_mega_campaign.sql)
+      const { data, error } = await db.rpc('campaign_leaderboard', {
+        p_campaign: 'mega_500',
+        p_tg_id: tgId,
+        p_limit: 10,
+      });
+      if (error) return res.status(500).json({ ok: false, error: error.message });
+      if (!data?.ok) return res.status(404).json({ ok: false, error: 'No active campaign right now' });
+      return res.status(200).json(data);
+    }
+
     if (action === 'submit_super') {
       const offerId = Number(body.offer_id || 0);
       const screenshot = String(body.screenshot || '');

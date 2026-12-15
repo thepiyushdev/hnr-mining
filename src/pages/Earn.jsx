@@ -2,10 +2,11 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import {
   Sparkles, ClipboardList, Wallet, ArrowRight, Check, ExternalLink, RefreshCw,
   ShieldCheck, Coins, Flame, Zap, TrendingUp, Lock, Gem, Upload, ArrowLeft,
-  Calculator, Smartphone, Gift, CheckCircle2, X, Clock, Crown
+  Calculator, Smartphone, Gift, CheckCircle2, X, Clock, Crown, Trophy
 } from 'lucide-react';
 import { openLink } from '../lib/tg';
 import { f, toast } from '../components/ui.jsx';
+import CampaignView from '../components/CampaignView.jsx';
 
 const MYLEAD_OFFERWALL_URL = 'https://reward-me.eu/691df650-efa9-11f1-9313-129a1c289511';
 const ADSGRAM_BLOCK_ID = '64105';
@@ -666,6 +667,30 @@ export default function Earn({ onExit }) {
           </div>
         </div>
 
+        {/* ₹500 Campaign: banner on Super / Mega / Walls, full view on its own tab */}
+        {sub !== 'campaign' && sub !== 'withdraw' && (
+          <button
+            onClick={() => setSub('campaign')}
+            className="w-full text-left rounded-2xl px-4 py-3 flex items-center gap-3 border-2 border-amber-400/50 bg-gradient-to-r from-[#1A1405] via-[#0B1A10] to-[#07110B] shadow-[0_0_22px_rgba(251,191,36,0.22)] active:scale-[0.98] transition"
+          >
+            <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-300 to-amber-500 text-[#050A07] grid place-items-center shrink-0 shadow-[0_0_16px_rgba(251,191,36,0.5)]">
+              <Trophy size={19} />
+            </span>
+            <span className="flex-1 min-w-0">
+              <span className="block text-[13px] font-black text-white">🏆 ₹500 Mega Offer Campaign</span>
+              <span className="block text-[11px] text-amber-200/75">Top 5 win · tap to see the live race</span>
+            </span>
+            <ArrowRight size={16} className="text-amber-300 shrink-0" />
+          </button>
+        )}
+
+        {sub === 'campaign' && (
+          <CampaignView
+            initData={initData}
+            onStartMega={() => { setSub('mega'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+          />
+        )}
+
         {/* TAB 0: SUPER OFFER (AD-FREE OFFERWALL CAMPAIGNS) */}
         {sub === 'super' && (
           <div className="space-y-3.5">
@@ -1224,21 +1249,22 @@ export default function Earn({ onExit }) {
         )}
       </div>
 
-      {/* Dedicated Cash Mode Bottom Navigation (4 Tabs) */}
-      <nav className="fixed bottom-0 inset-x-0 max-w-md mx-auto z-30 grid grid-cols-4 px-1.5 pt-2 pb-[max(env(safe-area-inset-bottom),10px)] bg-[#050A07]/95 backdrop-blur-md border-t border-emerald-500/30">
+      {/* Dedicated Cash Mode Bottom Navigation (5 Tabs) */}
+      <nav className="fixed bottom-0 inset-x-0 max-w-md mx-auto z-30 grid grid-cols-5 px-1.5 pt-2 pb-[max(env(safe-area-inset-bottom),10px)] bg-[#050A07]/95 backdrop-blur-md border-t border-emerald-500/30">
         {[
           ['super', 'Super', Crown],
           ['mega', 'Mega', Gem],
+          ['campaign', '₹500', Trophy],
           ['offerwalls', 'Walls', Sparkles],
           ['withdraw', 'Withdraw', Wallet],
         ].map(([k, lbl, Icn]) => {
           const active = sub === k;
           return (
             <button key={k} onClick={() => setSub(k)} className="flex flex-col items-center gap-1 active:scale-95 transition">
-              <span className={`w-10 h-8 rounded-xl grid place-items-center transition ${active ? 'bg-gradient-to-r from-emerald-500 to-lime-400 text-[#050A07] shadow-[0_0_16px_rgba(52,211,153,0.5)]' : 'text-emerald-500/60'}`}>
+              <span className={`w-10 h-8 rounded-xl grid place-items-center transition ${active ? 'bg-gradient-to-r from-emerald-500 to-lime-400 text-[#050A07] shadow-[0_0_16px_rgba(52,211,153,0.5)]' : k === 'campaign' ? 'text-amber-300 shadow-[0_0_14px_rgba(251,191,36,0.6)] animate-pulse' : 'text-emerald-500/60'}`}>
                 <Icn size={17} />
               </span>
-              <span className={`text-[9px] font-black uppercase tracking-wider ${active ? 'text-lime-300' : 'text-emerald-500/60'}`}>{lbl}</span>
+              <span className={`text-[9px] font-black uppercase tracking-wider ${active ? 'text-lime-300' : k === 'campaign' ? 'text-amber-300' : 'text-emerald-500/60'}`}>{lbl}</span>
             </button>
           );
         })}
