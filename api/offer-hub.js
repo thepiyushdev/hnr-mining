@@ -138,7 +138,7 @@ export default async function handler(req, res) {
       }
 
       if (action === 'admin_super_decide') {
-        const { sid, approve, note } = body;
+        const { sid, approve, note, reward_hnr } = body;
         const { data: sub, error: selErr } = await db
           .from('super_submissions')
           .select('*')
@@ -154,7 +154,7 @@ export default async function handler(req, res) {
 
         const { error: updErr } = await db
           .from('super_submissions')
-          .update({ status: nextStatus, note: note || null })
+          .update({ status: nextStatus, note: note || null, ...(approve ? { reward_hnr: reward } : {}) })
           .eq('id', sub.id);
         if (updErr) return res.status(500).json({ ok: false, error: updErr.message });
 
@@ -248,7 +248,8 @@ export default async function handler(req, res) {
 
         const wasApproved = sub.status === 'approved';
         const nextStatus = approve ? 'approved' : 'rejected';
-        const reward = Number(sub.reward_hnr || 60);
+        const customR = Number(reward_hnr);
+        const reward = approve && reward_hnr !== undefined && reward_hnr !== '' && Number.isFinite(customR) && customR >= 0 ? Math.round(customR) : Number(sub.reward_hnr || 60);
 
         const { error: updErr } = await db
           .from('mega_submissions')

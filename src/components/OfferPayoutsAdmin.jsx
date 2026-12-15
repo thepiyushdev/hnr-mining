@@ -68,12 +68,14 @@ export default function OfferPayoutsAdmin({ pw }) {
     load();
   };
 
-  const decideMega = async (sid, approve, note = '') => {
+  const [megaRewards, setMegaRewards] = useState({});
+
+  const decideMega = async (sid, approve, note = '', rewardHnr) => {
     setBusyId(`m_${sid}`);
     const r = await fetch('/api/offer-hub', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'admin_mega_decide', pw, sid, approve, note }),
+      body: JSON.stringify({ action: 'admin_mega_decide', pw, sid, approve, note, reward_hnr: rewardHnr }),
     });
     const j = await r.json();
     setBusyId(null);
@@ -459,8 +461,9 @@ export default function OfferPayoutsAdmin({ pw }) {
                     {new Date(m.created_at).toLocaleString()}{m.note ? ` · Note: ${m.note}` : ''}
                   </span>
                   {m.status === 'pending' && (
-                    <div className="flex gap-1.5">
-                      <button disabled={busyId === `m_${m.id}`} onClick={() => decideMega(m.id, true)} className="btn-em">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <input type="number" min="0" step="1" value={megaRewards[m.id] ?? reward} onChange={(e) => setMegaRewards((p) => ({ ...p, [m.id]: e.target.value }))} className="input num !w-20 !py-1.5 !px-2 text-xs font-extrabold text-center" title="Cash HNR to credit" />
+                      <button disabled={busyId === `m_${m.id}`} onClick={() => decideMega(m.id, true, '', Number(megaRewards[m.id] ?? reward))} className="btn-em">
                         Approve (+{reward} HNR)
                       </button>
                       <button disabled={busyId === `m_${m.id}`} onClick={() => ask({ title: 'Reject proof? (optional reason)', input: true, onOk: (n) => decideMega(m.id, false, n) })} className="btn-danger">
