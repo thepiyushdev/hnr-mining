@@ -3,7 +3,7 @@ import {sb} from './lib/supabase';import {tg,telegramLogin} from './lib/tg';impo
 import {initSound,useSound,toggleAll} from './lib/sound.js';
 import Home from './pages/MiningHome.jsx';import Tasks from './pages/Tasks.jsx';import Earn from './pages/Earn.jsx';import Boost from './pages/Boost.jsx';
 import Refer from './pages/ReferralHub.jsx';import WalletTab from './pages/Wallet.jsx';import Profile from './pages/Profile.jsx';import SupportModal from './components/SupportModal.jsx';import Admin from './pages/Admin.jsx';
-const tabs=[['Home',HomeI,'bg-g-emerald','shadow-glow-emerald','text-emerald-600'],['Tasks',ListChecks,'bg-g-violet','shadow-glow-violet','text-violet-600'],['Earn',Gift,'bg-g-hero-violet','shadow-glow-violet','text-fuchsia-600'],['Boost',Zap,'bg-g-amber','shadow-glow-amber','text-amber-600'],['Refer',Users,'bg-g-rose','shadow-glow-rose','text-rose-500'],['Wallet',Wallet,'bg-g-sky','shadow-glow-sky','text-sky-600']];
+const tabs=[['Home',HomeI,'bg-g-emerald','shadow-glow-emerald','text-emerald-600'],['Tasks',ListChecks,'bg-g-violet','shadow-glow-violet','text-violet-600'],['Cash Mode',Gift,'bg-g-hero-violet','shadow-glow-violet','text-fuchsia-600'],['Boost',Zap,'bg-g-amber','shadow-glow-amber','text-amber-600'],['Refer',Users,'bg-g-rose','shadow-glow-rose','text-rose-500'],['Wallet',Wallet,'bg-g-sky','shadow-glow-sky','text-sky-600']];
 function Splash({ready}){return <div className="relative min-h-screen grid place-items-center bg-canvas p-8 overflow-hidden"><Aurora/><div className="relative z-10 flex flex-col items-center gap-7 w-full max-w-xs animate-fade">
   <Coin size={132}/><div className="text-center"><h1 className="text-[28px] font-extrabold">Hanura<span className="bg-g-hero gtext">Coin</span></h1>
   <p className="lbl mt-2">$HNR · BEP20 Cloud Mining</p></div>
@@ -51,16 +51,16 @@ export default function App(){
     if(tg?.initData) login({initData:tg.initData,start_param:tg.initDataUnsafe?.start_param});
     else setStatus(import.meta.env.DEV?'dev':'blocked');return()=>clearTimeout(t)},[]);
   useEffect(()=>{
-    const cash=tab==='Earn';
+    const cash=tab==='Cash Mode';
     tg?.setHeaderColor?.(cash?'#050A07':'#FFFFFF');
     tg?.setBackgroundColor?.(cash?'#050A07':'#F3F6FC');
     document.querySelector('meta[name=theme-color]')?.setAttribute('content',cash?'#050A07':'#F3F6FC');
   },[tab]);
   const openTab=n=>{
-    if(n==='Earn'&&tab!=='Earn'){
+    if((n==='Earn'||n==='Cash Mode')&&tab!=='Cash Mode'){
       tg?.HapticFeedback?.impactOccurred?.('medium');
       setCashBoot(true);
-      setTab('Earn');
+      setTab('Cash Mode');
       setTimeout(()=>setCashBoot(false),1350);
     } else setTab(n);
   };
@@ -70,7 +70,7 @@ export default function App(){
   if(status==='dev') return <>{O}<div className="max-w-md mx-auto p-6"><div className="card p-5 space-y-3"><h1>Dev Browser Login</h1>
     <input value={devId} onChange={e=>setDevId(e.target.value)} className="input num"/>
     <button onClick={()=>login({dev_id:devId})} className="btn-primary w-full">Login as Telegram ID</button></div></div></>;
-  if(tab==='Earn') return <div className="min-h-screen bg-[#050A07] text-emerald-50">{O}{cashBoot?<CashSplash/>:<Earn onExit={()=>setTab('Home')}/>}</div>;
+  if(tab==='Cash Mode') return <div className="min-h-screen bg-[#050A07] text-emerald-50">{O}{cashBoot?<CashSplash/>:<Earn onExit={()=>setTab('Home')}/>}</div>;
   const u=tg?.initDataUnsafe?.user,muted=!(snd.music||snd.sfx);
   return <div className="relative min-h-screen"><Aurora/>
    <div className="relative z-10 max-w-md mx-auto min-h-screen pb-28">{O}
