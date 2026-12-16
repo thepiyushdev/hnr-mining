@@ -513,15 +513,9 @@ export default function Games() {
           <span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-fuchsia-400 to-violet-500 grid place-items-center shrink-0"><Coins size={22} className="text-white" /></span>
           <div className="flex-1 min-w-0">
             <p className="text-[11px] font-semibold text-emerald-200/70">{mode === 'cash' ? 'Cash HNR Balance' : 'HNR Coins Balance'}</p>
-            <p className="num text-[24px] font-black leading-none mt-0.5">{wallet ? (mode === 'cash' ? fmt(wallet.cash) + ' Cash' : fmt(wallet.hnr) + ' HNR') : '—'}</p>
+            <p className="num text-[18px] font-black leading-tight mt-0.5 truncate">{wallet ? (mode === 'cash' ? fmt(wallet.cash) + ' Cash' : fmt(wallet.hnr) + ' HNR') : '—'}</p>
           </div>
-          {mode !== 'cash' && (wallet?.can_claim ? (
-            <button onClick={claim} disabled={claiming} className="px-3.5 py-2.5 rounded-xl text-[12px] font-black bg-gradient-to-r from-amber-300 to-lime-300 text-[#050A07] inline-flex items-center gap-1.5 transition active:scale-95 animate-pulse disabled:opacity-60">
-              <Gift size={14} />Free {fmt(wallet.daily_coins)}
-            </button>
-          ) : wallet ? (
-            <span className="text-[10.5px] text-emerald-200/60 inline-flex items-center gap-1"><Hourglass size={11} />Tomorrow</span>
-          ) : null)}
+          
           <button onClick={() => setFair(true)} aria-label="Fair play info" className="w-8 h-8 rounded-full bg-white/5 border border-white/10 grid place-items-center text-emerald-200 active:scale-90 shrink-0"><Info size={15} /></button>
         </div>
         
