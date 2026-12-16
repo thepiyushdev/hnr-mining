@@ -477,7 +477,7 @@ const TILES = [['color', 'Color', Palette], ['aviator', 'Aviator', Plane], ['big
 
 
 export default function Games() {
-  const [mode, setMode] = useState(() => localStorage.getItem('hnr_game_mode') || 'hnr');
+  const [mode, setMode] = useState(() => (['hnr', 'cash'].includes(localStorage.getItem('hnr_game_mode')) ? localStorage.getItem('hnr_game_mode') : 'hnr'));
   const [modal, setModal] = useState(null);
   const [game, setGame] = useState(() => localStorage.getItem('hnr_game') || 'color');
   const [wallet, setWallet] = useState(null);
@@ -542,7 +542,7 @@ export default function Games() {
 
       <p className="text-[10.5px] text-center text-emerald-300/50 px-3 leading-relaxed">Play Coins are for entertainment only — no cash value, no withdrawals. Tap <b>i</b> for odds and how fairness works.</p>
       {fair && <FairSheet onClose={() => setFair(false)} />}
-      <AdModal />
+      {typeof AdModal === 'function' ? <AdModal /> : AdModal}
       
     </div>
   );
