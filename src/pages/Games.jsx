@@ -6,6 +6,7 @@ import { Palette, Plane, Dices, Coins, Gift, Info, X, ShieldCheck, ArrowRight, H
 import { hubCall, haptic } from '../lib/hub';
 import { toast, celebrate } from '../components/ui.jsx';
 import { sfx } from '../lib/sound.js';
+import { useAds } from '../hooks/useAds.jsx';
 
 const fmt = (n) => Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 const DARK = 'rounded-3xl border border-emerald-500/20 bg-[#07110B] text-emerald-50';
@@ -62,7 +63,7 @@ function useGame(game, mode = 'hnr') {
 }
 
 /** Celebrates a pending → won transition exactly once (auto cash-outs, round wins). */
-function useWinAnnouncer(d, onBalance) {
+function useWinAnnouncer(d, onBalance, showAd) {
   const seen = useRef(null);
   useEffect(() => {
     if (!d) return;
@@ -74,6 +75,7 @@ function useWinAnnouncer(d, onBalance) {
         if (prev.get(b.id) === 'pending' && b.status === 'won' && b.payout > 0) {
           celebrate({ title: 'You won!', value: '+' + fmt(b.payout), sub: `${LABEL[b.game === 'aviator' ? 'plane' : b.choice]}${b.cashout_mult ? ` · ${Number(b.cashout_mult).toFixed(2)}x` : ''}` });
           sfx.coin?.();
+          showAd?.();
         }
       }
     }
@@ -159,12 +161,12 @@ const ROUND_CHOICES = {
   ],
 };
 
-function RoundGame({ game, mode, onBalance }) {
+function RoundGame({ game, mode, onBalance, showAd }) {
   const { d, err, pull, now } = useGame(game, mode);
   const [stake, setStake] = useState(mode === 'cash' ? 10 : 50);
   const [busy, setBusy] = useState(false);
   useTick(1000);
-  useWinAnnouncer(d, onBalance);
+  useWinAnnouncer(d, onBalance, showAd);
   if (!d) return <Loading err={err} retry={pull} />;
 
   const r = d.round, n = now();
@@ -266,7 +268,7 @@ function Scene({ mult, crashed, flying }) {
   );
 }
 
-function Aviator({ mode, onBalance }) {
+function Aviator({ mode, onBalance, showAd }) {
   const { d, err, pull, now } = useGame('aviator', mode);
   const [stake, setStake] = useState(mode === 'cash' ? 10 : 50);
   const [auto, setAuto] = useState('');
@@ -275,7 +277,7 @@ function Aviator({ mode, onBalance }) {
   const dref = useRef(null);
   dref.current = d;
   useTick(250);
-  useWinAnnouncer(d, onBalance);
+  useWinAnnouncer(d, onBalance, showAd);
 
   useEffect(() => {
     let raf;
@@ -319,6 +321,7 @@ function Aviator({ mode, onBalance }) {
     try {
       const j = await hubCall('game_cashout', { bet_id: pending.id });
       if (!j.cashed) toast('warn', 'Too late', 'The plane crashed before your cash-out');
+      else showAd?.();
       await pull();
     } catch (e) { toast('error', 'Cash-out failed', e.message); await pull(); }
     finally { setBusy(false); }
@@ -379,7 +382,7 @@ function Aviator({ mode, onBalance }) {
 }
 
 /* ───────── Coin Flip ───────── */
-function CoinFlip({ mode, onBalance }) {
+function CoinFlip({ mode, onBalance, showAd }) {
   const { d, err, pull } = useGame('coinflip', mode);
   const [stake, setStake] = useState(mode === 'cash' ? 10 : 50);
   const [rot, setRot] = useState(0);
@@ -400,7 +403,7 @@ function CoinFlip({ mode, onBalance }) {
       setTimeout(async () => {
         setRes({ ...j, choice });
         await pull();
-        if (j.win) { celebrate({ title: 'You won!', value: '+' + fmt(j.payout), sub: `Coin Flip · ${LABEL[j.flip]}` }); sfx.coin?.(); }
+        if (j.win) { celebrate({ title: 'You won!', value: '+' + fmt(j.payout), sub: `Coin Flip · ${LABEL[j.flip]}` }); sfx.coin?.(); showAd?.(); }
         setFlipping(false);
       }, 1600);
     } catch (e) { toast('error', 'Flip failed', e.message); setFlipping(false); }
@@ -480,11 +483,14 @@ export default function Games() {
   const [wallet, setWallet] = useState(null);
   const [fair, setFair] = useState(false);
   const [claiming, setClaiming] = useState(false);
+  const { triggerRewardedAd, AdModal } = useAds();
+  const showAd = useCallback(() => triggerRewardedAd('claim', () => {}), [triggerRewardedAd]);
   const onBalance = useCallback((w) => w && setWallet(w), []);
 
   const pick = (g) => { haptic('light'); setGame(g); localStorage.setItem('hnr_game', g); };
-  const claim = async () => {
+  const claim = () => {
     if (claiming) return;
+    triggerRewardedAd('claim', async () => {
     setClaiming(true);
     try {
       const j = await hubCall('game_claim_daily');
@@ -493,6 +499,7 @@ export default function Games() {
       sfx.coin?.();
     } catch (e) { toast('warn', 'Daily coins', e.message); }
     finally { setClaiming(false); }
+    });
   };
 
   return (
@@ -529,12 +536,13 @@ export default function Games() {
         ))}
       </div>
 
-      {(game === 'color' || game === 'bigsmall') && <RoundGame key={game + mode} game={game} mode={mode} onBalance={onBalance} />}
-      {game === 'aviator' && <Aviator key={'aviator' + mode} mode={mode} onBalance={onBalance} />}
-      {game === 'coinflip' && <CoinFlip key={'coinflip' + mode} mode={mode} onBalance={onBalance} />}
+      {(game === 'color' || game === 'bigsmall') && <RoundGame key={game + mode} game={game} mode={mode} onBalance={onBalance} showAd={showAd} />}
+      {game === 'aviator' && <Aviator key={'aviator' + mode} mode={mode} onBalance={onBalance} showAd={showAd} />}
+      {game === 'coinflip' && <CoinFlip key={'coinflip' + mode} mode={mode} onBalance={onBalance} showAd={showAd} />}
 
       <p className="text-[10.5px] text-center text-emerald-300/50 px-3 leading-relaxed">Play Coins are for entertainment only — no cash value, no withdrawals. Tap <b>i</b> for odds and how fairness works.</p>
       {fair && <FairSheet onClose={() => setFair(false)} />}
+      <AdModal />
       
     </div>
   );
