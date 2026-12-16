@@ -75,7 +75,7 @@ export default function App(){
   const [status,setStatus]=useState('loading'),[min,setMin]=useState(false),[tab,setTab]=useState('Home'),[cashBoot,setCashBoot]=useState(false),[st,setSt]=useState(null),[prof,setProf]=useState(false),[supp,setSupp]=useState(false),[devId,setDevId]=useState('1001');
   const snd=useSound();
   const login=async b=>{try{await telegramLogin(b);setStatus('ready')}catch(e){toast('error','Login failed',e.message);setStatus('fail')}};
-  useEffect(()=>{tg?.ready();tg?.expand();initSound();const t=setTimeout(()=>setMin(true),1600);
+  useEffect(()=>{tg?.ready();tg?.expand();initSound();const t=setTimeout(()=>setMin(true),450);
     if(tg?.initData) login({initData:tg.initData,start_param:tg.initDataUnsafe?.start_param});
     else setStatus(import.meta.env.DEV?'dev':'blocked');return()=>clearTimeout(t)},[]);
   useEffect(()=>{
@@ -114,7 +114,7 @@ export default function App(){
   const u=tg?.initDataUnsafe?.user,muted=!(snd.music||snd.sfx),navKey=SUB.includes(tab)?'More':tab;
   return <div className="app-dark app-bg relative min-h-screen">
    <div className="relative z-10 max-w-md mx-auto min-h-screen pb-28">{O}
-    <header className="sticky top-0 z-30 bg-[#07110B]/95 backdrop-blur border-b border-emerald-500/15">
+    <header className="sticky top-0 z-30 bg-[#07110B]/95  border-b border-emerald-500/15">
       <div className="flex items-center justify-between px-4 py-2.5">
         <span className="flex items-center gap-2"><Mark size={30}/><span className="font-display text-[16px] font-extrabold tracking-tight text-white">Hanura<span className="bg-g-hero gtext">Coin</span></span></span>
         <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-100"><Layers size={11} className="text-lime-300"/>Stage <span className="num font-bold text-lime-300">{st?.stage??0}</span><span className="text-emerald-200/50">/10</span></span>
@@ -135,7 +135,7 @@ export default function App(){
     {tab==='Tasks'&&<Tasks goTab={openTab}/>}{tab==='Boost'&&<Boost go={openTab}/>}{tab==='Refer'&&<Refer/>}
     {prof&&<Profile onClose={()=>setProf(false)}/>}{supp&&<SupportModal onClose={()=>setSupp(false)}/>}
 
-    <nav aria-label="Main" className="fixed bottom-0 inset-x-0 max-w-md mx-auto z-30 grid grid-cols-5 px-1 pt-1.5 pb-[max(env(safe-area-inset-bottom),10px)] bg-[#07110B]/95 backdrop-blur border-t border-emerald-500/20">
+    <nav aria-label="Main" className="fixed bottom-0 inset-x-0 max-w-md mx-auto z-30 grid grid-cols-5 px-1 pt-1.5 pb-[max(env(safe-area-inset-bottom),10px)] bg-[#07110B]/95  border-t border-emerald-500/20">
       {NAV.map(([n,I,grad,glow])=>{const a=navKey===n;return <button key={n} onClick={()=>openTab(n)} aria-current={a?'page':undefined} className="relative min-h-[56px] py-1 flex flex-col items-center justify-center gap-1 text-[10.5px] font-bold tracking-wide transition active:scale-90">
         <span className={`w-11 h-8 rounded-2xl grid place-items-center transition-all duration-300 ${a?`bg-gradient-to-br ${grad} text-[#06150D] -translate-y-1 scale-110`:'text-[#8FA89B]'}`} style={a?{boxShadow:`0 8px 20px -6px ${glow}`}:undefined}><I size={20} strokeWidth={a?2.6:2}/></span>
         <span className={a?'text-white':'text-[#8FA89B]'}>{n}</span></button>})}

@@ -163,7 +163,7 @@ function RoundGame({ game, mode, onBalance }) {
   const { d, err, pull, now } = useGame(game, mode);
   const [stake, setStake] = useState(mode === 'real' ? 1 : 50);
   const [busy, setBusy] = useState(false);
-  useTick(250);
+  useTick(1000);
   useWinAnnouncer(d, onBalance);
   if (!d) return <Loading err={err} retry={pull} />;
 
@@ -493,8 +493,8 @@ function UsdtModal({ type, wallet, onClose, onDone }) {
     finally { setBusy(false); }
   };
   return (
-    <div className="fixed inset-0 z-50 flex items-end bg-black/75 backdrop-blur-sm" onClick={onClose}>
-      <div className="w-full max-w-md mx-auto rounded-t-3xl bg-[#0B1A12] border-t border-emerald-500/30 p-5 pb-8 space-y-4" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80" onClick={onClose}>
+      <div className="w-full max-w-sm rounded-3xl bg-[#0B1A12] border border-emerald-500/30 p-5 space-y-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
           <p className="text-[16px] font-extrabold">{type === 'deposit' ? 'Deposit USDT (BEP-20)' : 'Withdraw USDT (BEP-20)'}</p>
           <button onClick={onClose} className="w-8 h-8 rounded-full bg-white/5 grid place-items-center"><X size={15} /></button>
