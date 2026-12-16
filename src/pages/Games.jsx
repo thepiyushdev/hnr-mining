@@ -2,7 +2,7 @@
    All outcomes are decided on the server (api/_games.js); this file only renders
    state and sends taps. Talks to /api/mining-hub via hubCall('game_*'). */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Palette, Plane, Dices, Coins, Gift, Info, X, ShieldCheck, ArrowRight, Hourglass } from 'lucide-react';
+import { Palette, Plane, Dices, Coins, Gift, Info, X, ShieldCheck, ArrowRight, Hourglass, Copy, ArrowDownToLine, ArrowUpFromLine } from 'lucide-react';
 import { hubCall, haptic } from '../lib/hub';
 import { toast, celebrate } from '../components/ui.jsx';
 import { sfx } from '../lib/sound.js';
@@ -33,7 +33,7 @@ function nextDelay(game, j, nowMs) {
   return Math.min(5000, Math.max(700, Date.parse(r.ends_at) - nowMs + 700)); // right after the round ends
 }
 
-function useGame(game) {
+function useGame(game, mode = 'demo') {
   const [d, setD] = useState(null);
   const [err, setErr] = useState(null);
   const off = useRef(0);
@@ -41,12 +41,12 @@ function useGame(game) {
   const now = useCallback(() => Date.now() + off.current, []);
   const pull = useCallback(async () => {
     try {
-      const j = await hubCall('game_state', { game });
+      const j = await hubCall('game_state', { game, mode });
       off.current = Date.parse(j.server_time) - Date.now();
       setD(j); setErr(null);
       return j;
     } catch (e) { setErr(e.message); return null; }
-  }, [game]);
+  }, [game, mode]);
   useEffect(() => {
     let stop = false;
     const loop = async () => {
@@ -94,17 +94,22 @@ function Loading({ err, retry }) {
   );
 }
 
-function StakePicker({ stake, setStake, limits, balance }) {
+function StakePicker({ stake, setStake, limits, balance, mode = 'demo' }) {
+  const chips = mode === 'real' ? [0.5, 1, 2, 5, 10] : CHIPS;
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <p className="text-[11px] font-semibold text-emerald-200/70">Bet amount</p>
-        <button onClick={() => setStake(Math.min(limits.max, Math.floor(balance || 0)) || limits.min)} className="text-[10.5px] font-bold text-lime-300 active:scale-95">Max</button>
+        <div className="flex items-center gap-2">
+          <button onClick={() => setStake(Math.max(limits.min, Number((stake / 2).toFixed(2))))} className="px-2 py-0.5 rounded-md bg-white/5 text-[10px] font-bold text-emerald-200">½</button>
+          <button onClick={() => setStake(Math.min(limits.max, Number((stake * 2).toFixed(2))))} className="px-2 py-0.5 rounded-md bg-white/5 text-[10px] font-bold text-emerald-200">2x</button>
+          <button onClick={() => setStake(Math.min(limits.max, mode === 'real' ? Number((balance || 0).toFixed(2)) : Math.floor(balance || 0)) || limits.min)} className="text-[10.5px] font-bold text-lime-300 active:scale-95">Max</button>
+        </div>
       </div>
       <div className="flex gap-1.5">
-        {CHIPS.map((c) => (
+        {chips.map((c) => (
           <button key={c} onClick={() => { haptic('light'); setStake(c); }}
-            className={`flex-1 py-2 rounded-xl text-[12px] font-bold border transition active:scale-95 ${stake === c ? 'bg-emerald-500 text-[#050A07] border-emerald-300' : 'bg-white/[0.04] border-white/10 text-emerald-100'}`}>{c >= 1000 ? c / 1000 + 'k' : c}</button>
+            className={`flex-1 py-2 rounded-xl text-[12px] font-bold border transition active:scale-95 ${stake === c ? 'bg-emerald-500 text-[#050A07] border-emerald-300' : 'bg-white/[0.04] border-white/10 text-emerald-100'}`}>{mode === 'real' ? '$' + c : (c >= 1000 ? c / 1000 + 'k' : c)}</button>
         ))}
       </div>
       <input inputMode="numeric" value={stake || ''} onChange={(e) => setStake(Math.min(limits.max, Math.floor(Number(e.target.value.replace(/\D/g, '')) || 0)))}
@@ -154,9 +159,9 @@ const ROUND_CHOICES = {
   ],
 };
 
-function RoundGame({ game, onBalance }) {
-  const { d, err, pull, now } = useGame(game);
-  const [stake, setStake] = useState(50);
+function RoundGame({ game, mode, onBalance }) {
+  const { d, err, pull, now } = useGame(game, mode);
+  const [stake, setStake] = useState(mode === 'real' ? 1 : 50);
   const [busy, setBusy] = useState(false);
   useTick(250);
   useWinAnnouncer(d, onBalance);
@@ -172,9 +177,10 @@ function RoundGame({ game, onBalance }) {
   const place = async (choice) => {
     if (busy || !open) return;
     if (stake < d.limits.min) return toast('warn', 'Bet too small', `Minimum bet is ${d.limits.min}`);
-    if (stake > d.wallet.balance) return toast('warn', 'Not enough Play Coins', 'Claim your free daily coins or lower the bet');
+    const curBal = mode === 'real' ? d.wallet.usdt : d.wallet.balance;
+    if (stake > curBal) return toast('warn', 'Not enough Play Coins', 'Claim your free daily coins or lower the bet');
     haptic('medium'); setBusy(true);
-    try { await hubCall('game_bet', { game, period: r.period, choice, stake }); haptic('light'); await pull(); }
+    try { await hubCall('game_bet', { game, mode, period: r.period, choice, stake }); haptic('light'); await pull(); }
     catch (e) { toast('error', 'Bet not placed', e.message); await pull(); }
     finally { setBusy(false); }
   };
@@ -214,7 +220,7 @@ function RoundGame({ game, onBalance }) {
           ))}
         </div>
 
-        <StakePicker stake={stake} setStake={setStake} limits={d.limits} balance={d.wallet.balance} />
+        <StakePicker stake={stake} setStake={setStake} limits={d.limits} balance={mode === 'real' ? d.wallet.usdt : d.wallet.balance} mode={mode} />
       </div>
 
       <NetBanner d={d} game={game} />
@@ -260,9 +266,9 @@ function Scene({ mult, crashed, flying }) {
   );
 }
 
-function Aviator({ onBalance }) {
-  const { d, err, pull, now } = useGame('aviator');
-  const [stake, setStake] = useState(50);
+function Aviator({ mode, onBalance }) {
+  const { d, err, pull, now } = useGame('aviator', mode);
+  const [stake, setStake] = useState(mode === 'real' ? 1 : 50);
   const [auto, setAuto] = useState('');
   const [busy, setBusy] = useState(false);
   const [mult, setMult] = useState(1);
@@ -300,9 +306,10 @@ function Aviator({ onBalance }) {
   const place = async () => {
     if (busy || !waiting) return;
     if (stake < d.limits.min) return toast('warn', 'Bet too small', `Minimum bet is ${d.limits.min}`);
-    if (stake > d.wallet.balance) return toast('warn', 'Not enough Play Coins', 'Claim your free daily coins or lower the bet');
+    const curBal = mode === 'real' ? d.wallet.usdt : d.wallet.balance;
+    if (stake > curBal) return toast('warn', 'Not enough Play Coins', 'Claim your free daily coins or lower the bet');
     haptic('medium'); setBusy(true);
-    try { await hubCall('game_bet', { game: 'aviator', period: r.period, stake, auto_cashout: auto || undefined }); await pull(); }
+    try { await hubCall('game_bet', { game: 'aviator', mode, period: r.period, stake, auto_cashout: auto || undefined }); await pull(); }
     catch (e) { toast('error', 'Bet not placed', e.message); await pull(); }
     finally { setBusy(false); }
   };
@@ -335,7 +342,7 @@ function Aviator({ onBalance }) {
         <div className="p-4 space-y-3">
           {waiting && !pending && (
             <>
-              <StakePicker stake={stake} setStake={setStake} limits={d.limits} balance={d.wallet.balance} />
+              <StakePicker stake={stake} setStake={setStake} limits={d.limits} balance={mode === 'real' ? d.wallet.usdt : d.wallet.balance} mode={mode} />
               <input inputMode="decimal" value={auto} onChange={(e) => setAuto(e.target.value.replace(/[^0-9.]/g, ''))} placeholder="Auto cash-out (optional), e.g. 2.00"
                 className="w-full rounded-xl bg-black/40 border border-white/10 px-3.5 py-2.5 text-sm num text-white outline-none focus:border-emerald-400" />
               <button disabled={busy} onClick={place} className="w-full rounded-2xl py-3.5 text-[15px] font-black bg-gradient-to-r from-emerald-400 to-lime-300 text-[#050A07] transition active:scale-95 disabled:opacity-50">Place bet · {fmt(stake)}</button>
@@ -372,9 +379,9 @@ function Aviator({ onBalance }) {
 }
 
 /* ───────── Coin Flip ───────── */
-function CoinFlip({ onBalance }) {
-  const { d, err, pull } = useGame('coinflip');
-  const [stake, setStake] = useState(50);
+function CoinFlip({ mode, onBalance }) {
+  const { d, err, pull } = useGame('coinflip', mode);
+  const [stake, setStake] = useState(mode === 'real' ? 1 : 50);
   const [rot, setRot] = useState(0);
   const [flipping, setFlipping] = useState(false);
   const [res, setRes] = useState(null);
@@ -384,10 +391,11 @@ function CoinFlip({ onBalance }) {
   const flip = async (choice) => {
     if (flipping) return;
     if (stake < d.limits.min) return toast('warn', 'Bet too small', `Minimum bet is ${d.limits.min}`);
-    if (stake > d.wallet.balance) return toast('warn', 'Not enough Play Coins', 'Claim your free daily coins or lower the bet');
+    const curBal = mode === 'real' ? d.wallet.usdt : d.wallet.balance;
+    if (stake > curBal) return toast('warn', 'Not enough Play Coins', 'Claim your free daily coins or lower the bet');
     haptic('medium'); setFlipping(true); setRes(null);
     try {
-      const j = await hubCall('game_flip', { choice, stake });
+      const j = await hubCall('game_flip', { mode, choice, stake });
       setRot(Math.ceil(rot / 360) * 360 + 360 * 5 + (j.flip === 'tail' ? 180 : 0));
       setTimeout(async () => {
         setRes({ ...j, choice });
@@ -411,7 +419,7 @@ function CoinFlip({ onBalance }) {
         <p className={`text-center text-[14px] font-black min-h-[22px] ${res ? (res.win ? 'text-lime-300' : 'text-rose-300') : 'text-emerald-200/70'}`}>
           {flipping && !res ? 'Flipping…' : res ? (res.win ? `${LABEL[res.flip]}! You won +${fmt(res.payout)}` : `${LABEL[res.flip]} — you lost ${fmt(stake)}`) : 'Pick a side to flip'}
         </p>
-        <StakePicker stake={stake} setStake={setStake} limits={d.limits} balance={d.wallet.balance} />
+        <StakePicker stake={stake} setStake={setStake} limits={d.limits} balance={mode === 'real' ? d.wallet.usdt : d.wallet.balance} mode={mode} />
         <div className="grid grid-cols-2 gap-2.5">
           {[['head', 'Head', 'from-amber-300 to-amber-500'], ['tail', 'Tail', 'from-slate-200 to-slate-400']].map(([k, name, g]) => (
             <button key={k} disabled={flipping} onClick={() => flip(k)} className={`rounded-2xl py-4 bg-gradient-to-br ${g} text-[#050A07] font-black transition active:scale-95 disabled:opacity-50`}>
@@ -464,7 +472,55 @@ function FairSheet({ onClose }) {
 /* ───────── Page ───────── */
 const TILES = [['color', 'Color', Palette], ['aviator', 'Aviator', Plane], ['bigsmall', 'Big/Small', Dices], ['coinflip', 'Coin Flip', Coins]];
 
+
+function UsdtModal({ type, wallet, onClose, onDone }) {
+  const [amt, setAmt] = useState('');
+  const [ref, setRef] = useState('');
+  const [busy, setBusy] = useState(false);
+  const submit = async () => {
+    setBusy(true);
+    try {
+      if (type === 'deposit') {
+        await hubCall('game_deposit_submit', { amount_usdt: Number(amt), tx_hash: ref });
+        toast('success', 'Deposit submitted!', 'Admin will verify & credit your USDT shortly.');
+      } else {
+        await hubCall('game_withdraw_request', { amount_usdt: Number(amt), bep20_address: ref });
+        toast('success', 'Withdraw requested!', 'USDT will be sent to your BEP-20 wallet.');
+      }
+      onDone?.();
+      onClose();
+    } catch (e) { toast('error', 'Failed', e.message); }
+    finally { setBusy(false); }
+  };
+  return (
+    <div className="fixed inset-0 z-50 flex items-end bg-black/75 backdrop-blur-sm" onClick={onClose}>
+      <div className="w-full max-w-md mx-auto rounded-t-3xl bg-[#0B1A12] border-t border-emerald-500/30 p-5 pb-8 space-y-4" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between">
+          <p className="text-[16px] font-extrabold">{type === 'deposit' ? 'Deposit USDT (BEP-20)' : 'Withdraw USDT (BEP-20)'}</p>
+          <button onClick={onClose} className="w-8 h-8 rounded-full bg-white/5 grid place-items-center"><X size={15} /></button>
+        </div>
+        {type === 'deposit' && (
+          <div className="rounded-2xl bg-black/40 border border-emerald-500/25 p-3 space-y-1.5">
+            <p className="text-[10.5px] font-bold text-emerald-300/75 uppercase">Send BEP-20 USDT to this address</p>
+            <div className="flex items-center gap-2">
+              <p className="num text-[11.5px] text-white break-all flex-1">{wallet?.deposit_address || 'Set deposit_address in Admin'}</p>
+              <button onClick={() => { navigator.clipboard?.writeText(wallet?.deposit_address || ''); toast('success', 'Copied!'); }} className="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-[#050A07] text-[11px] font-black shrink-0 inline-flex items-center gap-1"><Copy size={12}/>Copy</button>
+            </div>
+          </div>
+        )}
+        <input inputMode="decimal" value={amt} onChange={(e) => setAmt(e.target.value)} placeholder={type === 'deposit' ? 'Amount in USDT (min $1)' : 'Amount in USDT (min $2)'} className="input num" />
+        <input value={ref} onChange={(e) => setRef(e.target.value)} placeholder={type === 'deposit' ? 'Paste BEP-20 Transaction Hash (TxHash)' : 'Your BEP-20 USDT Address (0x...)'} className="input num" />
+        <button disabled={busy} onClick={submit} className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-lime-300 text-[#050A07] font-black text-sm active:scale-95 disabled:opacity-50">
+          {busy ? 'Processing…' : type === 'deposit' ? 'Submit Deposit' : 'Confirm Withdraw'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function Games() {
+  const [mode, setMode] = useState(() => localStorage.getItem('hnr_game_mode') || 'demo');
+  const [modal, setModal] = useState(null);
   const [game, setGame] = useState(() => localStorage.getItem('hnr_game') || 'color');
   const [wallet, setWallet] = useState(null);
   const [fair, setFair] = useState(false);
@@ -486,13 +542,17 @@ export default function Games() {
 
   return (
     <div className="p-4 space-y-3.5">
+      <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#07110B] border border-emerald-500/20">
+        <button onClick={() => { setMode('demo'); localStorage.setItem('hnr_game_mode', 'demo'); }} className={`py-2 rounded-xl text-xs font-black transition ${mode === 'demo' ? 'bg-gradient-to-r from-fuchsia-400 to-violet-500 text-white shadow' : 'text-emerald-200/60'}`}>Demo Coins</button>
+        <button onClick={() => { setMode('real'); localStorage.setItem('hnr_game_mode', 'real'); }} className={`py-2 rounded-xl text-xs font-black transition ${mode === 'real' ? 'bg-gradient-to-r from-emerald-400 to-lime-300 text-[#050A07] shadow' : 'text-emerald-200/60'}`}>Real USDT ($)</button>
+      </div>
       <div className={`${DARK} p-4 flex items-center gap-3`} style={{ backgroundImage: 'radial-gradient(circle at 0% 0%, rgba(168,85,247,.2), transparent 55%)' }}>
         <span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-fuchsia-400 to-violet-500 grid place-items-center shrink-0"><Coins size={22} className="text-white" /></span>
         <div className="flex-1 min-w-0">
-          <p className="text-[11px] font-semibold text-emerald-200/70">Play Coins</p>
-          <p className="num text-[24px] font-black leading-none mt-0.5">{wallet ? fmt(wallet.balance) : '—'}</p>
+          <p className="text-[11px] font-semibold text-emerald-200/70">{mode === 'real' ? 'Real USDT Balance' : 'Demo Coins'}</p>
+          <p className="num text-[24px] font-black leading-none mt-0.5">{wallet ? (mode === 'real' ? '$' + Number(wallet.usdt || 0).toFixed(2) : fmt(wallet.balance)) : '—'}</p>
         </div>
-        {wallet?.can_claim ? (
+        {mode === 'real' ? (<div className="flex gap-1.5"><button onClick={() => setModal('deposit')} className="px-3 py-2 rounded-xl bg-emerald-500 text-[#050A07] text-[11px] font-black inline-flex items-center gap-1"><ArrowDownToLine size={13}/>Deposit</button><button onClick={() => setModal('withdraw')} className="px-3 py-2 rounded-xl bg-white/10 text-white text-[11px] font-black inline-flex items-center gap-1"><ArrowUpFromLine size={13}/>Withdraw</button></div>) : wallet?.can_claim ? (
           <button onClick={claim} disabled={claiming} className="px-3.5 py-2.5 rounded-xl text-[12px] font-black bg-gradient-to-r from-amber-300 to-lime-300 text-[#050A07] inline-flex items-center gap-1.5 transition active:scale-95 animate-pulse disabled:opacity-60">
             <Gift size={14} />Free {fmt(wallet.daily_coins)}
           </button>
@@ -511,12 +571,13 @@ export default function Games() {
         ))}
       </div>
 
-      {(game === 'color' || game === 'bigsmall') && <RoundGame key={game} game={game} onBalance={onBalance} />}
-      {game === 'aviator' && <Aviator key="aviator" onBalance={onBalance} />}
-      {game === 'coinflip' && <CoinFlip key="coinflip" onBalance={onBalance} />}
+      {(game === 'color' || game === 'bigsmall') && <RoundGame key={game + mode} game={game} mode={mode} onBalance={onBalance} />}
+      {game === 'aviator' && <Aviator key={'aviator' + mode} mode={mode} onBalance={onBalance} />}
+      {game === 'coinflip' && <CoinFlip key={'coinflip' + mode} mode={mode} onBalance={onBalance} />}
 
       <p className="text-[10.5px] text-center text-emerald-300/50 px-3 leading-relaxed">Play Coins are for entertainment only — no cash value, no withdrawals. Tap <b>i</b> for odds and how fairness works.</p>
       {fair && <FairSheet onClose={() => setFair(false)} />}
+      {modal && <UsdtModal type={modal} wallet={wallet} onClose={() => setModal(null)} onDone={() => setMode((m) => m)} />}
     </div>
   );
 }
