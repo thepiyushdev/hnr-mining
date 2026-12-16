@@ -2,6 +2,7 @@
 //
 // Actions: get_mining_state · start_mine · claim_mine · claim_streak
 //          activate_boost · claim_ref_milestone
+//          game_* (Arcade: game_state · game_bet · game_cashout · game_flip · game_claim_daily → api/_games.js)
 //
 // Design rules
 //  • Identity comes ONLY from Telegram initData (HMAC-SHA256 with BOT_TOKEN).
@@ -18,6 +19,7 @@
 
 import crypto from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
+import { GAME_ACTIONS, GameError } from './_games.js'; // Arcade games (underscore = not its own Vercel function)
 
 /* ───────────────────────── Tunables ───────────────────────── */
 const CFG = {
@@ -296,13 +298,22 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'POST only' });
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+    // Arcade games only need the Telegram identity (initData), not a Supabase session.
+    const gameAction = GAME_ACTIONS[body.action];
+    if (gameAction) {
+      const tgUser = verifyInitData(body.initData);
+      if (!tgUser) throw new HttpError(401, 'Open HanuraCoin from Telegram to continue');
+      const out = await gameAction({ tgId: Number(tgUser.id), admin: getAdmin() }, body);
+      return res.status(200).json({ ok: true, server_time: new Date().toISOString(), ...out });
+    }
+
     const action = ACTIONS[body.action];
     if (!action) throw new HttpError(400, 'Unknown action');
     const ctx = await authenticate(body);
     const out = await action(ctx, body);
     return res.status(200).json({ ok: true, server_time: new Date().toISOString(), ...out });
   } catch (e) {
-    const status = e instanceof HttpError ? e.status : 500;
+    const status = e instanceof HttpError || e instanceof GameError ? e.status : 500;
     if (status >= 500) console.error('[mining-hub]', e);
     return res.status(status).json({ ok: false, error: status >= 500 ? 'Server error — try again' : e.message });
   }
