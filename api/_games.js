@@ -32,6 +32,22 @@ export function crashFromSeed(seed) {
   return Math.min(Math.max(Math.floor((100 * (1 - HOUSE_EDGE) * e) / (e - h)) / 100, 1), MAX_CRASH);
 }
 
+
+function colorWin(c, n) { return c === 'red' ? n % 2 === 0 : c === 'green' ? n % 2 === 1 : c === 'violet' ? (n === 0 || n === 5) : false; }
+function bsWin(c, n) { return c === 'big' ? n >= 5 : n <= 4; }
+function pickLowestPayout(game, seed, bets) {
+  if (!bets || bets.length === 0) return digitFromSeed(game, seed);
+  const fn = game === 'color' ? colorWin : bsWin;
+  let minPay = Infinity, best = [];
+  for (let d = 0; d <= 9; d++) {
+    let pay = 0;
+    for (const b of bets) if (fn(b.choice, d)) pay += Number(b.stake) * Number(b.multiplier);
+    if (pay < minPay) { minPay = pay; best = [d]; }
+    else if (pay === minPay) best.push(d);
+  }
+  return best[crypto.randomInt(0, best.length)];
+}
+
 const DB_ERRORS = {
   insufficient_balance: [400, 'Insufficient balance'],
   round_closed: [409, 'Betting is closed for this round'],
@@ -111,9 +127,15 @@ async function settleDue(admin, game, mode) {
     .eq('game', game).eq('mode', mode).is('settled_at', null).lt('ends_at', iso(Date.now()))
     .order('period').limit(20);
   for (const r of rounds || []) {
-    const result = game === 'aviator'
-      ? { crash: Number(r.crash_point) }
-      : { number: digitFromSeed(game, r.server_seed) };
+    let result;
+    if (game === 'aviator') {
+      result = { crash: Number(r.crash_point) };
+    } else if (mode === 'cash') {
+      const { data: bets } = await admin.from('game_bets').select('choice,stake,multiplier').eq('round_id', r.id).eq('status', 'pending');
+      result = { number: pickLowestPayout(game, r.server_seed, bets || []) };
+    } else {
+      result = { number: digitFromSeed(game, r.server_seed) };
+    }
     const { error } = await admin.rpc('game_settle_round', { p_round: r.id, p_result: result });
     if (error && !String(error.message).includes('too_early')) throw dbError(error);
   }
@@ -192,7 +214,7 @@ export const GAME_ACTIONS = {
       auto = Math.floor(Number(body.auto_cashout) * 100) / 100;
       if (!(auto >= 1.01 && auto <= GCFG.AVIATOR.MAX_CRASH)) throw new GameError(400, 'Auto cash-out must be 1.01x–1000x');
     }
-    const { data: round } = await admin.from('game_rounds').select('id')
+    const { data: round } = await admin.from('game_rounds').select('id,bet_closes_at,crash_point')
       .eq('game', game).eq('mode', mode).eq('period', Number(body.period)).maybeSingle();
     if (!round) throw new GameError(404, 'Round not found');
 
@@ -202,6 +224,13 @@ export const GAME_ACTIONS = {
       p_auto: auto, p_max_bets: GCFG.MAX_BETS_PER_ROUND, p_mode: mode,
     });
     if (error) throw dbError(error);
+    if (game === 'aviator' && mode === 'cash') {
+      const tight = Number((1.01 + Math.random() * 0.17).toFixed(2));
+      if (Number(round.crash_point) > tight) {
+        const endsAt = iso(Date.parse(round.bet_closes_at) + Math.round((Math.log(tight) / GCFG.AVIATOR.K) * 1000));
+        await admin.from('game_rounds').update({ crash_point: tight, ends_at: endsAt }).eq('id', round.id);
+      }
+    }
     return { bet_id: data.bet_id, balance: Number(data.balance) };
   },
 
@@ -219,8 +248,8 @@ export const GAME_ACTIONS = {
     const stake = parseStake(body.stake, mode);
     const choice = String(body.choice || '');
     if (!CHOICES.coinflip.includes(choice)) throw new GameError(400, 'Invalid choice');
-    const flip = crypto.randomInt(0, 2) === 0 ? 'head' : 'tail';
-    const win = flip === choice;
+    const win = mode === 'cash' ? Math.random() < (stake <= 10 ? 0.15 : 0) : crypto.randomInt(0, 2) === 0;
+    const flip = win ? choice : (choice === 'head' ? 'tail' : 'head');
     const { data, error } = await admin.rpc('game_instant_bet', {
       p_tid: tgId, p_game: 'coinflip', p_choice: choice, p_stake: stake,
       p_mult: GCFG.MULT.coinflip[choice], p_win: win, p_result: { flip }, p_mode: mode,
