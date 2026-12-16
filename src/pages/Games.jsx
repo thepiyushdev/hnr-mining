@@ -546,20 +546,32 @@ export default function Games() {
         <button onClick={() => { setMode('demo'); localStorage.setItem('hnr_game_mode', 'demo'); }} className={`py-2 rounded-xl text-xs font-black transition ${mode === 'demo' ? 'bg-gradient-to-r from-fuchsia-400 to-violet-500 text-white shadow' : 'text-emerald-200/60'}`}>Demo Coins</button>
         <button onClick={() => { setMode('real'); localStorage.setItem('hnr_game_mode', 'real'); }} className={`py-2 rounded-xl text-xs font-black transition ${mode === 'real' ? 'bg-gradient-to-r from-emerald-400 to-lime-300 text-[#050A07] shadow' : 'text-emerald-200/60'}`}>Real USDT ($)</button>
       </div>
-      <div className={`${DARK} p-4 flex items-center gap-3`} style={{ backgroundImage: 'radial-gradient(circle at 0% 0%, rgba(168,85,247,.2), transparent 55%)' }}>
-        <span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-fuchsia-400 to-violet-500 grid place-items-center shrink-0"><Coins size={22} className="text-white" /></span>
-        <div className="flex-1 min-w-0">
-          <p className="text-[11px] font-semibold text-emerald-200/70">{mode === 'real' ? 'Real USDT Balance' : 'Demo Coins'}</p>
-          <p className="num text-[24px] font-black leading-none mt-0.5">{wallet ? (mode === 'real' ? '$' + Number(wallet.usdt || 0).toFixed(2) : fmt(wallet.balance)) : '—'}</p>
+      <div className={`${DARK} p-4 space-y-3`} style={{ backgroundImage: 'radial-gradient(circle at 0% 0%, rgba(168,85,247,.2), transparent 55%)' }}>
+        <div className="flex items-center gap-3">
+          <span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-fuchsia-400 to-violet-500 grid place-items-center shrink-0"><Coins size={22} className="text-white" /></span>
+          <div className="flex-1 min-w-0">
+            <p className="text-[11px] font-semibold text-emerald-200/70">{mode === 'real' ? 'Real USDT Balance' : 'Demo Coins'}</p>
+            <p className="num text-[24px] font-black leading-none mt-0.5">{wallet ? (mode === 'real' ? '$' + Number(wallet.usdt || 0).toFixed(2) : fmt(wallet.balance)) : '—'}</p>
+          </div>
+          {mode !== 'real' && (wallet?.can_claim ? (
+            <button onClick={claim} disabled={claiming} className="px-3.5 py-2.5 rounded-xl text-[12px] font-black bg-gradient-to-r from-amber-300 to-lime-300 text-[#050A07] inline-flex items-center gap-1.5 transition active:scale-95 animate-pulse disabled:opacity-60">
+              <Gift size={14} />Free {fmt(wallet.daily_coins)}
+            </button>
+          ) : wallet ? (
+            <span className="text-[10.5px] text-emerald-200/60 inline-flex items-center gap-1"><Hourglass size={11} />Tomorrow</span>
+          ) : null)}
+          <button onClick={() => setFair(true)} aria-label="Fair play info" className="w-8 h-8 rounded-full bg-white/5 border border-white/10 grid place-items-center text-emerald-200 active:scale-90 shrink-0"><Info size={15} /></button>
         </div>
-        {mode === 'real' ? (<div className="flex gap-1.5"><button onClick={() => setModal('deposit')} className="px-3 py-2 rounded-xl bg-emerald-500 text-[#050A07] text-[11px] font-black inline-flex items-center gap-1"><ArrowDownToLine size={13}/>Deposit</button><button onClick={() => setModal('withdraw')} className="px-3 py-2 rounded-xl bg-white/10 text-white text-[11px] font-black inline-flex items-center gap-1"><ArrowUpFromLine size={13}/>Withdraw</button></div>) : wallet?.can_claim ? (
-          <button onClick={claim} disabled={claiming} className="px-3.5 py-2.5 rounded-xl text-[12px] font-black bg-gradient-to-r from-amber-300 to-lime-300 text-[#050A07] inline-flex items-center gap-1.5 transition active:scale-95 animate-pulse disabled:opacity-60">
-            <Gift size={14} />Free {fmt(wallet.daily_coins)}
-          </button>
-        ) : wallet ? (
-          <span className="text-[10.5px] text-emerald-200/60 inline-flex items-center gap-1"><Hourglass size={11} />Free coins tomorrow</span>
-        ) : null}
-        <button onClick={() => setFair(true)} aria-label="Fair play info" className="w-8 h-8 rounded-full bg-white/5 border border-white/10 grid place-items-center text-emerald-200 active:scale-90"><Info size={15} /></button>
+        {mode === 'real' && (
+          <div className="grid grid-cols-2 gap-2">
+            <button onClick={() => setModal('deposit')} className="py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-lime-300 text-[#050A07] text-xs font-black inline-flex items-center justify-center gap-1.5 active:scale-95 transition">
+              <ArrowDownToLine size={14} />Deposit USDT
+            </button>
+            <button onClick={() => setModal('withdraw')} className="py-2.5 rounded-xl bg-white/10 border border-white/15 text-white text-xs font-black inline-flex items-center justify-center gap-1.5 active:scale-95 transition">
+              <ArrowUpFromLine size={14} />Withdraw USDT
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-4 gap-2">
