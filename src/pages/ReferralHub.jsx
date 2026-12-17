@@ -73,6 +73,50 @@ function InviteTab({ d, onClaim, claiming }) {
         </div>
       </div>
 
+      {/* $0.50 Launch Reward */}
+      {r.launch_reward && (
+        <div className={`${DARK} p-4 space-y-3`} style={{ backgroundImage: 'radial-gradient(circle at 100% 0%, rgba(250,204,21,.16), transparent 60%)' }}>
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-amber-300">$0.50 Launch Reward</p>
+              <p className="num text-[24px] font-black leading-none text-white mt-1">${Number(r.launch_reward.total_usdt || 0).toFixed(2)}</p>
+            </div>
+            <span className="text-[10.5px] font-bold px-2.5 py-1 rounded-full bg-amber-400/15 border border-amber-300/35 text-amber-300 shrink-0">
+              Unlocks at Launch
+            </span>
+          </div>
+          <p className="text-[11.5px] text-emerald-200/75 leading-relaxed">
+            Earn <span className="font-bold text-lime-300">$0.50</span> for every invited friend who reaches <span className="font-bold text-white">50,000+ HNR</span> in mining.
+          </p>
+          <div className="flex items-center justify-between text-[11px] pt-1 border-t border-white/10">
+            <span className="text-emerald-200/60">Qualified friends (50k+ HNR)</span>
+            <span className="num font-bold text-lime-300">{r.launch_reward.qualified} / {r.launch_reward.friends.length}</span>
+          </div>
+          {r.launch_reward.friends.length > 0 && (
+            <div className="space-y-2 pt-1">
+              {r.launch_reward.friends.slice(0, 8).map((fr, i) => {
+                const pct = Math.min(100, Math.round((fr.points / 50000) * 100));
+                return (
+                  <div key={i} className="rounded-xl bg-white/[0.03] border border-white/10 px-3 py-2 space-y-1.5">
+                    <div className="flex items-center justify-between text-[11.5px]">
+                      <span className="font-semibold truncate pr-2">{fr.name}</span>
+                      {fr.qualified ? (
+                        <span className="num font-bold text-lime-300 shrink-0">+$0.50 ✅</span>
+                      ) : (
+                        <span className="num text-[10.5px] text-emerald-200/70 shrink-0">{f(fr.points)} / 50,000 HNR</span>
+                      )}
+                    </div>
+                    <div className="h-1.5 rounded-full bg-emerald-950 overflow-hidden">
+                      <div className={`h-full rounded-full ${fr.qualified ? 'bg-lime-300' : 'bg-gradient-to-r from-emerald-400 to-amber-300'}`} style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Milestone ladder */}
       <div className={`${DARK} p-4 space-y-4`}>
         <div className="flex items-center justify-between">

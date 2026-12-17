@@ -203,6 +203,28 @@ async function snapshot(ctx, { withRefs = false, extra = {}, state } = {}) {
       .from('hub_milestone_claims').select('milestone,reward').eq('telegram_id', ctx.tgId);
     if (error) throw error;
     referral = referralView(ctx, data || []);
+    const { data: me } = await ctx.admin.from('users').select('id').eq('telegram_id', ctx.tgId).maybeSingle();
+    let launchFriends = [];
+    if (me?.id) {
+      const { data: refs } = await ctx.admin
+        .from('users')
+        .select('first_name,username,points')
+        .eq('referred_by', me.id)
+        .order('points', { ascending: false })
+        .limit(50);
+      launchFriends = (refs || []).map((u) => {
+        const pts = Math.floor(Number(u.points || 0));
+        return { name: u.first_name || u.username || 'Miner', points: pts, qualified: pts >= 50000 };
+      });
+    }
+    const qualified = launchFriends.filter((x) => x.qualified).length;
+    referral.launch_reward = {
+      per_ref: 0.5,
+      target_hnr: 50000,
+      qualified,
+      total_usdt: Number((qualified * 0.5).toFixed(2)),
+      friends: launchFriends,
+    };
   }
 
   return {
