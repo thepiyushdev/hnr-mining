@@ -13,43 +13,60 @@
     document.write('<script type="text/javascript" src="' + cpaUrl + '" onload="window.__cpaLoaded=true" onerror="window.__cpaError=true"><\/script>');
   </script>
   <style>
-    body {
+    * { box-sizing: border-box; }
+    html, body {
       margin: 0;
-      background: #0f172a;
-      color: #fff;
-      font-family: sans-serif;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      text-align: center;
-      padding: 20px;
-      box-sizing: border-box;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background: #ffffff !important;
+      color: #111827 !important;
+      font-family: system-ui, -apple-system, sans-serif;
     }
-    .msg { max-width: 360px; }
-    .err { color: #f87171; font-size: 13px; margin-top: 12px; display: none; }
+    .topbar {
+      background: #050a07;
+      color: #a3e635;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      border-bottom: 2px solid #22c55e;
+    }
+    #loader {
+      padding: 40px 20px;
+      text-align: center;
+      color: #374151;
+    }
+    #err { color: #dc2626; font-size: 13px; margin-top: 8px; display: none; }
+    table { width: 100% !important; max-width: 100% !important; }
+    img { max-width: 100%; height: auto; }
   </style>
 </head>
 <body>
-  <div class="msg">
-    <h3 id="title">Loading Super Offers...</h3>
-    <p id="sub">Complete any task to earn Cash Coins automatically.</p>
-    <p id="err" class="err"></p>
+  <div class="topbar">HANURACOIN • SUPER OFFERS</div>
+  <div id="loader">
+    <h3 style="margin:0 0 6px;">Loading Super Offers...</h3>
+    <p style="margin:0;font-size:13px;">Thoda ruk jao, tasks load ho rahe hain.</p>
+    <p id="err"></p>
   </div>
   <script>
+    var check = setInterval(function() {
+      if (window.__cpaLoaded) {
+        var l = document.getElementById('loader');
+        if (l) l.style.display = 'none';
+        clearInterval(check);
+      }
+    }, 300);
+
     setTimeout(function() {
       var errEl = document.getElementById('err');
-      if (window.__cpaError) {
-        document.getElementById('title').textContent = 'Offerwall Blocked';
-        errEl.style.display = 'block';
-        errEl.textContent = 'singingfiles.com load nahi hua (ISP/AdBlock block). CPAGrip Domain Options mein doosra domain choose karo.';
-      } else if (!window.__cpaLoaded) {
-        errEl.style.display = 'block';
-        errEl.textContent = 'singingfiles.com slow hai ya blocked hai.';
-      } else if (document.body.children.length <= 2 && typeof window.call_locker === 'function') {
-        window.call_locker();
+      if (window.__cpaError || !window.__cpaLoaded) {
+        if (errEl) {
+          errEl.style.display = 'block';
+          errEl.textContent = 'Offers load nahi hue. VPN/AdBlock off karke dubara try karo.';
+        }
       }
-    }, 3000);
+    }, 4000);
   </script>
 </body>
 </html>
