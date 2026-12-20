@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HanuraCoin - Super Offers</title>
+  <script>
+    var params = new URLSearchParams(window.location.search);
+    var uid = params.get('uid') || '';
+    var cpaUrl = 'https://singingfiles.com/script_include.php?id=1924655&tracking_id=' + encodeURIComponent(uid);
+    window.__cpaLoaded = false;
+    window.__cpaError = false;
+    document.write('<script type="text/javascript" src="' + cpaUrl + '" onload="window.__cpaLoaded=true" onerror="window.__cpaError=true"><\/script>');
+  </script>
   <style>
     body {
       margin: 0;
@@ -15,21 +23,33 @@
       align-items: center;
       min-height: 100vh;
       text-align: center;
+      padding: 20px;
+      box-sizing: border-box;
     }
+    .msg { max-width: 360px; }
+    .err { color: #f87171; font-size: 13px; margin-top: 12px; display: none; }
   </style>
 </head>
 <body>
-  <div>
-    <h3>Loading Super Offers...</h3>
-    <p>Complete any task to earn Cash Coins automatically.</p>
+  <div class="msg">
+    <h3 id="title">Loading Super Offers...</h3>
+    <p id="sub">Complete any task to earn Cash Coins automatically.</p>
+    <p id="err" class="err"></p>
   </div>
   <script>
-    const params = new URLSearchParams(window.location.search);
-    const uid = params.get('uid') || '';
-    const s = document.createElement('script');
-    s.type = 'text/javascript';
-    s.src = `https://singingfiles.com/script_include.php?id=1924655&tracking_id=${encodeURIComponent(uid)}`;
-    document.head.appendChild(s);
+    setTimeout(function() {
+      var errEl = document.getElementById('err');
+      if (window.__cpaError) {
+        document.getElementById('title').textContent = 'Offerwall Blocked';
+        errEl.style.display = 'block';
+        errEl.textContent = 'singingfiles.com load nahi hua (ISP/AdBlock block). CPAGrip Domain Options mein doosra domain choose karo.';
+      } else if (!window.__cpaLoaded) {
+        errEl.style.display = 'block';
+        errEl.textContent = 'singingfiles.com slow hai ya blocked hai.';
+      } else if (document.body.children.length <= 2 && typeof window.call_locker === 'function') {
+        window.call_locker();
+      }
+    }, 3000);
   </script>
 </body>
 </html>
