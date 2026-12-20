@@ -52,6 +52,30 @@ async function notifyUser(chatId, text) {
 }
 
 export default async function handler(req, res) {
+  if (req.query?.cpagrip === '1') {
+    const data = req.method === 'POST' ? (typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {})) : (req.query || {});
+    const { password, tracking_id, payout } = data;
+    const expected = process.env.CPAGRIP_PASSWORD || 'hanura_cpa_2026';
+    if (password !== expected) return res.status(403).send('Invalid password');
+    if (!tracking_id || !payout) return res.status(400).send('Missing params');
+    const coins = Math.ceil(parseFloat(payout) * 1000);
+    try {
+      const db = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+      let { data: u } = await db.from('users').select('*').eq('tg_id', tracking_id).maybeSingle();
+      let col = 'tg_id';
+      if (!u) {
+        const res2 = await db.from('users').select('*').eq('telegram_id', tracking_id).maybeSingle();
+        u = res2.data; col = 'telegram_id';
+      }
+      if (!u) return res.status(404).send('User not found');
+      const balCol = 'cash_hnr' in u ? 'cash_hnr' : 'cash_coins';
+      await db.from('users').update({ [balCol]: Number(u[balCol] || 0) + coins }).eq(col, tracking_id);
+      return res.status(200).send('OK');
+    } catch (e) {
+      return res.status(500).send('Server error');
+    }
+  }
+
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method not allowed' });
 
   try {

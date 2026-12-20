@@ -733,10 +733,24 @@ export default function Earn({ onExit }) {
             </div>
 
             {superOffers.length === 0 ? (
-              <div className="rounded-2xl p-6 bg-[#091810] border border-emerald-500/30 text-center space-y-1.5">
-                <Crown size={24} className="mx-auto text-emerald-400/50" />
-                <p className="text-xs font-bold text-white">New Super Offers Coming Soon</p>
-                <p className="text-[11px] text-emerald-400/60">Try Mega Offer or Offerwalls while new campaigns load.</p>
+              <div className="rounded-2xl p-4 bg-[#091810] border-2 border-lime-400/50 space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-black text-white">Instant Super Offerwall</h3>
+                    <p className="text-[11px] text-emerald-300/80 mt-0.5">Complete apps, surveys &amp; signups. Cash Coins credit automatically.</p>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-md bg-lime-400 text-[#050A07] text-[10px] font-black uppercase">Live</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!tgId) return toast('warn', 'Telegram Required', 'Open inside Telegram.');
+                    openLink(`${window.location.origin}/super-offer.html?uid=${tgId}`);
+                  }}
+                  className="w-full py-2.5 rounded-xl bg-lime-400 text-[#050A07] text-xs font-black uppercase tracking-wide"
+                >
+                  Open Super Offers →
+                </button>
               </div>
             ) : (
               <div className="space-y-3">
