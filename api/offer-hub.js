@@ -65,7 +65,89 @@ export default async function handler(req, res) {
       const { data: valid } = await db.rpc('verify_admin_password', { pw });
       if (!valid) return res.status(401).json({ ok: false, error: 'Unauthorized' });
 
-      if (action === 'admin_list') {
+      if (action === 'admin_creator_list') {
+      const { data: rows, error } = await db
+        .from('creator_submissions')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(200);
+      if (error) return res.status(500).json({ ok: false, error: error.message });
+      return res.status(200).json({ ok: true, submissions: rows || [] });
+    }
+
+    if (action === 'admin_creator_decide') {
+      const _b = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+      const subId = Number(_b.id);
+      const decision = String(_b.decision || '').trim();
+      const adminNote = String(_b.admin_note || '').trim().slice(0, 300);
+      if (!subId || !['approve', 'reject', 'revoke'].includes(decision)) {
+        return res.status(400).json({ ok: false, error: 'Invalid decision' });
+      }
+
+      const expectedStatus = decision === 'revoke' ? 'approved' : 'pending';
+      const nextStatus = decision === 'approve' ? 'approved' : decision === 'reject' ? 'rejected' : 'revoked';
+
+      const { data: sub, error: updErr } = await db
+        .from('creator_submissions')
+        .update({
+          status: nextStatus,
+          admin_note: adminNote || (decision === 'revoke' ? 'Post removed before 90 days' : null),
+          reviewed_at: new Date().toISOString(),
+        })
+        .eq('id', subId)
+        .eq('status', expectedStatus)
+        .select('*')
+        .maybeSingle();
+
+      if (updErr) return res.status(500).json({ ok: false, error: updErr.message });
+      if (!sub) return res.status(409).json({ ok: false, error: 'Submission already processed' });
+
+      const reward = Number(sub.reward_hnr || 0);
+      if (decision === 'approve' || decision === 'revoke') {
+        const { data: uRow } = await db
+          .from('users')
+          .select('id, points')
+          .eq('telegram_id', sub.telegram_id)
+          .maybeSingle();
+        if (uRow) {
+          const curPts = Number(uRow.points || 0);
+          const nextPts = decision === 'approve' ? curPts + reward : Math.max(0, curPts - reward);
+          await db.from('users').update({ points: nextPts }).eq('id', uRow.id);
+        }
+      }
+
+      const taskName =
+        sub.task_type === 'founder_article'
+          ? 'Founder Article Task'
+          : sub.task_type === 'hnr_video'
+          ? 'HanuraCoin Video (1K+ Views)'
+          : 'Founder Video (1K+ Views)';
+
+      if (decision === 'approve') {
+        await notifyUser(
+          sub.telegram_id,
+          `✅ <b>Creator Task Approved!</b>\n\n🎉 +${reward.toLocaleString()} HNR has been added to your Mining balance for <b>${taskName}</b>.\n\n⚠️ Remember to keep your post live for at least 90 days.`
+        );
+      } else if (decision === 'reject') {
+        await notifyUser(
+          sub.telegram_id,
+          `❌ <b>Creator Task Rejected</b>\n\nTask: <b>${taskName}</b>\nReason: ${adminNote || 'Did not meet requirements (real views, ownership proof, or original content).'}\n\nYou can fix it and submit again!`
+        );
+      } else {
+        await notifyUser(
+          sub.telegram_id,
+          `⚠️ <b>Creator Reward Revoked</b>\n\n-${reward.toLocaleString()} HNR was deducted for <b>${taskName}</b>.\nReason: ${adminNote || 'Submitted post was removed before 90 days.'}`
+        );
+      }
+
+      return res.status(200).json({
+        ok: true,
+        submission: sub,
+        message: decision === 'approve' ? `Credited +${reward} HNR` : decision === 'revoke' ? `Revoked -${reward} HNR` : 'Rejected',
+      });
+    }
+
+    if (action === 'admin_list') {
         const [
           { data: withdrawals },
           { data: cfg },
@@ -401,6 +483,81 @@ export default async function handler(req, res) {
       if (error) return res.status(500).json({ ok: false, error: error.message });
       if (!data?.ok) return res.status(404).json({ ok: false, error: 'No active campaign right now' });
       return res.status(200).json(data);
+    }
+
+    if (action === 'creator_list') {
+      const { data: rows, error } = await db
+        .from('creator_submissions')
+        .select('id, task_type, platform, post_url, note, reward_hnr, status, admin_note, created_at, reviewed_at')
+        .eq('telegram_id', tgId)
+        .order('created_at', { ascending: false })
+        .limit(30);
+      if (error) return res.status(500).json({ ok: false, error: error.message });
+      return res.status(200).json({ ok: true, submissions: rows || [] });
+    }
+
+    if (action === 'creator_submit') {
+      const _b = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+      const REWARDS = { founder_article: 5000, hnr_video: 10000, founder_video: 10000 };
+      const taskType = String(_b.task_type || '').trim();
+      const platform = String(_b.platform || 'Other').trim().slice(0, 40);
+      const rawUrl = String(_b.post_url || '').trim().slice(0, 500);
+      const note = String(_b.note || '').trim().slice(0, 240);
+
+      if (!REWARDS[taskType]) return res.status(400).json({ ok: false, error: 'Invalid creator task' });
+      let parsedUrl;
+      try {
+        parsedUrl = new URL(rawUrl);
+        if (!['http:', 'https:'].includes(parsedUrl.protocol)) throw new Error('bad protocol');
+      } catch {
+        return res.status(400).json({ ok: false, error: 'Please enter a valid https:// link' });
+      }
+      const normUrl = (parsedUrl.host.toLowerCase() + parsedUrl.pathname.replace(/\/+$/, '') + parsedUrl.search).slice(0, 500);
+
+      const { count: pendingCount } = await db
+        .from('creator_submissions')
+        .select('id', { count: 'exact', head: true })
+        .eq('telegram_id', tgId)
+        .eq('status', 'pending');
+      if ((pendingCount || 0) >= 5) {
+        return res.status(429).json({ ok: false, error: 'You already have 5 pending links under review. Wait for approval first.' });
+      }
+
+      const { data: dup } = await db
+        .from('creator_submissions')
+        .select('id, status')
+        .eq('normalized_url', normUrl)
+        .in('status', ['pending', 'approved'])
+        .maybeSingle();
+      if (dup) {
+        return res.status(409).json({ ok: false, error: 'This link has already been submitted.' });
+      }
+
+      const { data: uRow } = await db
+        .from('users')
+        .select('username, first_name')
+        .eq('telegram_id', tgId)
+        .maybeSingle();
+
+      const { data: inserted, error: insErr } = await db
+        .from('creator_submissions')
+        .insert({
+          telegram_id: tgId,
+          username: uRow?.username || null,
+          first_name: uRow?.first_name || null,
+          task_type: taskType,
+          platform,
+          post_url: rawUrl,
+          normalized_url: normUrl,
+          note: note || null,
+          reward_hnr: REWARDS[taskType],
+          status: 'pending',
+        })
+        .select('*')
+        .single();
+
+      if (insErr) return res.status(500).json({ ok: false, error: insErr.message });
+      return res.status(200).json({ ok: true, submission: inserted });
     }
 
     if (action === 'submit_super') {

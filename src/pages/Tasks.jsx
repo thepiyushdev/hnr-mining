@@ -1,4 +1,5 @@
 import AdChest from '../components/AdChest.jsx';
+import CreatorTasks from '../components/CreatorTasks.jsx';
 import LuckySpin from '../components/LuckySpin.jsx';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import {
@@ -347,6 +348,7 @@ export default function Tasks({ goTab }) {
         )}
       </div>
 
+      <CreatorTasks onDone={load} />
       <AdChest ad={triggerRewardedAd} onDone={load} />
       <LuckySpin ad={triggerRewardedAd} onDone={load} />
 
