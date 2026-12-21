@@ -16,6 +16,7 @@ import PromoCarousel from '../components/PromoCarousel.jsx';
 import { ConfettiLayer, confettiBurst } from '../components/Confetti.jsx';
 import WelcomePass from '../components/WelcomePass.jsx';
 import EligibilityStrip from '../components/EligibilityStrip.jsx';
+import CreatorTasks from '../components/CreatorTasks.jsx';
 import { LiveMined } from '../components/LiveMined.jsx';
 import RoadmapCard, { CommunityMilestone } from './Roadmap.jsx';
 
@@ -406,6 +407,7 @@ export default function MiningHome({ onState, go }) {
       {hub?.starter?.show && <StarterQuest q={hub.starter} onStep={onStep} />}
       {hub?.checkin && <StreakStrip ck={hub.checkin} cash={hub.config?.day7_cash ?? 20} busy={!!busy.streak} onClaim={claimStreak} />}
 
+      <CreatorTasks onDone={load} />
       {/* Quick actions */}
       <div className="grid grid-cols-4 gap-2.5">
         {QA.map(([n, I, c]) => (

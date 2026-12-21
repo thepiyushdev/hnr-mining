@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import {
   PenTool, Video, UserCheck, Copy, Check, ExternalLink, X,
   Clock, CheckCircle2, XCircle, Sparkles, AlertTriangle, ShieldAlert
@@ -243,9 +244,12 @@ export default function CreatorTasks({ onDone }) {
         </div>
       )}
 
-      {selected && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
-          <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-slate-950 border border-emerald-500/30 text-white p-4 space-y-4 shadow-2xl">
+      {selected && typeof document !== 'undefined' && createPortal(
+        <div
+          onClick={(e) => { if (e.target === e.currentTarget) setSelected(null); }}
+          className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3"
+        >
+          <div className="w-full max-w-md max-h-[82dvh] overflow-y-auto overscroll-contain rounded-2xl bg-slate-950 border border-emerald-500/30 text-white p-4 space-y-4 shadow-2xl">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <span className="inline-block px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold">
@@ -366,7 +370,8 @@ export default function CreatorTasks({ onDone }) {
               </button>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
