@@ -53,6 +53,75 @@ async function notifyUser(chatId, text) {
 
 export default async function handler(req, res) {
 
+  if (req.query?.ogads === '1') {
+    try {
+      const q = { ...(req.query || {}), ...(typeof req.body === 'object' && req.body ? req.body : {}) };
+      const expectedSecret = String(process.env.OGADS_POSTBACK_SECRET || '').trim();
+      if (expectedSecret && String(q.secret || '').trim() !== expectedSecret) {
+        return res.status(403).send('Invalid secret');
+      }
+
+      const tid = Number(q.tid || q.aff_sub4 || 0);
+      const offerId = String(q.offer_id || q.id || '').trim().slice(0, 80);
+      const offerName = String(q.offer_name || 'Super Offer').trim().slice(0, 160);
+      const payoutUsd = Number(q.payout || 0);
+      const ts = String(q.ts || q.session_timestamp || '').trim();
+      const ran = String(q.ran || '').trim();
+      const sessionIp = String(q.ip || q.session_ip || '').trim().slice(0, 64);
+
+      if (!Number.isFinite(tid) || tid <= 0) {
+        return res.status(400).send('Missing tid');
+      }
+
+      const reward = calcSuperReward(payoutUsd);
+      if (reward <= 0) {
+        return res.status(200).send('Zero payout ignored');
+      }
+
+      const txKey = `ogads:${tid}:${offerId || 'na'}:${ts || ran || Date.now()}`;
+      const db = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+
+      const { error: insErr } = await db.from('ogads_postbacks').insert({
+        tx_key: txKey,
+        telegram_id: tid,
+        offer_id: offerId || null,
+        offer_name: offerName,
+        payout_usd: payoutUsd,
+        reward_coins: reward,
+        session_ip: sessionIp || null,
+        credited: true,
+      });
+
+      if (insErr) {
+        if (insErr.code === '23505') return res.status(200).send('Duplicate ignored');
+        return res.status(500).send(insErr.message);
+      }
+
+      const { data: uRow } = await db
+        .from('users')
+        .select('id, offer_points')
+        .eq('telegram_id', tid)
+        .maybeSingle();
+
+      if (uRow) {
+        await db
+          .from('users')
+          .update({ offer_points: Number(uRow.offer_points || 0) + reward })
+          .eq('id', uRow.id);
+
+        const safeName = offerName.replace(/[<>&]/g, '');
+        await notifyUser(
+          tid,
+          `🎉 <b>Super Offer Completed!</b>\n\n✅ <b>${safeName}</b>\n💰 <b>+${reward} Cash Coins</b> credited automatically to your Cash Mode balance!`
+        );
+      }
+
+      return res.status(200).send('OK');
+    } catch (err) {
+      return res.status(500).send(err.message || 'Server error');
+    }
+  }
+
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method not allowed' });
 
   try {
@@ -558,6 +627,75 @@ export default async function handler(req, res) {
 
       if (insErr) return res.status(500).json({ ok: false, error: insErr.message });
       return res.status(200).json({ ok: true, submission: inserted });
+    }
+
+    if (action === 'ogads_offers') {
+      const apiKey = String(process.env.OGADS_API_KEY || '').trim();
+      if (!apiKey) {
+        return res.status(500).json({ ok: false, error: 'OGADS_API_KEY not configured on server' });
+      }
+
+      const rawIp = req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || req.socket?.remoteAddress || '';
+      const clientIp = String(rawIp).split(',')[0].trim().replace(/^::ffff:/, '');
+      const ua = String(
+        body.ua ||
+        req.headers['user-agent'] ||
+        'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Mobile Safari/537.36'
+      ).slice(0, 400);
+      const lang = String(req.headers['accept-language'] || 'en').split(',')[0].split('-')[0].replace(/[^a-z]/gi, '') || 'en';
+
+      const params = new URLSearchParams({
+        ip: clientIp || '1.1.1.1',
+        user_agent: ua,
+        lang,
+        site: WEBAPP_URL,
+        max: '25',
+        aff_sub4: String(tgId),
+        aff_sub5: 'hnr_super',
+      });
+
+      const ogRes = await fetch(`https://apptrck.org/api/v2?${params.toString()}`, {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          Accept: 'application/json',
+        },
+      });
+
+      const ogJson = await ogRes.json().catch(() => null);
+      if (!ogRes.ok || !ogJson || ogJson.success === false) {
+        return res.status(502).json({
+          ok: false,
+          error: ogJson?.error || `OGAds API error (${ogRes.status})`,
+        });
+      }
+
+      const rawOffers = Array.isArray(ogJson.offers) ? ogJson.offers : [];
+      const offers = rawOffers
+        .map((o) => {
+          const payoutUsd = Number(o.payout || 0);
+          return {
+            id: String(o.offerid ?? o.id ?? o.offer_id ?? ''),
+            title: String(o.name_short || o.name || 'Super Task'),
+            description: String(o.advisory || o.description || 'Install & complete the required steps to earn coins.'),
+            picture: String(o.picture || o.icon || ''),
+            payout_usd: payoutUsd,
+            reward: calcSuperReward(payoutUsd),
+            link: String(o.link || o.url || ''),
+            device: String(o.device || ''),
+            country: String(o.country || ''),
+          };
+        })
+        .filter((o) => o.id && o.link && o.reward > 0);
+
+      const { data: compRows } = await db
+        .from('ogads_postbacks')
+        .select('id, offer_id, offer_name, reward_coins, created_at')
+        .eq('telegram_id', tgId)
+        .order('created_at', { ascending: false })
+        .limit(20);
+
+      return res.status(200).json({ ok: true, offers, completed: compRows || [] });
     }
 
     if (action === 'submit_super') {
