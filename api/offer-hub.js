@@ -630,7 +630,7 @@ export default async function handler(req, res) {
     }
 
     if (action === 'ogads_offers') {
-      const apiKey = String(process.env.OGADS_API_KEY || '').trim();
+      const apiKey = String(process.env.OGADS_API_KEY || '').trim().replace(/^["']|["']$/g, '').replace(/^Bearer\s+/i, '').trim();
       if (!apiKey) {
         return res.status(500).json({ ok: false, error: 'OGADS_API_KEY not configured on server' });
       }
@@ -662,11 +662,14 @@ export default async function handler(req, res) {
         },
       });
 
-      const ogJson = await ogRes.json().catch(() => null);
+      const ogText = await ogRes.text().catch(() => '');
+      let ogJson = null;
+      try { ogJson = JSON.parse(ogText); } catch {}
       if (!ogRes.ok || !ogJson || ogJson.success === false) {
+        const msg = ogJson?.error || ogJson?.message || ogText.slice(0, 120) || `OGAds API error (${ogRes.status})`;
         return res.status(502).json({
           ok: false,
-          error: ogJson?.error || `OGAds API error (${ogRes.status})`,
+          error: `OGAds (${ogRes.status}): ${msg} [len:${apiKey.length}, pipe:${apiKey.includes('|')}]`,
         });
       }
 
