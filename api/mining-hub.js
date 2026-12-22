@@ -214,15 +214,15 @@ async function snapshot(ctx, { withRefs = false, extra = {}, state } = {}) {
         .limit(50);
       launchFriends = (refs || []).map((u) => {
         const pts = Math.floor(Number(u.points || 0));
-        return { name: u.first_name || u.username || 'Miner', points: pts, qualified: pts >= 50000 };
+        return { name: u.first_name || u.username || 'Miner', points: pts, qualified: pts >= 100000 };
       });
     }
     const qualified = launchFriends.filter((x) => x.qualified).length;
     referral.launch_reward = {
-      per_ref: 0.5,
-      target_hnr: 50000,
+      per_ref: 2,
+      target_hnr: 100000,
       qualified,
-      total_usdt: Number((qualified * 0.5).toFixed(2)),
+      total_usdt: Number((qualified * 2).toFixed(2)),
       friends: launchFriends,
     };
   }
