@@ -312,16 +312,36 @@ function StreakStrip({ ck, cash, busy, onClaim }) {
 }
 
 /* ───────── Page ───────── */
+const miningCacheKey = () => `hnr_mining_cache_v1_${window.Telegram?.WebApp?.initDataUnsafe?.user?.id || 'dev'}`;
+const readMiningCache = () => {
+  try {
+    const j = JSON.parse(localStorage.getItem(miningCacheKey()) || 'null');
+    return j && j.state ? j : null;
+  } catch { return null; }
+};
+const writeMiningCache = (state, hub) => {
+  try {
+    const safeHub = hub ? {
+      ...hub,
+      cash_bonus: 0,
+      streak_claim: null,
+      starter: hub.starter ? { ...hub.starter, just_granted: false } : hub.starter,
+    } : null;
+    localStorage.setItem(miningCacheKey(), JSON.stringify({ state, hub: safeHub, ts: Date.now() }));
+  } catch {}
+};
+
 export default function MiningHome({ onState, go }) {
-  const [s, setS] = useState(null);       // get_state payload (same shape Home.jsx used)
-  const [hub, setHub] = useState(null);   // null = hub API unavailable → legacy mode
+  const [cachedInit] = useState(() => readMiningCache());
+  const [s, setS] = useState(cachedInit?.state || null);
+  const [hub, setHub] = useState(cachedInit?.hub || null);
   const [now, setNow] = useState(Date.now());
   const [busy, setBusy] = useState({});
   const lock = useRef(false);
   const { triggerRewardedAd, AdModal } = useAds();
 
   const apply = useCallback((j) => {
-    setS(j.state); setHub(j); onState?.(j.state);
+    setS(j.state); setHub(j); onState?.(j.state); writeMiningCache(j.state, j);
     if (j.starter?.just_granted) {
       celebrate({ title: 'Starter Quest complete', value: '+' + f(j.starter.bonus) + ' HNR', sub: 'One-time bonus added to your balance' });
       sfx.coin();
@@ -335,11 +355,11 @@ export default function MiningHome({ onState, go }) {
       // Hub unreachable → old behaviour, new widgets hidden.
       const { data, error } = await sb.rpc('get_state');
       if (error) toast('error', 'Could not load', error.message);
-      setS(data); setHub(null); onState?.(data);
+      setS(data); setHub(null); onState?.(data); if (data) writeMiningCache(data, null);
       return { state: data };
     }
   }, [apply, onState]);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { if (cachedInit?.state) onState?.(cachedInit.state); load(); }, [load]);
 
   const ses0 = s?.session && s.session.id ? s.session : null;
   const hasOpen = !!(ses0 && !ses0.claimed);
@@ -428,7 +448,7 @@ export default function MiningHome({ onState, go }) {
     else go?.('Refer');
   };
 
-  if (!s) return <div className="p-4 space-y-3.5"><Sk c="h-[430px]" /><Sk c="h-24" /><Sk c="h-40" /><div className="grid grid-cols-2 gap-3"><Sk c="h-36" /><Sk c="h-36" /></div></div>;
+  if (!s) return <div className="p-4 space-y-3"><Sk c="h-44 rounded-[20px]" /><Sk c="h-14 rounded-2xl" /><div className="grid grid-cols-2 gap-3"><Sk c="h-28 rounded-[20px]" /><Sk c="h-28 rounded-[20px]" /></div></div>;
 
   const ses = ses0;
   const st = ses ? ms(ses.started_at) : 0, en = ses ? ms(ses.ends_at) : 0;
@@ -454,12 +474,12 @@ export default function MiningHome({ onState, go }) {
       {/* Telemetry & session boosts (unchanged behaviour) */}
       <div className="grid grid-cols-2 gap-3">
         <div className="card p-3.5 flex flex-col gap-2.5">
-          <div className="flex justify-between items-start"><Ico i={Gauge} c="emerald" /><Pill c={running ? 'green' : 'slate'}>{running ? 'Live' : 'Idle'}</Pill></div>
+          <div className="flex justify-between items-start"><span className="w-10 h-10 rounded-xl overflow-hidden shrink-0 border-2 border-[#E5E5E5] bg-white block"><img src="/ui/icon_hashrate.png" alt="" loading="lazy" decoding="async" className="w-full h-full object-cover scale-[1.08]" /></span><Pill c={running ? 'green' : 'slate'}>{running ? 'Live' : 'Idle'}</Pill></div>
           <div><p className="lbl">Hash rate</p><p className="num text-xl font-bold mt-0.5">{t2(rate)}<span className="text-[10px] text-slate-400 font-medium"> /hr</span></p></div>
           <p className="text-[10px] text-slate-400 mt-auto">Base {f(s.rate)} · Machines +{s.machine_boost}%</p>
         </div>
         <div className="card p-3.5 flex flex-col gap-2.5">
-          <div className="flex justify-between items-start"><Ico i={Coins} c="amber" /><Pill c={done ? 'amber' : running ? 'green' : 'slate'}>{done ? 'Ready' : running ? 'Mining' : 'Idle'}</Pill></div>
+          <div className="flex justify-between items-start"><span className="w-10 h-10 rounded-xl overflow-hidden shrink-0 border-2 border-[#E5E5E5] bg-white block"><img src="/ui/icon_coin.png" alt="" loading="lazy" decoding="async" className="w-full h-full object-cover scale-[1.08]" /></span><Pill c={done ? 'amber' : running ? 'green' : 'slate'}>{done ? 'Ready' : running ? 'Mining' : 'Idle'}</Pill></div>
           <div><p className="lbl">Session mined</p><LiveMined session={ses} rate={rate} /></div>
           <button disabled={!done} onClick={claimCore} className="btn-amber w-full !py-2 mt-auto">Claim</button>
         </div>
