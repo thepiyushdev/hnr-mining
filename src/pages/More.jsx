@@ -1,34 +1,55 @@
-/* More — one clean menu for everything that isn't a main tab.
-   Uses the same go(name) router as the rest of the app, so it never needs to know
-   how a destination is displayed (page vs. popup). */
-import { ListChecks, Zap, Users, User, MessageCircle, ChevronRight } from 'lucide-react';
-
-const ITEMS = [
-  ['Tasks',   ListChecks,    'Daily tasks & check-in',      'Earn extra HNR every day',     'from-violet-400 to-fuchsia-500'],
-  ['Boost',   Zap,           'Boost',                       'Upgrade your mining speed',    'from-amber-300 to-orange-400'],
-  ['Refer',   Users,         'Invite & Earn',               'Friends, milestones, rewards', 'from-rose-400 to-pink-500'],
-  ['Profile', User,          'Profile',                     'Your account and stats',       'from-sky-300 to-cyan-400'],
-  ['Support', MessageCircle, 'Support',                     'Chat with our team',           'from-emerald-300 to-lime-300'],
-];
+import { User, MessageCircle, ChevronRight } from 'lucide-react';
+import { HeroBanner, VisualTile } from '../components/VisualCard.jsx';
 
 export default function More({ go }) {
+  const tap = (name) => {
+    window.Telegram?.WebApp?.HapticFeedback?.impactOccurred?.('light');
+    go(name);
+  };
+
   return (
-    <div className="p-4 space-y-3">
-      <div className="px-1 pb-1">
-        <h1 className="text-[22px] font-extrabold">More</h1>
-        <p className="text-[12.5px] text-emerald-200/60 mt-0.5">Everything else, one tap away</p>
+    <div className="p-4 space-y-4">
+      <HeroBanner
+        img="/ui/refer.png"
+        badge="$2 Launch Bonus"
+        goldBadge
+        title="Invite. Stack. Win."
+        sub="$2 in launch HNR per active friend"
+        cta="Invite Now"
+        onCta={() => tap('Refer')}
+      />
+
+      <div className="flex items-center justify-between px-1">
+        <h3 className="font-display text-[16px] font-black text-[#0C2418]">Explore Hub</h3>
+        <span className="text-[11px] font-bold text-amber-600">Tap to open</span>
       </div>
-      {ITEMS.map(([name, Icon, title, sub, grad]) => (
-        <button key={name} onClick={() => { window.Telegram?.WebApp?.HapticFeedback?.impactOccurred?.('light'); go(name); }}
-          className="w-full text-left flex items-center gap-3.5 rounded-2xl border border-emerald-500/20 bg-[#07110B] px-4 py-3.5 transition active:scale-[0.98] active:bg-[#0B1A12]">
-          <span className={`w-11 h-11 rounded-2xl bg-gradient-to-br ${grad} text-[#06150D] grid place-items-center shrink-0 shadow-lg`}><Icon size={21} strokeWidth={2.3} /></span>
-          <span className="flex-1 min-w-0">
-            <span className="block text-[15px] font-bold text-white leading-tight">{title}</span>
-            <span className="block text-[12px] text-emerald-200/60 mt-0.5">{sub}</span>
-          </span>
-          <ChevronRight size={18} className="text-emerald-400/60 shrink-0" />
-        </button>
-      ))}
+
+      <div className="grid grid-cols-2 gap-3">
+        <VisualTile img="/ui/chest.png" title="Daily Tasks" tag="+HNR" onClick={() => tap('Tasks')} />
+        <VisualTile img="/ui/creator.png" title="Bounties" tag="Creator" gold onClick={() => tap('Tasks')} />
+        <VisualTile img="/ui/leaderboard.png" title="Boost Speed" tag="2X" gold onClick={() => tap('Boost')} />
+        <VisualTile img="/ui/cash.png" title="Cash Mode" tag="Instant" onClick={() => tap('Cash Mode')} />
+      </div>
+
+      <div className="space-y-2.5 pt-1">
+        {[
+          ['Profile', User, 'Profile & Stats', 'bg-amber-100 text-amber-700'],
+          ['Support', MessageCircle, 'Help & Support', 'bg-emerald-100 text-emerald-800'],
+        ].map(([name, Icon, label, tone]) => (
+          <button
+            key={name}
+            type="button"
+            onClick={() => tap(name)}
+            className="w-full flex items-center gap-3 rounded-2xl bg-white border border-emerald-950/10 px-3.5 py-3 shadow-[0_6px_18px_-12px_rgba(8,51,30,.16)] active:scale-[0.98] transition"
+          >
+            <span className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 ${tone}`}>
+              <Icon size={19} strokeWidth={2.4} />
+            </span>
+            <span className="flex-1 text-left font-display text-[14.5px] font-extrabold text-[#0C2418]">{label}</span>
+            <ChevronRight size={18} className="text-[#7A9184]" />
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

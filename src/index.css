@@ -1,69 +1,96 @@
 @tailwind base;@tailwind components;@tailwind utilities;
 
-/* ============================================================================
-   HanuraCoin design tokens — dark emerald base, high contrast, vibrant accents.
-   Text on --bg / --surface is >= 7:1; muted text (--text-2/3) is >= 4.5:1.
-   ============================================================================ */
 :root{
-  --bg:#050A07; --bg-2:#07110B; --surface:#0B1A12; --surface-2:#10241A;
-  --line:rgba(52,211,153,.18);
-  --text:#ECFDF5; --text-2:#A7C4B5; --text-3:#86A596;
-  --accent:#34D399; --accent-2:#BEF264; --gold:#FBBF24; --violet:#A78BFA; --sky:#38BDF8; --rose:#FB7185;
-  color-scheme:dark;
+  --bg:#F6F7F1; --bg-2:#FFFFFF; --surface:#FFFFFF; --surface-2:#EFF3E8;
+  --emerald-deep:#08331E; --emerald-mid:#0E4A2C;
+  --line:rgba(12,54,33,.10);
+  --text:#0C2418; --text-2:#4B6356; --text-3:#7A9184;
+  --accent:#10B981; --lime:#B5F24A; --gold:#F59E0B; --gold-soft:#FEF3C7;
+  --violet:#8B5CF6; --sky:#0EA5E9; --rose:#F43F5E;
+  color-scheme:light;
 }
 
 @layer base{
   html{background:var(--bg)}
   body{
     @apply font-sans antialiased;
-    background:var(--bg);color:var(--text);font-size:15px;line-height:1.5;
+    background:var(--bg);color:var(--text);font-size:15px;line-height:1.45;
     -webkit-tap-highlight-color:transparent;
   }
-  h1,h2,h3{@apply font-display font-bold tracking-tight;color:var(--text)}
-  ::selection{background:rgba(52,211,153,.35);color:#fff}
+  h1,h2,h3{@apply font-display font-extrabold tracking-tight;color:var(--text)}
+  ::selection{background:rgba(181,242,74,.45);color:#062113}
   button,[role=button]{touch-action:manipulation}
-  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 }
 
 @layer components{
-  .card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:1rem;box-shadow:0 10px 28px -14px rgba(0,0,0,.7)}
-  .inset{background:var(--surface-2);border:1px solid var(--line);border-radius:.75rem}
+  .card{
+    position:relative;
+    background:#FFFFFF;
+    border:1px solid rgba(12,54,33,.09);
+    border-radius:1.5rem;
+    box-shadow:0 10px 26px -14px rgba(8,51,30,.14), 0 1px 2px rgba(8,51,30,.04);
+  }
+  .inset{
+    background:#F2F5EC;
+    border:1px solid rgba(12,54,33,.09);
+    border-radius:1rem;
+  }
 
-  .btn{@apply relative overflow-hidden inline-flex items-center justify-center gap-1.5 rounded-xl font-semibold text-[13px] px-4 py-2.5 transition duration-150 select-none active:scale-[.97] disabled:opacity-40 disabled:active:scale-100}
-  .btn-primary,.btn-em{@apply btn bg-g-emerald shadow-glow-emerald hover:brightness-105;color:#04140B}
-  .btn-violet{@apply btn text-white bg-g-violet shadow-glow-violet hover:brightness-105}
-  .btn-sky{@apply btn bg-g-sky shadow-glow-sky hover:brightness-105;color:#03121C}
-  .btn-amber{@apply btn bg-g-amber shadow-glow-amber hover:brightness-105;color:#1A1203}
-  .btn-rose{@apply btn text-white bg-g-rose shadow-glow-rose hover:brightness-105}
-  .btn-soft{@apply btn;background:var(--surface-2);color:var(--text);border:1px solid var(--line)}
-  .btn-danger{@apply btn;background:rgba(244,63,94,.12);color:#FDA4AF;border:1px solid rgba(244,63,94,.35)}
+  .btn{@apply relative overflow-hidden inline-flex items-center justify-center gap-1.5 rounded-full font-extrabold text-[13px] px-4 py-2.5 transition duration-150 select-none active:scale-[.97] disabled:opacity-40 disabled:active:scale-100}
+  .btn-primary,.btn-em{
+    @apply btn;
+    background:linear-gradient(135deg,#C4FA5E 0%,#9EE632 100%);
+    color:#062415;
+    box-shadow:0 8px 20px -8px rgba(132,204,22,.65);
+  }
+  .btn-gold{
+    @apply btn;
+    background:linear-gradient(135deg,#FDE047 0%,#F59E0B 100%);
+    color:#261402;
+    box-shadow:0 8px 20px -8px rgba(245,158,11,.55);
+  }
+  .btn-violet{@apply btn text-white bg-g-violet hover:brightness-105}
+  .btn-sky{@apply btn bg-g-sky hover:brightness-105;color:#03121C}
+  .btn-amber{
+    @apply btn;
+    background:linear-gradient(135deg,#FDE047 0%,#F59E0B 100%);
+    color:#261402;
+  }
+  .btn-rose{@apply btn text-white bg-g-rose hover:brightness-105}
+  .btn-soft{@apply btn;background:#EFF3E8;color:#0C2418;border:1px solid rgba(12,54,33,.12)}
+  .btn-danger{@apply btn;background:#FFF1F2;color:#BE123C;border:1px solid #FECDD3}
 
   .input{
-    @apply w-full rounded-xl px-3.5 py-3 text-sm outline-none;
-    background:var(--bg-2);color:var(--text);border:1px solid var(--line);
+    @apply w-full rounded-2xl px-4 py-3 text-sm outline-none;
+    background:#F7F9F2;color:#0C2418;border:1.5px solid rgba(12,54,33,.14);
   }
-  .input::placeholder{color:var(--text-3)}
-  .input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(52,211,153,.14)}
+  .input::placeholder{color:#7A9184}
+  .input:focus{border-color:#0E4A2C;background:#FFFFFF;box-shadow:0 0 0 4px rgba(181,242,74,.28)}
 
-  .pill{@apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide}
-  .lbl{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--text-2)}
+  .pill{@apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-bold tracking-wide}
+  .lbl{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-2)}
   .num{@apply font-mono tabular-nums}
   .gtext{@apply bg-clip-text text-transparent}
 
-  /* App-wide backdrop (same family as Cash Mode, so switching modes feels continuous) */
+  /* Warm Ivory canvas with subtle Gold & Emerald studio glow */
   .app-bg{
-    background-color:var(--bg);
+    background-color:#F6F7F1;
     background-image:
-      radial-gradient(circle at 12% 0%,rgba(16,185,129,.20),transparent 42%),
-      radial-gradient(circle at 92% 22%,rgba(167,139,250,.12),transparent 40%),
-      linear-gradient(rgba(16,185,129,.035) 1px,transparent 1px),
-      linear-gradient(90deg,rgba(16,185,129,.035) 1px,transparent 1px);
-    background-size:100% 100%,100% 100%,24px 24px,24px 24px;
-    
+      radial-gradient(circle at 8% 0%,rgba(181,242,74,.20),transparent 36%),
+      radial-gradient(circle at 94% 6%,rgba(245,158,11,.16),transparent 34%);
+  }
+
+  /* Signature Deep Forest Emerald + Gold rim hero card */
+  .hero-emerald{
+    background:linear-gradient(155deg,#0F4A2C 0%,#08321D 58%,#052113 100%);
+    border:1px solid rgba(251,191,36,.24);
+    box-shadow:0 18px 36px -18px rgba(6,36,21,.58);
+    color:#ECFDF5;
   }
 }
 
-/* Light scope: wraps the /admin route so Admin keeps its original light look. */
+/* Admin keeps its original light look */
 .theme-light{
   --bg:#F3F6FC; --bg-2:#FFFFFF; --surface:#FFFFFF; --surface-2:#F8FAFC;
   --line:rgba(226,232,240,.9); --text:#0F172A; --text-2:#64748B; --text-3:#94A3B8;
@@ -72,126 +99,24 @@
 
 @keyframes sweep{0%{transform:translateX(-120%)}60%,100%{transform:translateX(220%)}}
 
-/* ============================================================================
-   Compatibility layer — ONLY inside the main shell (.app-dark).
-   Your existing pages (Tasks, Boost, Wallet, Profile, legacy Home sections) were
-   written with light-theme utilities such as bg-white / text-slate-700 /
-   bg-emerald-50. Remapping them here re-skins those pages in dark WITHOUT editing
-   them, and keeps text readable. Cash Mode and /admin render outside .app-dark and
-   are not affected. Delete this block to go back to the old light look.
-   ============================================================================ */
-.app-dark .bg-canvas{background-color:var(--bg)}
-.app-dark .bg-white{background-color:var(--surface)}
-.app-dark .bg-white\/95,.app-dark .bg-white\/90,.app-dark .bg-white\/80,.app-dark .bg-white\/70{background-color:rgba(11,26,18,.94)}
-.app-dark .border-white{border-color:var(--bg)}
-.app-dark .text-ink{color:var(--text)}
-.app-dark .hover\:bg-slate-50:hover,.app-dark .hover\:bg-white:hover{background-color:var(--surface-2)}
-.app-dark .placeholder\:text-slate-400::placeholder{color:var(--text-3)}
-
-/* neutrals */
-.app-dark .bg-slate-50{background-color:var(--surface-2)}
-.app-dark .bg-slate-100{background-color:rgba(255,255,255,.06)}
-.app-dark .bg-slate-200{background-color:rgba(255,255,255,.10)}
-.app-dark .border-slate-100,.app-dark .border-slate-200,.app-dark .border-slate-300{border-color:var(--line)}
-.app-dark .divide-slate-100>:not([hidden])~:not([hidden]),.app-dark .divide-slate-200>:not([hidden])~:not([hidden]){border-color:var(--line)}
-.app-dark .text-slate-900,.app-dark .text-slate-800{color:var(--text)}
-.app-dark .text-slate-700,.app-dark .text-slate-600{color:#CFE3D8}
-.app-dark .text-slate-500{color:var(--text-2)}
-.app-dark .text-slate-400{color:var(--text-3)}
-.app-dark .text-slate-300{color:var(--text-3)}
-.app-dark .bg-gray-50{background-color:var(--surface-2)}
-.app-dark .bg-gray-100{background-color:rgba(255,255,255,.06)}
-.app-dark .bg-gray-200{background-color:rgba(255,255,255,.10)}
-.app-dark .border-gray-100,.app-dark .border-gray-200,.app-dark .border-gray-300{border-color:var(--line)}
-.app-dark .divide-gray-100>:not([hidden])~:not([hidden]),.app-dark .divide-gray-200>:not([hidden])~:not([hidden]){border-color:var(--line)}
-.app-dark .text-gray-900,.app-dark .text-gray-800{color:var(--text)}
-.app-dark .text-gray-700,.app-dark .text-gray-600{color:#CFE3D8}
-.app-dark .text-gray-500{color:var(--text-2)}
-.app-dark .text-gray-400{color:var(--text-3)}
-.app-dark .text-gray-300{color:var(--text-3)}
-.app-dark .bg-zinc-50{background-color:var(--surface-2)}
-.app-dark .bg-zinc-100{background-color:rgba(255,255,255,.06)}
-.app-dark .bg-zinc-200{background-color:rgba(255,255,255,.10)}
-.app-dark .border-zinc-100,.app-dark .border-zinc-200,.app-dark .border-zinc-300{border-color:var(--line)}
-.app-dark .divide-zinc-100>:not([hidden])~:not([hidden]),.app-dark .divide-zinc-200>:not([hidden])~:not([hidden]){border-color:var(--line)}
-.app-dark .text-zinc-900,.app-dark .text-zinc-800{color:var(--text)}
-.app-dark .text-zinc-700,.app-dark .text-zinc-600{color:#CFE3D8}
-.app-dark .text-zinc-500{color:var(--text-2)}
-.app-dark .text-zinc-400{color:var(--text-3)}
-.app-dark .text-zinc-300{color:var(--text-3)}
-.app-dark .bg-neutral-50{background-color:var(--surface-2)}
-.app-dark .bg-neutral-100{background-color:rgba(255,255,255,.06)}
-.app-dark .bg-neutral-200{background-color:rgba(255,255,255,.10)}
-.app-dark .border-neutral-100,.app-dark .border-neutral-200,.app-dark .border-neutral-300{border-color:var(--line)}
-.app-dark .divide-neutral-100>:not([hidden])~:not([hidden]),.app-dark .divide-neutral-200>:not([hidden])~:not([hidden]){border-color:var(--line)}
-.app-dark .text-neutral-900,.app-dark .text-neutral-800{color:var(--text)}
-.app-dark .text-neutral-700,.app-dark .text-neutral-600{color:#CFE3D8}
-.app-dark .text-neutral-500{color:var(--text-2)}
-.app-dark .text-neutral-400{color:var(--text-3)}
-.app-dark .text-neutral-300{color:var(--text-3)}
-
-/* accent tints */
-.app-dark .bg-emerald-50{background-color:rgba(16,185,129,.10)}
-.app-dark .bg-emerald-100{background-color:rgba(16,185,129,.16)}
-.app-dark .border-emerald-100,.app-dark .border-emerald-200{border-color:rgba(16,185,129,.30)}
-.app-dark .text-emerald-500,.app-dark .text-emerald-600,.app-dark .text-emerald-700,.app-dark .text-emerald-800,.app-dark .text-emerald-900{color:#6EE7B7}
-.app-dark .bg-violet-50{background-color:rgba(139,92,246,.10)}
-.app-dark .bg-violet-100{background-color:rgba(139,92,246,.16)}
-.app-dark .border-violet-100,.app-dark .border-violet-200{border-color:rgba(139,92,246,.30)}
-.app-dark .text-violet-500,.app-dark .text-violet-600,.app-dark .text-violet-700,.app-dark .text-violet-800,.app-dark .text-violet-900{color:#C4B5FD}
-.app-dark .bg-sky-50{background-color:rgba(14,165,233,.10)}
-.app-dark .bg-sky-100{background-color:rgba(14,165,233,.16)}
-.app-dark .border-sky-100,.app-dark .border-sky-200{border-color:rgba(14,165,233,.30)}
-.app-dark .text-sky-500,.app-dark .text-sky-600,.app-dark .text-sky-700,.app-dark .text-sky-800,.app-dark .text-sky-900{color:#7DD3FC}
-.app-dark .bg-amber-50{background-color:rgba(245,158,11,.10)}
-.app-dark .bg-amber-100{background-color:rgba(245,158,11,.16)}
-.app-dark .border-amber-100,.app-dark .border-amber-200{border-color:rgba(245,158,11,.30)}
-.app-dark .text-amber-500,.app-dark .text-amber-600,.app-dark .text-amber-700,.app-dark .text-amber-800,.app-dark .text-amber-900{color:#FCD34D}
-.app-dark .bg-rose-50{background-color:rgba(244,63,94,.10)}
-.app-dark .bg-rose-100{background-color:rgba(244,63,94,.16)}
-.app-dark .border-rose-100,.app-dark .border-rose-200{border-color:rgba(244,63,94,.30)}
-.app-dark .text-rose-500,.app-dark .text-rose-600,.app-dark .text-rose-700,.app-dark .text-rose-800,.app-dark .text-rose-900{color:#FDA4AF}
-.app-dark .bg-fuchsia-50{background-color:rgba(217,70,239,.10)}
-.app-dark .bg-fuchsia-100{background-color:rgba(217,70,239,.16)}
-.app-dark .border-fuchsia-100,.app-dark .border-fuchsia-200{border-color:rgba(217,70,239,.30)}
-.app-dark .text-fuchsia-500,.app-dark .text-fuchsia-600,.app-dark .text-fuchsia-700,.app-dark .text-fuchsia-800,.app-dark .text-fuchsia-900{color:#F0ABFC}
-.app-dark .bg-indigo-50{background-color:rgba(99,102,241,.10)}
-.app-dark .bg-indigo-100{background-color:rgba(99,102,241,.16)}
-.app-dark .border-indigo-100,.app-dark .border-indigo-200{border-color:rgba(99,102,241,.30)}
-.app-dark .text-indigo-500,.app-dark .text-indigo-600,.app-dark .text-indigo-700,.app-dark .text-indigo-800,.app-dark .text-indigo-900{color:#A5B4FC}
-.app-dark .bg-orange-50{background-color:rgba(249,115,22,.10)}
-.app-dark .bg-orange-100{background-color:rgba(249,115,22,.16)}
-.app-dark .border-orange-100,.app-dark .border-orange-200{border-color:rgba(249,115,22,.30)}
-.app-dark .text-orange-500,.app-dark .text-orange-600,.app-dark .text-orange-700,.app-dark .text-orange-800,.app-dark .text-orange-900{color:#FDBA74}
-.app-dark .bg-red-50{background-color:rgba(239,68,68,.10)}
-.app-dark .bg-red-100{background-color:rgba(239,68,68,.16)}
-.app-dark .border-red-100,.app-dark .border-red-200{border-color:rgba(239,68,68,.30)}
-.app-dark .text-red-500,.app-dark .text-red-600,.app-dark .text-red-700,.app-dark .text-red-800,.app-dark .text-red-900{color:#FCA5A5}
-.app-dark .bg-green-50{background-color:rgba(34,197,94,.10)}
-.app-dark .bg-green-100{background-color:rgba(34,197,94,.16)}
-.app-dark .border-green-100,.app-dark .border-green-200{border-color:rgba(34,197,94,.30)}
-.app-dark .text-green-500,.app-dark .text-green-600,.app-dark .text-green-700,.app-dark .text-green-800,.app-dark .text-green-900{color:#86EFAC}
-.app-dark .bg-blue-50{background-color:rgba(59,130,246,.10)}
-.app-dark .bg-blue-100{background-color:rgba(59,130,246,.16)}
-.app-dark .border-blue-100,.app-dark .border-blue-200{border-color:rgba(59,130,246,.30)}
-.app-dark .text-blue-500,.app-dark .text-blue-600,.app-dark .text-blue-700,.app-dark .text-blue-800,.app-dark .text-blue-900{color:#93C5FD}
-.app-dark .bg-lime-50{background-color:rgba(132,204,22,.10)}
-.app-dark .bg-lime-100{background-color:rgba(132,204,22,.16)}
-.app-dark .border-lime-100,.app-dark .border-lime-200{border-color:rgba(132,204,22,.30)}
-.app-dark .text-lime-500,.app-dark .text-lime-600,.app-dark .text-lime-700,.app-dark .text-lime-800,.app-dark .text-lime-900{color:#BEF264}
-.app-dark .bg-teal-50{background-color:rgba(20,184,166,.10)}
-.app-dark .bg-teal-100{background-color:rgba(20,184,166,.16)}
-.app-dark .border-teal-100,.app-dark .border-teal-200{border-color:rgba(20,184,166,.30)}
-.app-dark .text-teal-500,.app-dark .text-teal-600,.app-dark .text-teal-700,.app-dark .text-teal-800,.app-dark .text-teal-900{color:#5EEAD4}
-.app-dark .bg-cyan-50{background-color:rgba(6,182,212,.10)}
-.app-dark .bg-cyan-100{background-color:rgba(6,182,212,.16)}
-.app-dark .border-cyan-100,.app-dark .border-cyan-200{border-color:rgba(6,182,212,.30)}
-.app-dark .text-cyan-500,.app-dark .text-cyan-600,.app-dark .text-cyan-700,.app-dark .text-cyan-800,.app-dark .text-cyan-900{color:#67E8F9}
-.app-dark .bg-pink-50{background-color:rgba(236,72,153,.10)}
-.app-dark .bg-pink-100{background-color:rgba(236,72,153,.16)}
-.app-dark .border-pink-100,.app-dark .border-pink-200{border-color:rgba(236,72,153,.30)}
-.app-dark .text-pink-500,.app-dark .text-pink-600,.app-dark .text-pink-700,.app-dark .text-pink-800,.app-dark .text-pink-900{color:#F9A8D4}
-.app-dark .bg-yellow-50{background-color:rgba(234,179,8,.10)}
-.app-dark .bg-yellow-100{background-color:rgba(234,179,8,.16)}
-.app-dark .border-yellow-100,.app-dark .border-yellow-200{border-color:rgba(234,179,8,.30)}
-.app-dark .text-yellow-500,.app-dark .text-yellow-600,.app-dark .text-yellow-700,.app-dark .text-yellow-800,.app-dark .text-yellow-900{color:#FDE047}
+/* Upgrade legacy dark-shell cards inside MiningHome / ReferralHub / Games into
+   TapRupee-style Deep Forest Emerald + Gold cards floating cleanly on the ivory canvas */
+.app-fresh .text-ink{color:#0C2418}
+.app-fresh .bg-canvas{background-color:#F6F7F1}
+.app-fresh .bg-\[\#07110B\]{
+  background:linear-gradient(155deg,#0E4529 0%,#072C1A 65%,#052012 100%) !important;
+  border-color:rgba(251,191,36,.22) !important;
+  box-shadow:0 14px 30px -16px rgba(6,36,21,.52);
+}
+.app-fresh .bg-\[\#0B1A12\]{
+  background-color:#0B3620 !important;
+  border-color:rgba(251,191,36,.20) !important;
+}
+.app-fresh .bg-\[\#07110B\] h1,
+.app-fresh .bg-\[\#07110B\] h2,
+.app-fresh .bg-\[\#07110B\] h3{
+  color:#FFFFFF;
+}
+.app-fresh .bg-\[\#07110B\] .lbl{
+  color:#A7F3D0;
+}
