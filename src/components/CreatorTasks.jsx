@@ -169,7 +169,7 @@ export default function CreatorTasks({ onDone }) {
   };
 
   return (
-    <div className="rounded-2xl p-4 bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 border border-emerald-500/30 text-white space-y-3 shadow-lg">
+    <div className="duo-card p-4 bg-white space-y-3">
       <div className="flex items-center justify-between gap-2">
         <div>
           <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-[10px] font-bold text-emerald-300 tracking-wide">
@@ -190,9 +190,7 @@ export default function CreatorTasks({ onDone }) {
               onClick={() => openTask(t)}
               className="w-full text-left rounded-xl p-3 bg-white/5 hover:bg-white/10 active:scale-[0.99] transition border border-white/10 flex items-center gap-3"
             >
-              <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${t.accent} flex items-center justify-center shrink-0 shadow`}>
-                <Icon size={18} className="text-white" />
-              </div>
+              <img src={/founder/i.test(`${t.id} ${t.title}`) ? '/ui/icon_founder.png' : /video/i.test(`${t.id} ${t.title}`) ? '/ui/icon_video.png' : '/ui/icon_blog.png'} alt={t.title} loading="lazy" decoding="async" className="w-12 h-12 rounded-2xl object-cover shrink-0 border-2 border-[#E5E5E5] bg-white" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="text-[13px] font-bold text-white leading-tight">{t.title}</span>
@@ -247,7 +245,7 @@ export default function CreatorTasks({ onDone }) {
       {selected && typeof document !== 'undefined' && createPortal(
         <div
           onClick={(e) => { if (e.target === e.currentTarget) setSelected(null); }}
-          className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3"
+          className="fixed inset-0 z-[9999] bg-black/80  flex items-center justify-center p-3"
         >
           <div className="w-full max-w-md max-h-[82dvh] overflow-y-auto overscroll-contain rounded-2xl bg-slate-950 border border-emerald-500/30 text-white p-4 space-y-4 shadow-2xl">
             <div className="flex items-start justify-between gap-2">

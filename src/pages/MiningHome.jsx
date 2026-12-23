@@ -163,7 +163,21 @@ function HeroCard({ s, ses, hub, rate, open, running, done, prog, hms, onCore, o
       </div>
 
       {/* core */}
-      <div className="pt-1"><Core prog={prog} running={running} done={done} hms={hms} boosted={boosted} onClick={onCore} /></div>
+      <div className="pt-1 space-y-2.5">
+        <div className="flex items-center justify-between text-[11px] font-black uppercase tracking-wider">
+          <span className={done ? 'text-[#C47100]' : running ? 'text-[#46A302]' : 'text-[#555555]'}>
+            {done ? 'Session ready' : running ? (boosted ? 'Mining · 2x' : 'Mining live') : '3-hour session'}
+          </span>
+          <span className="num text-[#2B2B2B]">{running ? hms : done ? '100%' : '03:00:00'}</span>
+        </div>
+        <div className="h-3.5 rounded-full bg-[#E5E5E5] overflow-hidden">
+          <div className={`h-full rounded-full transition-all duration-500 ${done ? 'bg-[#FF9600]' : 'bg-[#58CC02]'}`} style={{ width: `${Math.max(running ? 4 : 0, Math.round(prog * 100))}%` }} />
+        </div>
+        <button type="button" disabled={running} onClick={onCore} className={`w-full !py-3.5 !text-[14px] ${done ? 'btn-amber' : running ? 'btn-soft' : 'btn-primary'}`}>
+          <Pickaxe size={18} strokeWidth={2.7} />
+          {done ? 'Claim HNR' : running ? `Mining · ${hms}` : 'Start Mining'}
+        </button>
+      </div>
 
       {/* live earnings */}
       <div className="text-center min-h-[52px]">
@@ -185,7 +199,7 @@ function HeroCard({ s, ses, hub, rate, open, running, done, prog, hms, onCore, o
           className={`w-full rounded-2xl py-3 px-4 flex items-center justify-center gap-2 text-[13px] font-bold border transition active:scale-95 disabled:active:scale-100 ${
             boosted ? 'bg-lime-300/10 border-lime-300/40 text-lime-300'
             : 'bg-gradient-to-r from-emerald-500 to-lime-400 border-lime-200/60 text-[#050A07] shadow-[0_0_24px_rgba(132,204,22,.35)]'}`}>
-          <Zap size={16} strokeWidth={2.6} />
+          <img src="/ui/icon_boost.png" alt="" className="w-7 h-7 rounded-lg object-cover shrink-0" />
           {boosted ? <>2x active · <BoostLeft until={b.until} /> left</> : boostBusy ? 'Activating…' : <>2x Mining Speed (2 Hours)<span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-[#050A07]/15">Watch ad</span></>}
         </button>
       )}
@@ -232,7 +246,7 @@ function StreakStrip({ ck, cash, busy, onClaim }) {
   return (
     <div className={`${DARK} p-4 space-y-3`}>
       <div className="flex items-center justify-between">
-        <p className="text-[13px] font-bold flex items-center gap-1.5"><Flame size={15} className="text-amber-400" />Daily streak</p>
+        <p className="text-[13px] font-bold flex items-center gap-1.5"><img src="/ui/icon_streak.png" alt="" className="w-6 h-6 rounded-md object-cover shrink-0" />Daily streak</p>
         <span className="num text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-lime-300">Day {streak}/7</span>
       </div>
       <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1 snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -408,14 +422,7 @@ export default function MiningHome({ onState, go }) {
       {hub?.checkin && <StreakStrip ck={hub.checkin} cash={hub.config?.day7_cash ?? 20} busy={!!busy.streak} onClaim={claimStreak} />}
 
       <CreatorTasks onDone={load} />
-      {/* Quick actions */}
-      <div className="grid grid-cols-4 gap-2.5">
-        {QA.map(([n, I, c]) => (
-          <button key={n} onClick={() => go?.(n)} className="card py-3 flex flex-col items-center gap-2 active:scale-95">
-            <Ico i={I} c={c} /><span className="text-[11px] font-semibold text-slate-700">{n}</span>
-          </button>
-        ))}
-      </div>
+      
       <></>
 
       {/* Telemetry & session boosts (unchanged behaviour) */}
@@ -431,12 +438,12 @@ export default function MiningHome({ onState, go }) {
           <button disabled={!done} onClick={claimCore} className="btn-amber w-full !py-2 mt-auto">Claim</button>
         </div>
         <div className="card p-3.5 flex flex-col gap-2.5">
-          <div className="flex justify-between items-start"><Ico i={Clock} c="sky" /><Pill c="sky"><span className="num">{open ? ses.time_boosts : 0}/2</span> used</Pill></div>
+          <div className="flex justify-between items-start"><img src="/ui/icon_boost.png" alt="" loading="lazy" decoding="async" className="w-9 h-9 rounded-xl object-cover shrink-0 border-2 border-[#E5E5E5]" /><Pill c="sky"><span className="num">{open ? ses.time_boosts : 0}/2</span> used</Pill></div>
           <div><p className="lbl">Time boost</p><p className="font-display text-[15px] font-bold mt-0.5">−30 minutes</p></div>
           <button disabled={!running || ses.time_boosts >= 2} onClick={act('time_boost')} className="btn-sky w-full !py-2 mt-auto">Watch ad</button>
         </div>
         <div className="card p-3.5 flex flex-col gap-2.5">
-          <div className="flex justify-between items-start"><Ico i={Rocket} c="violet" /><Pill c={open && ses.boost_pct > 0 ? 'green' : 'slate'}>{open && ses.boost_pct > 0 ? 'Active' : 'Off'}</Pill></div>
+          <div className="flex justify-between items-start"><img src="/ui/icon_boost.png" alt="" loading="lazy" decoding="async" className="w-9 h-9 rounded-xl object-cover shrink-0 border-2 border-[#E5E5E5]" /><Pill c={open && ses.boost_pct > 0 ? 'green' : 'slate'}>{open && ses.boost_pct > 0 ? 'Active' : 'Off'}</Pill></div>
           <div><p className="lbl">Coin boost</p><p className="font-display text-[15px] font-bold mt-0.5">+25% rate</p></div>
           <button disabled={!running || ses.boost_pct > 0} onClick={act('coin_boost')} className="btn-violet w-full !py-2 mt-auto">{running && ses.boost_pct > 0 ? 'Boosted' : 'Watch ad'}</button>
         </div>
