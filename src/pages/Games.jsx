@@ -9,7 +9,7 @@ import { sfx } from '../lib/sound.js';
 import { useAds } from '../hooks/useAds.jsx';
 
 const fmt = (n) => Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
-const DARK = 'rounded-3xl border border-emerald-500/20 bg-[#07110B] text-emerald-50';
+const DARK = 'duo-card text-[#3C3C3C]';
 const CHIPS = [10, 50, 100, 500, 1000];
 const HEX = { red: '#F43F5E', green: '#22C55E', violet: '#A855F7' };
 const colorsOf = (n) => (n === 0 ? ['red', 'violet'] : n === 5 ? ['green', 'violet'] : n % 2 === 0 ? ['red'] : ['green']);

@@ -40,7 +40,7 @@ const STREAK_REWARDS = [50, 100, 150, 200, 300, 400, 500];
 const AD_BOOST = 'coin_boost';
 const FIRST_SESSION_AD = false; // same flag as the old Home.jsx
 
-const DARK = 'rounded-3xl border border-emerald-500/20 bg-[#07110B] text-emerald-50';
+const DARK = 'duo-card text-[#3C3C3C]';
 const R = 86, C = 2 * Math.PI * R;
 
 const utcLeft = () => {

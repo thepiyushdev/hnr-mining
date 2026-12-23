@@ -9,7 +9,7 @@ import { refLink } from '../lib/tg';
 import { Sk, toast, copyText, celebrate, f } from '../components/ui.jsx';
 import Refer from './Refer.jsx';
 
-const DARK = 'rounded-3xl border border-emerald-500/20 bg-[#07110B] text-emerald-50';
+const DARK = 'duo-card text-[#3C3C3C]';
 const INVITE_TEXT =
   "⛏️ I'm mining free $HNR on HanuraCoin — one tap every 3 hours, no hardware. Join with my link and start earning 🚀";
 

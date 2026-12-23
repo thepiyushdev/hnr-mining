@@ -1,5 +1,5 @@
-import { User, MessageCircle, ChevronRight } from 'lucide-react';
-import { HeroBanner, VisualTile } from '../components/VisualCard.jsx';
+import { ListChecks, Zap, Users, Gift, Gamepad2, User, MessageCircle, ChevronRight } from 'lucide-react';
+import { DuoBanner, DuoTile } from '../components/DuoUI.jsx';
 
 export default function More({ go }) {
   const tap = (name) => {
@@ -9,44 +9,47 @@ export default function More({ go }) {
 
   return (
     <div className="p-4 space-y-4">
-      <HeroBanner
-        img="/ui/refer.png"
-        badge="$2 Launch Bonus"
-        goldBadge
-        title="Invite. Stack. Win."
-        sub="$2 in launch HNR per active friend"
-        cta="Invite Now"
+      <DuoBanner
+        color="orange"
+        unit="4X LAUNCH QUEST"
+        title="Invite & Earn $2"
+        sub="$2 in HNR per friend who hits 100k"
+        icon={Users}
+        cta="Invite Friends"
         onCta={() => tap('Refer')}
       />
 
       <div className="flex items-center justify-between px-1">
-        <h3 className="font-display text-[16px] font-black text-[#0C2418]">Explore Hub</h3>
-        <span className="text-[11px] font-bold text-amber-600">Tap to open</span>
+        <h3 className="text-[16px] font-black text-[#3C3C3C]">Quests & Hub</h3>
+        <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#1CB0F6]">Tap to start</span>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <VisualTile img="/ui/chest.png" title="Daily Tasks" tag="+HNR" onClick={() => tap('Tasks')} />
-        <VisualTile img="/ui/creator.png" title="Bounties" tag="Creator" gold onClick={() => tap('Tasks')} />
-        <VisualTile img="/ui/leaderboard.png" title="Boost Speed" tag="2X" gold onClick={() => tap('Boost')} />
-        <VisualTile img="/ui/cash.png" title="Cash Mode" tag="Instant" onClick={() => tap('Cash Mode')} />
+        <DuoTile icon={ListChecks} title="Daily Quests" tag="+HNR" color="green" onClick={() => tap('Tasks')} />
+        <DuoTile icon={Zap} title="Super Boost" tag="2X" color="orange" onClick={() => tap('Boost')} />
+        <DuoTile icon={Gift} title="Cash Mode" tag="Instant" color="gold" onClick={() => tap('Cash Mode')} />
+        <DuoTile icon={Gamepad2} title="Arcade" tag="Play" color="purple" onClick={() => tap('Games')} />
       </div>
 
       <div className="space-y-2.5 pt-1">
         {[
-          ['Profile', User, 'Profile & Stats', 'bg-amber-100 text-amber-700'],
-          ['Support', MessageCircle, 'Help & Support', 'bg-emerald-100 text-emerald-800'],
-        ].map(([name, Icon, label, tone]) => (
+          ['Profile', User, 'My Profile & Stats', '#1CB0F6', '#1899D6'],
+          ['Support', MessageCircle, 'Help & Support', '#58CC02', '#58A700'],
+        ].map(([name, Icon, label, bg, lip]) => (
           <button
             key={name}
             type="button"
             onClick={() => tap(name)}
-            className="w-full flex items-center gap-3 rounded-2xl bg-white border border-emerald-950/10 px-3.5 py-3 shadow-[0_6px_18px_-12px_rgba(8,51,30,.16)] active:scale-[0.98] transition"
+            className="duo-card w-full flex items-center gap-3.5 px-4 py-3.5 active:translate-y-[2px] active:border-b-2 transition"
           >
-            <span className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 ${tone}`}>
-              <Icon size={19} strokeWidth={2.4} />
+            <span
+              className="duo-solid w-10 h-10 rounded-xl grid place-items-center shrink-0"
+              style={{ backgroundColor: bg, boxShadow: `0 3px 0 ${lip}` }}
+            >
+              <Icon size={20} strokeWidth={2.6} className="text-white" />
             </span>
-            <span className="flex-1 text-left font-display text-[14.5px] font-extrabold text-[#0C2418]">{label}</span>
-            <ChevronRight size={18} className="text-[#7A9184]" />
+            <span className="flex-1 text-left text-[15px] font-black text-[#3C3C3C]">{label}</span>
+            <ChevronRight size={18} strokeWidth={3} className="text-[#AFAFAF]" />
           </button>
         ))}
       </div>

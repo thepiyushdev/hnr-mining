@@ -16,26 +16,16 @@ export default function Wallet(){
   const Row=({i,t,v,s,sub})=><div className="p-3.5 flex items-center gap-3"><Ico i={i} s={16} c={i===ArrowDownToLine?'emerald':i===Cpu?'violet':'amber'}/><div className="flex-1 min-w-0"><p className="text-[13px] font-semibold truncate">{t}</p>{sub&&<p className="text-[10px] text-slate-400 mt-0.5">{sub}</p>}</div><span className="num text-[13px] font-bold">{v}</span><Pill c={stat(s)}>{s==='approved'?'done':s}</Pill></div>;
   return <div className="p-4 space-y-3.5">
     {/* Balance summary */}
-    <div className="hero-emerald relative overflow-hidden rounded-[26px] p-5 text-white">
-      <span className="pointer-events-none absolute -top-10 -right-10 w-40 h-40 rounded-full bg-amber-400/20 blur-3xl" />
-      <div className="relative z-10 flex items-center gap-3.5">
-        <div className="flex-1 min-w-0">
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/20 border border-amber-300/40 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-amber-200">
-            Vault Balance
-          </span>
-          <div className="grid grid-cols-2 gap-3 mt-3">
-            <div>
-              <p className="flex items-center gap-1 text-[10.5px] font-bold text-emerald-200/75"><Coins size={12} className="text-[#B5F24A]"/>HNR</p>
-              <p className="num text-[22px] leading-none font-black text-white mt-1.5">{f(p.points)}</p>
-            </div>
-            <div className="border-l border-amber-300/20 pl-3">
-              <p className="flex items-center gap-1 text-[10.5px] font-bold text-amber-200/80"><CircleDollarSign size={12} className="text-amber-300"/>USDT</p>
-              <p className="num text-[22px] leading-none font-black text-amber-300 mt-1.5">{f(p.usdt)}</p>
-            </div>
-          </div>
+    <div className="duo-banner rounded-[22px] p-4 text-white" style={{backgroundColor:'#1CB0F6',border:'2px solid #1899D6',boxShadow:'0 5px 0 #1899D6'}}>
+      <p className="text-[11px] font-black uppercase tracking-[0.12em] duo-banner-sub">Vault Balance</p>
+      <div className="grid grid-cols-2 gap-3 mt-3">
+        <div className="rounded-2xl bg-white p-3 border-2 border-[#1899D6]/20">
+          <p className="flex items-center gap-1 text-[11px] font-black uppercase text-[#58A700]"><Coins size={13}/>HNR</p>
+          <p className="num text-[22px] leading-none font-black text-[#3C3C3C] mt-1.5">{f(p.points)}</p>
         </div>
-        <div className="w-[104px] shrink-0 rounded-2xl overflow-hidden border border-amber-300/30 bg-[#052113] aspect-[4/3] shadow-lg">
-          <img src="/ui/wallet.png" alt="Vault" className="w-full h-full object-cover" />
+        <div className="rounded-2xl bg-white p-3 border-2 border-[#1899D6]/20">
+          <p className="flex items-center gap-1 text-[11px] font-black uppercase text-[#E08200]"><CircleDollarSign size={13}/>USDT</p>
+          <p className="num text-[22px] leading-none font-black text-[#3C3C3C] mt-1.5">{f(p.usdt)}</p>
         </div>
       </div>
     </div>

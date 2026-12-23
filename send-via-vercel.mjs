@@ -4,6 +4,7 @@ import readline from 'readline';
 import { spawnSync } from 'child_process';
 
 const API_URL = 'https://hnr-mining.vercel.app/api/broadcast-video';
+const MEGA_CAPTION = fs.readFileSync(new URL('./mega_caption.txt', import.meta.url), 'utf8').trim();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function findVideo() {
@@ -165,6 +166,7 @@ if (!putRes.ok) {
 console.log('📲 Telegram par test preview bhej rahe hain...');
 const prev = await callApi({
   action: 'send_preview',
+  caption: MEGA_CAPTION,
   admin_id: adminId,
   public_url: upInfo.publicUrl,
   file_path: upInfo.filePath,
@@ -192,6 +194,7 @@ let totalFailed = 0;
 while (true) {
   const res = await callApi({
     action: 'send_batch',
+  caption: MEGA_CAPTION,
     file_id: prev.file_id,
     offset,
     limit,

@@ -1,96 +1,129 @@
 @tailwind base;@tailwind components;@tailwind utilities;
 
+/* ============================================================================
+   Duolingo-Style Design System — Bright White, Chunky 3D Borders, Candy Colors
+   ============================================================================ */
 :root{
-  --bg:#F6F7F1; --bg-2:#FFFFFF; --surface:#FFFFFF; --surface-2:#EFF3E8;
-  --emerald-deep:#08331E; --emerald-mid:#0E4A2C;
-  --line:rgba(12,54,33,.10);
-  --text:#0C2418; --text-2:#4B6356; --text-3:#7A9184;
-  --accent:#10B981; --lime:#B5F24A; --gold:#F59E0B; --gold-soft:#FEF3C7;
-  --violet:#8B5CF6; --sky:#0EA5E9; --rose:#F43F5E;
+  --bg:#FFFFFF; --bg-2:#F7F7F7; --surface:#FFFFFF; --surface-2:#F7F7F7;
+  --line:#E5E5E5; --line-d:#CECECE;
+  --text:#3C3C3C; --text-2:#777777; --text-3:#AFAFAF;
+  --duo-green:#58CC02; --duo-green-d:#58A700;
+  --duo-blue:#1CB0F6; --duo-blue-d:#1899D6;
+  --duo-gold:#FFC800; --duo-gold-d:#E5A400;
+  --duo-orange:#FF9600; --duo-orange-d:#E08200;
+  --duo-purple:#CE82FF; --duo-purple-d:#A568CC;
+  --duo-red:#FF4B4B; --duo-red-d:#EA2B2B;
+  --accent:#58CC02;
   color-scheme:light;
 }
 
 @layer base{
-  html{background:var(--bg)}
+  html{background:#FFFFFF}
   body{
-    @apply font-sans antialiased;
-    background:var(--bg);color:var(--text);font-size:15px;line-height:1.45;
+    font-family:'Nunito',ui-rounded,'SF Pro Rounded',system-ui,-apple-system,sans-serif;
+    @apply antialiased;
+    background:#FFFFFF;color:#3C3C3C;font-size:15px;line-height:1.45;font-weight:700;
     -webkit-tap-highlight-color:transparent;
   }
-  h1,h2,h3{@apply font-display font-extrabold tracking-tight;color:var(--text)}
-  ::selection{background:rgba(181,242,74,.45);color:#062113}
+  h1,h2,h3,.font-display{
+    font-family:'Nunito',ui-rounded,'SF Pro Rounded',system-ui,-apple-system,sans-serif;
+    font-weight:900;letter-spacing:-0.01em;color:#3C3C3C;
+  }
+  ::selection{background:#DDF4FF;color:#1899D6}
   button,[role=button]{touch-action:manipulation}
-  :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  :focus-visible{outline:2px solid #1CB0F6;outline-offset:2px}
 }
 
 @layer components{
-  .card{
+  /* Chunky Duolingo White Cards */
+  .card,.duo-card{
     position:relative;
     background:#FFFFFF;
-    border:1px solid rgba(12,54,33,.09);
-    border-radius:1.5rem;
-    box-shadow:0 10px 26px -14px rgba(8,51,30,.14), 0 1px 2px rgba(8,51,30,.04);
+    border:2px solid #E5E5E5;
+    border-bottom-width:4px;
+    border-radius:1.25rem;
+    color:#3C3C3C;
+    box-shadow:none;
   }
   .inset{
-    background:#F2F5EC;
-    border:1px solid rgba(12,54,33,.09);
+    background:#F7F7F7;
+    border:2px solid #E5E5E5;
     border-radius:1rem;
   }
 
-  .btn{@apply relative overflow-hidden inline-flex items-center justify-center gap-1.5 rounded-full font-extrabold text-[13px] px-4 py-2.5 transition duration-150 select-none active:scale-[.97] disabled:opacity-40 disabled:active:scale-100}
+  /* Tactile 3D Pressable Duolingo Buttons */
+  .btn{
+    @apply relative overflow-hidden inline-flex items-center justify-center gap-1.5 rounded-2xl font-black text-[13px] uppercase tracking-wider px-4 py-3 transition-transform duration-100 select-none disabled:opacity-45;
+  }
+  .btn:active:not(:disabled){
+    transform:translateY(3px);
+    box-shadow:none !important;
+  }
+
   .btn-primary,.btn-em{
     @apply btn;
-    background:linear-gradient(135deg,#C4FA5E 0%,#9EE632 100%);
-    color:#062415;
-    box-shadow:0 8px 20px -8px rgba(132,204,22,.65);
+    background:#58CC02;color:#FFFFFF !important;
+    box-shadow:0 4px 0 #58A700;
+  }
+  .btn-sky,.btn-blue{
+    @apply btn;
+    background:#1CB0F6;color:#FFFFFF !important;
+    box-shadow:0 4px 0 #1899D6;
+  }
+  .btn-amber,.btn-orange{
+    @apply btn;
+    background:#FF9600;color:#FFFFFF !important;
+    box-shadow:0 4px 0 #E08200;
   }
   .btn-gold{
     @apply btn;
-    background:linear-gradient(135deg,#FDE047 0%,#F59E0B 100%);
-    color:#261402;
-    box-shadow:0 8px 20px -8px rgba(245,158,11,.55);
+    background:#FFC800;color:#4B3000 !important;
+    box-shadow:0 4px 0 #E5A400;
   }
-  .btn-violet{@apply btn text-white bg-g-violet hover:brightness-105}
-  .btn-sky{@apply btn bg-g-sky hover:brightness-105;color:#03121C}
-  .btn-amber{
+  .btn-violet,.btn-purple{
     @apply btn;
-    background:linear-gradient(135deg,#FDE047 0%,#F59E0B 100%);
-    color:#261402;
+    background:#CE82FF;color:#FFFFFF !important;
+    box-shadow:0 4px 0 #A568CC;
   }
-  .btn-rose{@apply btn text-white bg-g-rose hover:brightness-105}
-  .btn-soft{@apply btn;background:#EFF3E8;color:#0C2418;border:1px solid rgba(12,54,33,.12)}
-  .btn-danger{@apply btn;background:#FFF1F2;color:#BE123C;border:1px solid #FECDD3}
+  .btn-rose,.btn-danger{
+    @apply btn;
+    background:#FF4B4B;color:#FFFFFF !important;
+    box-shadow:0 4px 0 #EA2B2B;
+  }
+  .btn-soft{
+    @apply btn;
+    background:#FFFFFF;color:#4B4B4B !important;
+    border:2px solid #E5E5E5;
+    box-shadow:0 3px 0 #E5E5E5;
+  }
 
   .input{
-    @apply w-full rounded-2xl px-4 py-3 text-sm outline-none;
-    background:#F7F9F2;color:#0C2418;border:1.5px solid rgba(12,54,33,.14);
+    @apply w-full rounded-2xl px-4 py-3 text-sm font-bold outline-none transition;
+    background:#F7F7F7;color:#3C3C3C;border:2px solid #E5E5E5;
   }
-  .input::placeholder{color:#7A9184}
-  .input:focus{border-color:#0E4A2C;background:#FFFFFF;box-shadow:0 0 0 4px rgba(181,242,74,.28)}
+  .input::placeholder{color:#AFAFAF;font-weight:700}
+  .input:focus{border-color:#1CB0F6;background:#FFFFFF;box-shadow:0 0 0 3px rgba(28,176,246,.18)}
 
-  .pill{@apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-bold tracking-wide}
-  .lbl{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-2)}
+  .pill{@apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold tracking-wide}
+  .lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#777777}
   .num{@apply font-mono tabular-nums}
-  .gtext{@apply bg-clip-text text-transparent}
+  .gtext{color:#58CC02;-webkit-text-fill-color:#58CC02;background:none}
 
-  /* Warm Ivory canvas with subtle Gold & Emerald studio glow */
-  .app-bg{
-    background-color:#F6F7F1;
-    background-image:
-      radial-gradient(circle at 8% 0%,rgba(181,242,74,.20),transparent 36%),
-      radial-gradient(circle at 94% 6%,rgba(245,158,11,.16),transparent 34%);
+  .app-bg{background:#FFFFFF}
+
+  /* Glossy Duolingo Progress Bar */
+  .duo-bar{
+    position:relative;height:14px;border-radius:9999px;background:#E5E5E5;overflow:hidden;
   }
-
-  /* Signature Deep Forest Emerald + Gold rim hero card */
-  .hero-emerald{
-    background:linear-gradient(155deg,#0F4A2C 0%,#08321D 58%,#052113 100%);
-    border:1px solid rgba(251,191,36,.24);
-    box-shadow:0 18px 36px -18px rgba(6,36,21,.58);
-    color:#ECFDF5;
+  .duo-bar-fill{
+    position:relative;height:100%;border-radius:9999px;background:#58CC02;transition:width .4s ease;
+  }
+  .duo-bar-fill::after{
+    content:'';position:absolute;top:3px;left:8px;right:8px;height:4px;border-radius:9999px;background:rgba(255,255,255,.35);
   }
 }
 
-/* Admin keeps its original light look */
+/* Admin keeps clean light scope */
 .theme-light{
   --bg:#F3F6FC; --bg-2:#FFFFFF; --surface:#FFFFFF; --surface-2:#F8FAFC;
   --line:rgba(226,232,240,.9); --text:#0F172A; --text-2:#64748B; --text-3:#94A3B8;
@@ -99,24 +132,182 @@
 
 @keyframes sweep{0%{transform:translateX(-120%)}60%,100%{transform:translateX(220%)}}
 
-/* Upgrade legacy dark-shell cards inside MiningHome / ReferralHub / Games into
-   TapRupee-style Deep Forest Emerald + Gold cards floating cleanly on the ivory canvas */
-.app-fresh .text-ink{color:#0C2418}
-.app-fresh .bg-canvas{background-color:#F6F7F1}
-.app-fresh .bg-\[\#07110B\]{
-  background:linear-gradient(155deg,#0E4529 0%,#072C1A 65%,#052012 100%) !important;
-  border-color:rgba(251,191,36,.22) !important;
-  box-shadow:0 14px 30px -16px rgba(6,36,21,.52);
+/* ============================================================================
+   Full-Bot Duolingo Skin Layer (.duo-app)
+   Converts every legacy dark card (MiningHome, Cash Mode/Earn, Games, Refer,
+   OgadsWall, CreatorTasks, CampaignView) into bright, chunky Duolingo UI
+   without breaking any existing API calls or modals.
+   ============================================================================ */
+.duo-app{background:#FFFFFF;color:#3C3C3C}
+.duo-app .text-ink{color:#3C3C3C}
+.duo-app .bg-canvas{background:#FFFFFF}
+
+/* Override inline dark backgrounds (e.g. Cash Mode root) */
+.duo-app [style*="rgb(5, 10, 7)"],
+.duo-app [style*="rgb(7, 17, 11)"],
+.duo-app [style*="#050A07"],
+.duo-app [style*="#07110B"]{
+  background-color:#FFFFFF !important;
+  background-image:none !important;
+  color:#3C3C3C !important;
 }
-.app-fresh .bg-\[\#0B1A12\]{
-  background-color:#0B3620 !important;
-  border-color:rgba(251,191,36,.20) !important;
+
+/* Dark hex surfaces -> crisp white Duolingo chunky cards */
+.duo-app [class*="bg-[#0"]:not(.duo-solid){
+  background:#FFFFFF !important;
+  background-image:none !important;
+  color:#3C3C3C !important;
 }
-.app-fresh .bg-\[\#07110B\] h1,
-.app-fresh .bg-\[\#07110B\] h2,
-.app-fresh .bg-\[\#07110B\] h3{
-  color:#FFFFFF;
+.duo-app [class*="bg-[#0"][class*="rounded-"]:not(.duo-solid){
+  border:2px solid #E5E5E5 !important;
+  border-bottom-width:4px !important;
 }
-.app-fresh .bg-\[\#07110B\] .lbl{
-  color:#A7F3D0;
+.duo-app [class*="from-[#0"]:not(.duo-solid){
+  background:#FFFFFF !important;
+  background-image:none !important;
+  border:2px solid #E5E5E5 !important;
+  border-bottom-width:4px !important;
+  color:#3C3C3C !important;
+}
+
+/* Dark utility surfaces (never touch fixed modal backdrops) */
+.duo-app [class*="bg-black/"]:not(.fixed){
+  background-color:#F7F7F7 !important;
+  border-color:#E5E5E5 !important;
+}
+.duo-app [class*="bg-white/5"],
+.duo-app [class*="bg-white/10"]{
+  background-color:#F7F7F7 !important;
+  border-color:#E5E5E5 !important;
+}
+.duo-app .bg-emerald-950,
+.duo-app [class*="bg-emerald-950/"]{
+  background-color:#E5E5E5 !important;
+  border-color:#D8D8D8 !important;
+}
+.duo-app .bg-slate-900,
+.duo-app .bg-slate-950{
+  background-color:#F7F7F7 !important;
+  color:#3C3C3C !important;
+  border-color:#E5E5E5 !important;
+}
+
+/* Soft Duolingo pastel tints for status pills & badges */
+.duo-app [class*="bg-emerald-500/"],
+.duo-app [class*="bg-emerald-400/"],
+.duo-app [class*="bg-lime-400/"]{
+  background-color:#D7FFB8 !important;
+  border-color:#A5ED6E !important;
+  color:#58A700 !important;
+}
+.duo-app [class*="bg-amber-400/"],
+.duo-app [class*="bg-amber-500/"]{
+  background-color:#FFF4CC !important;
+  border-color:#FFE066 !important;
+  color:#CC8B00 !important;
+}
+.duo-app [class*="bg-rose-500/"],
+.duo-app [class*="bg-red-500/"]{
+  background-color:#FFDFE0 !important;
+  border-color:#FFB3B5 !important;
+  color:#EA2B2B !important;
+}
+.duo-app [class*="bg-violet-500/"],
+.duo-app [class*="bg-fuchsia-500/"]{
+  background-color:#F3E5FF !important;
+  border-color:#DFBAFF !important;
+  color:#9333EA !important;
+}
+.duo-app [class*="bg-sky-500/"]{
+  background-color:#DDF4FF !important;
+  border-color:#84D8FF !important;
+  color:#1899D6 !important;
+}
+
+/* Legacy green/dark borders -> clean Duolingo grey */
+.duo-app [class*="border-emerald-500/"],
+.duo-app [class*="border-emerald-400/"],
+.duo-app [class*="border-white/"]{
+  border-color:#E5E5E5 !important;
+}
+
+/* Text readability on white Duolingo cards */
+.duo-app .text-emerald-50,
+.duo-app .text-emerald-100{color:#3C3C3C !important}
+.duo-app [class*="text-emerald-200"],
+.duo-app [class*="text-emerald-300/"],
+.duo-app [class*="text-emerald-400/"],
+.duo-app [class*="text-slate-300"]{color:#777777 !important}
+.duo-app .text-emerald-300,
+.duo-app .text-emerald-400{color:#58A700 !important}
+.duo-app .text-lime-300,
+.duo-app .text-lime-400{color:#58CC02 !important}
+.duo-app .text-amber-200,
+.duo-app .text-amber-300{color:#E08200 !important}
+.duo-app .text-rose-300{color:#EA2B2B !important}
+.duo-app .text-sky-300{color:#1899D6 !important}
+
+/* Convert text-white on white cards to dark charcoal, while keeping text-white
+   pure white inside colored Duolingo banners, gradients, and solid buttons */
+.duo-app .text-white{color:#3C3C3C}
+.duo-app .duo-solid,
+.duo-app .duo-solid *,
+.duo-app .duo-banner,
+.duo-app .duo-banner .text-white,
+.duo-app [class*="bg-g-"] .text-white,
+.duo-app [class*="bg-g-"],
+.duo-app button[class*="bg-emerald-5"],
+.duo-app button[class*="bg-emerald-6"],
+.duo-app button[class*="bg-sky-5"],
+.duo-app button[class*="bg-violet-5"],
+.duo-app button[class*="bg-rose-5"],
+.duo-app button[class*="bg-indigo-5"]{
+  color:#FFFFFF !important;
+}
+
+/* Turn legacy bright lime/emerald CTA buttons & progress bars into Duolingo Green */
+.duo-app .bg-lime-400,
+.duo-app .bg-lime-300,
+.duo-app button[class*="from-emerald-"],
+.duo-app button[class*="from-lime-"]{
+  background:#58CC02 !important;
+  color:#FFFFFF !important;
+}
+.duo-app button.bg-lime-400,
+.duo-app button[class*="from-emerald-"],
+.duo-app button[class*="from-lime-"]{
+  box-shadow:0 4px 0 #58A700 !important;
+  border-color:#58A700 !important;
+  font-weight:900 !important;
+}
+.duo-app button[class*="from-amber-"]{
+  background:#FF9600 !important;
+  color:#FFFFFF !important;
+  box-shadow:0 4px 0 #E08200 !important;
+}
+.duo-app button[class*="from-violet-"],
+.duo-app button[class*="from-fuchsia-"]{
+  background:#CE82FF !important;
+  color:#FFFFFF !important;
+  box-shadow:0 4px 0 #A568CC !important;
+}
+.duo-app button[class*="from-sky-"]{
+  background:#1CB0F6 !important;
+  color:#FFFFFF !important;
+  box-shadow:0 4px 0 #1899D6 !important;
+}
+
+/* Keep Duolingo banner white text crisp */
+.duo-app .duo-banner-sub{color:rgba(255,255,255,.9) !important}
+.duo-app .duo-banner-cta{
+  background:rgba(255,255,255,.18) !important;
+  color:#FFFFFF !important;
+  border:2px solid rgba(255,255,255,.45) !important;
+  box-shadow:0 3px 0 rgba(0,0,0,.16) !important;
+}
+.duo-app .duo-banner-cta-white{
+  background:#FFFFFF !important;
+  color:#3C3C3C !important;
+  border:2px solid rgba(0,0,0,.08) !important;
+  box-shadow:0 4px 0 rgba(0,0,0,.18) !important;
 }

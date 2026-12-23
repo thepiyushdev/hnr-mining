@@ -1,9 +1,12 @@
 import {useEffect,useState} from 'react';
-import {Home as HomeI,Gift,Gamepad2,Wallet,LayoutGrid,User,Layers,Volume2,VolumeX,ShieldCheck,ChevronLeft} from 'lucide-react';
+import {
+  Home as HomeI,Gift,Gamepad2,Wallet,LayoutGrid,User,Flame,Volume2,VolumeX,
+  ShieldCheck,ChevronLeft,Pickaxe,Users,ListChecks,Zap,Trophy
+} from 'lucide-react';
 import {tg,telegramLogin} from './lib/tg';
 import {Mark,Ticker,Toaster,Celebrate,toast} from './components/ui.jsx';
 import {initSound,useSound,toggleAll} from './lib/sound.js';
-import {HeroBanner,VisualTile} from './components/VisualCard.jsx';
+import {DuoBanner,DuoTile} from './components/DuoUI.jsx';
 import Home from './pages/MiningHome.jsx';
 import Tasks from './pages/Tasks.jsx';
 import Earn from './pages/Earn.jsx';
@@ -16,33 +19,37 @@ import More from './pages/More.jsx';
 import SupportModal from './components/SupportModal.jsx';
 import Admin from './pages/Admin.jsx';
 
+/* Authentic Duolingo colorful bottom nav icons */
 const NAV=[
-  ['Home',HomeI],
-  ['Cash Mode',Gift],
-  ['Games',Gamepad2],
-  ['Wallet',Wallet],
-  ['More',LayoutGrid],
+  ['Home',HomeI,'#58CC02'],
+  ['Cash Mode',Gift,'#FF9600'],
+  ['Games',Gamepad2,'#CE82FF'],
+  ['Wallet',Wallet,'#1CB0F6'],
+  ['More',LayoutGrid,'#FF4B4B'],
 ];
 const SUB=['Tasks','Boost','Refer'];
 const KNOWN=['Home','Cash Mode','Games','Wallet','More',...SUB];
 
 function Splash({ready}){
   return (
-    <div className="app-bg min-h-screen grid place-items-center p-8 overflow-hidden">
+    <div className="min-h-screen grid place-items-center p-8 overflow-hidden bg-[#58CC02] text-white">
       <div className="flex flex-col items-center gap-6 w-full max-w-xs animate-fade">
-        <div className="w-52 aspect-[16/10] rounded-3xl overflow-hidden border-2 border-amber-400/50 shadow-[0_20px_44px_-16px_rgba(8,51,30,.55)] bg-[#062415]">
-          <img src="/ui/mining.png" alt="HanuraCoin" className="w-full h-full object-cover" />
+        <div
+          className="w-24 h-24 rounded-[28px] bg-white grid place-items-center"
+          style={{boxShadow:'0 8px 0 #46A302'}}
+        >
+          <Pickaxe size={48} strokeWidth={2.6} className="text-[#58CC02]" />
         </div>
         <div className="text-center">
-          <h1 className="text-[28px] font-black text-[#0C2418]">
-            Hanura<span className="text-amber-500">Coin</span>
+          <h1 className="text-[32px] font-black tracking-tight text-white">
+            HanuraCoin
           </h1>
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-800/70 mt-1">
+          <p className="text-[12px] font-extrabold uppercase tracking-[0.2em] text-white/90 mt-1">
             Mine · Play · Earn
           </p>
         </div>
-        <div className="w-44 h-1.5 rounded-full bg-emerald-950/10 overflow-hidden">
-          <div className={`h-full rounded-full bg-gradient-to-r from-[#0E4A2C] via-[#A3E635] to-[#F59E0B] ${ready?'w-full transition-all duration-300':'animate-load-bar'}`} />
+        <div className="w-48 h-3.5 rounded-full bg-[#46A302] p-0.5 overflow-hidden">
+          <div className={`h-full rounded-full bg-white ${ready?'w-full transition-all duration-300':'animate-load-bar'}`} />
         </div>
       </div>
     </div>
@@ -50,34 +57,37 @@ function Splash({ready}){
 }
 
 function CashSplash(){
-  const [pct,setPct]=useState(14);
+  const [pct,setPct]=useState(16);
   useEffect(()=>{
-    const t1=setTimeout(()=>setPct(60),200);
-    const t2=setTimeout(()=>setPct(92),650);
-    const t3=setTimeout(()=>setPct(100),1000);
+    const t1=setTimeout(()=>setPct(62),200);
+    const t2=setTimeout(()=>setPct(92),620);
+    const t3=setTimeout(()=>setPct(100),950);
     return()=>{clearTimeout(t1);clearTimeout(t2);clearTimeout(t3)};
   },[]);
   return (
-    <div className="min-h-screen grid place-items-center p-8 overflow-hidden text-emerald-50" style={{background:'radial-gradient(circle at 50% 28%, #0F4A2C 0%, #062113 58%, #04150C 100%)'}}>
+    <div className="min-h-screen grid place-items-center p-8 overflow-hidden bg-[#FF9600] text-white">
       <div className="flex flex-col items-center gap-5 w-full max-w-xs animate-fade">
-        <div className="w-56 aspect-video rounded-3xl overflow-hidden border-2 border-amber-400/55 shadow-[0_20px_50px_-14px_rgba(0,0,0,.75)] bg-[#041A0F]">
-          <img src="/ui/cash.png" alt="Cash Mode" className="w-full h-full object-cover" />
+        <div
+          className="w-24 h-24 rounded-[28px] bg-white grid place-items-center"
+          style={{boxShadow:'0 8px 0 #CC7600'}}
+        >
+          <Gift size={46} strokeWidth={2.6} className="text-[#FF9600]" />
         </div>
         <div className="text-center space-y-1">
-          <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/45 text-[10px] font-black uppercase tracking-[0.18em] text-amber-200">
-            <span className="w-1.5 h-1.5 rounded-full bg-lime-400 animate-ping"/> Instant Vault
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-[11px] font-black uppercase tracking-widest text-white">
+            Instant Vault
           </span>
-          <h1 className="font-display text-3xl font-black tracking-wide uppercase text-white pt-1">
-            CASH<span className="text-[#B5F24A]">MODE</span>
+          <h1 className="text-[32px] font-black tracking-tight text-white pt-1">
+            CASH MODE
           </h1>
-          <p className="text-[11px] font-semibold text-emerald-200/75">UPI · Play Code · USDT BEP-20</p>
+          <p className="text-[12px] font-extrabold text-white/90">UPI · Play Code · USDT BEP-20</p>
         </div>
         <div className="w-52 space-y-2">
-          <div className="h-1.5 rounded-full bg-black/40 border border-amber-400/25 overflow-hidden">
-            <div className="h-full rounded-full bg-gradient-to-r from-[#B5F24A] via-[#FBBF24] to-[#B5F24A] transition-all duration-500 ease-out" style={{width:`${pct}%`}}/>
+          <div className="h-3.5 rounded-full bg-[#CC7600] p-0.5 overflow-hidden">
+            <div className="h-full rounded-full bg-white transition-all duration-500 ease-out" style={{width:`${pct}%`}}/>
           </div>
-          <p className="text-[10px] text-center font-bold text-amber-200/80 tracking-wider uppercase flex items-center justify-center gap-1">
-            <ShieldCheck size={12} className="text-[#B5F24A]"/> {pct<60?'Loading Vault…':pct<95?'Syncing Offers…':'Ready!'}
+          <p className="text-[11px] text-center font-extrabold text-white/90 tracking-wider uppercase flex items-center justify-center gap-1">
+            <ShieldCheck size={14}/> {pct<60?'Opening Vault…':pct<95?'Loading Offers…':'Ready!'}
           </p>
         </div>
       </div>
@@ -94,11 +104,9 @@ export default function App(){
     if(tg?.initData) login({initData:tg.initData,start_param:tg.initDataUnsafe?.start_param});
     else setStatus(import.meta.env.DEV?'dev':'blocked');return()=>clearTimeout(t)},[]);
   useEffect(()=>{
-    const isCash=tab==='Cash Mode';
-    const hdr=isCash?'#062113':'#FFFFFF';
-    tg?.setHeaderColor?.(hdr);
-    tg?.setBackgroundColor?.(isCash?'#04150C':'#F6F7F1');
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content',hdr);
+    tg?.setHeaderColor?.('#FFFFFF');
+    tg?.setBackgroundColor?.('#FFFFFF');
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content','#FFFFFF');
   },[tab]);
 
   const openTab=n=>{
@@ -106,7 +114,7 @@ export default function App(){
       if(tab==='Cash Mode') return;
       tg?.HapticFeedback?.impactOccurred?.('medium');
       setCashBoot(true);setTab('Cash Mode');
-      setTimeout(()=>setCashBoot(false),1250);
+      setTimeout(()=>setCashBoot(false),1150);
       return;
     }
     if(n==='Profile') return setProf(true);
@@ -116,61 +124,60 @@ export default function App(){
   };
 
   const O=<><Toaster/><Celebrate/></>;
-  const plain=c=><div className="app-fresh app-bg min-h-screen text-[#0C2418]">{O}{c}</div>;
+  const plain=c=><div className="duo-app min-h-screen bg-white text-[#3C3C3C]">{O}{c}</div>;
   if(status==='loading'||!min) return <>{O}<Splash ready={status!=='loading'}/></>;
-  if(status==='blocked'||status==='fail') return plain(<p className="text-[#4B6356] p-8 text-center text-sm font-semibold">Please open this app from Telegram.</p>);
-  if(status==='dev') return plain(<div className="max-w-md mx-auto p-6"><div className="card p-5 space-y-3"><h1>Dev Browser Login</h1>
+  if(status==='blocked'||status==='fail') return plain(<p className="text-[#777777] p-8 text-center text-sm font-extrabold">Please open this app from Telegram.</p>);
+  if(status==='dev') return plain(<div className="max-w-md mx-auto p-6"><div className="duo-card p-5 space-y-3"><h1>Dev Browser Login</h1>
     <input value={devId} onChange={e=>setDevId(e.target.value)} className="input num"/>
     <button onClick={()=>login({dev_id:devId})} className="btn-primary w-full">Login as Telegram ID</button></div></div>);
-  if(tab==='Cash Mode') return <div className="min-h-screen bg-[#050A07] text-emerald-50">{O}{cashBoot?<CashSplash/>:<Earn onExit={()=>setTab('Home')}/>}</div>;
+  if(tab==='Cash Mode') return <div className="duo-app min-h-screen bg-white text-[#3C3C3C]">{O}{cashBoot?<CashSplash/>:<Earn onExit={()=>setTab('Home')}/>}</div>;
 
   const u=tg?.initDataUnsafe?.user,muted=!(snd.music||snd.sfx),navKey=SUB.includes(tab)?'More':tab;
 
   return (
-    <div className="app-fresh app-bg relative min-h-screen text-[#0C2418]">
+    <div className="duo-app relative min-h-screen bg-white text-[#3C3C3C]">
       <div className="relative z-10 max-w-md mx-auto min-h-screen pb-28">
         {O}
 
-        {/* Clean TapRupee / Play Rewards White Header + Gold Stage Pill */}
-        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-emerald-950/10">
+        {/* Authentic Duolingo Top Stat Bar */}
+        <header className="sticky top-0 z-30 bg-white border-b-2 border-[#E5E5E5]">
           <div className="flex items-center justify-between px-4 py-2.5">
             <span className="flex items-center gap-2">
               <Mark size={32} />
-              <span className="font-display text-[17px] font-black tracking-tight text-[#0B321E]">
-                Hanura<span className="text-amber-500">Coin</span>
+              <span className="text-[19px] font-black tracking-tight text-[#58CC02]">
+                Hanura<span className="text-[#1CB0F6]">Coin</span>
               </span>
             </span>
 
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-50 to-amber-100/90 border border-amber-300/70 px-3 py-1 text-[11px] font-extrabold text-amber-900 shadow-sm">
-              <Layers size={12} className="text-amber-600" />
-              S<span className="num">{st?.stage ?? 0}</span>
-              <span className="text-amber-700/60">/10</span>
-            </span>
-
             <span className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1 rounded-xl bg-[#FFF4CC] border-2 border-[#FFE066] px-2.5 py-1 text-[12px] font-black text-[#FF9600]">
+                <Flame size={14} strokeWidth={2.8} className="fill-[#FF9600] text-[#FF9600]" />
+                S<span className="num">{st?.stage ?? 0}</span>
+              </span>
+
               <button
                 onClick={toggleAll}
                 aria-label={muted ? 'Unmute' : 'Mute'}
-                className={`w-9 h-9 rounded-full border grid place-items-center active:scale-90 transition ${
+                className={`w-9 h-9 rounded-xl border-2 grid place-items-center active:translate-y-[2px] transition ${
                   muted
-                    ? 'bg-[#F3F5EE] border-emerald-950/10 text-[#7A9184]'
-                    : 'bg-[#EFF8DE] border-lime-500/40 text-[#0A3B23]'
+                    ? 'bg-[#F7F7F7] border-[#E5E5E5] text-[#AFAFAF]'
+                    : 'bg-[#DDF4FF] border-[#84D8FF] text-[#1CB0F6]'
                 }`}
               >
-                {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+                {muted ? <VolumeX size={16} strokeWidth={2.6} /> : <Volume2 size={16} strokeWidth={2.6} />}
               </button>
+
               <button
                 onClick={() => setProf(true)}
                 aria-label="Profile"
-                className="w-9 h-9 rounded-full bg-[#F3F5EE] border-2 border-amber-400/60 text-[#0A3B23] grid place-items-center overflow-hidden active:scale-90 transition"
+                className="w-9 h-9 rounded-full bg-[#DDF4FF] border-2 border-[#1CB0F6] text-[#1CB0F6] grid place-items-center overflow-hidden active:scale-95 transition"
               >
-                {u?.photo_url ? <img src={u.photo_url} className="w-full h-full object-cover" /> : <User size={16} />}
+                {u?.photo_url ? <img src={u.photo_url} className="w-full h-full object-cover" /> : <User size={16} strokeWidth={2.6} />}
               </button>
             </span>
           </div>
 
-          {/* Dark emerald ticker ribbon so live feed stays sharp */}
-          <div className="bg-[#072919] text-emerald-50 border-t border-amber-400/20">
+          <div className="bg-[#F7F7F7] border-t-2 border-[#E5E5E5] text-[#4B4B4B]">
             <Ticker />
           </div>
         </header>
@@ -179,45 +186,34 @@ export default function App(){
           <div className="px-4 pt-3">
             <button
               onClick={() => setTab('More')}
-              className="inline-flex items-center gap-1 rounded-full bg-white border border-emerald-950/10 pl-2 pr-3.5 py-1.5 text-[12px] font-extrabold text-[#0A3B23] shadow-sm active:scale-95 transition"
+              className="btn-soft !py-1.5 !px-3 !text-[12px]"
             >
-              <ChevronLeft size={15} /> Back
+              <ChevronLeft size={15} strokeWidth={3} /> Back
             </button>
           </div>
         )}
 
-        {/* Home: TapRupee / Play Rewards 3D Hero + 2x2 Visual Quick-Earn Grid + Live Mining Core */}
+        {/* Home: Duolingo Unit Banner + Playful Quick Path + Live Mining */}
         {tab === 'Home' && (
           <>
             <div className="px-4 pt-4 space-y-3.5">
-              <HeroBanner
-                img="/ui/mining.png"
-                badge="Cloud Mining"
-                goldBadge
-                title="Mine. Earn. Withdraw."
-                sub="Stack HNR & unlock instant cash"
+              <DuoBanner
+                color="green"
+                unit="UNIT 1 · CLOUD MINING"
+                title="Mine. Play. Earn."
+                sub="Stack HNR & unlock instant cash rewards"
+                icon={Pickaxe}
                 cta="Cash Mode"
                 onCta={() => openTab('Cash Mode')}
                 secondaryCta="$2 / Friend"
                 onSecondary={() => openTab('Refer')}
               />
 
-              <div className="flex items-center justify-between px-1 pt-0.5">
-                <h3 className="font-display text-[16px] font-black text-[#0C2418]">Quick Earn</h3>
-                <button
-                  type="button"
-                  onClick={() => openTab('More')}
-                  className="text-[12px] font-extrabold text-amber-600 active:opacity-70"
-                >
-                  See all →
-                </button>
-              </div>
-
               <div className="grid grid-cols-2 gap-3">
-                <VisualTile img="/ui/cash.png" title="Cash Mode" tag="Instant" onClick={() => openTab('Cash Mode')} />
-                <VisualTile img="/ui/refer.png" title="Invite" tag="$2 HNR" gold onClick={() => openTab('Refer')} />
-                <VisualTile img="/ui/chest.png" title="Daily Chest" tag="+HNR" gold onClick={() => openTab('Tasks')} />
-                <VisualTile img="/ui/games.png" title="Play & Win" tag="Arcade" onClick={() => openTab('Games')} />
+                <DuoTile icon={Gift} title="Cash Mode" tag="Instant" color="orange" onClick={() => openTab('Cash Mode')} />
+                <DuoTile icon={Users} title="Invite" tag="$2 HNR" color="blue" onClick={() => openTab('Refer')} />
+                <DuoTile icon={ListChecks} title="Daily Quests" tag="+HNR" color="green" onClick={() => openTab('Tasks')} />
+                <DuoTile icon={Gamepad2} title="Play & Win" tag="Arcade" color="purple" onClick={() => openTab('Games')} />
               </div>
             </div>
             <Home onState={setSt} go={openTab} />
@@ -227,12 +223,12 @@ export default function App(){
         {tab === 'Games' && (
           <>
             <div className="px-4 pt-4">
-              <HeroBanner
-                img="/ui/games.png"
-                badge="Play & Earn"
-                goldBadge
-                title="Play. Win. Stack."
-                sub="Fast arcade rounds & daily spins"
+              <DuoBanner
+                color="purple"
+                unit="ARCADE LEAGUE"
+                title="Play & Win"
+                sub="Quick mini-games & bonus spins"
+                icon={Gamepad2}
               />
             </div>
             <Games />
@@ -251,12 +247,12 @@ export default function App(){
         {tab === 'Tasks' && (
           <>
             <div className="px-4 pt-3">
-              <HeroBanner
-                img="/ui/creator.png"
-                badge="Daily & Bounties"
-                goldBadge
-                title="Tap. Complete. Claim."
-                sub="Daily chest + creator rewards"
+              <DuoBanner
+                color="green"
+                unit="DAILY QUESTS"
+                title="Complete & Claim"
+                sub="Daily chest, streaks & creator bounties"
+                icon={ListChecks}
               />
             </div>
             <Tasks goTab={openTab} />
@@ -266,12 +262,12 @@ export default function App(){
         {tab === 'Boost' && (
           <>
             <div className="px-4 pt-3">
-              <HeroBanner
-                img="/ui/leaderboard.png"
-                badge="Top Miners"
-                goldBadge
-                title="Boost Your Rate"
-                sub="Climb faster into Top 20,000"
+              <DuoBanner
+                color="orange"
+                unit="POWER UPS"
+                title="Boost Your Speed"
+                sub="Climb faster into the Top 20,000"
+                icon={Trophy}
               />
             </div>
             <Boost go={openTab} />
@@ -281,12 +277,12 @@ export default function App(){
         {tab === 'Refer' && (
           <>
             <div className="px-4 pt-3">
-              <HeroBanner
-                img="/ui/refer.png"
-                badge="4X Reward Live"
-                goldBadge
+              <DuoBanner
+                color="blue"
+                unit="4X FRIEND BONUS"
                 title="Earn $2 Per Friend"
-                sub="Unlocks at 100k HNR mined"
+                sub="Unlocks automatically at 100k HNR"
+                icon={Users}
               />
             </div>
             <Refer />
@@ -296,40 +292,29 @@ export default function App(){
         {prof && <Profile onClose={() => setProf(false)} />}
         {supp && <SupportModal onClose={() => setSupp(false)} />}
 
-        {/* TapRupee / Play Rewards Crisp White Bottom Nav with Emerald + Gold Active State */}
+        {/* Authentic Duolingo Bottom Navigation Bar */}
         <nav
           aria-label="Main"
-          className="fixed bottom-0 inset-x-0 max-w-md mx-auto z-30 grid grid-cols-5 px-2 pt-1.5 pb-[max(env(safe-area-inset-bottom),10px)] bg-white/95 backdrop-blur border-t border-emerald-950/10 shadow-[0_-10px_28px_-14px_rgba(8,51,30,.14)]"
+          className="fixed bottom-0 inset-x-0 max-w-md mx-auto z-30 grid grid-cols-5 gap-1 px-2 pt-2 pb-[max(env(safe-area-inset-bottom),10px)] bg-white border-t-2 border-[#E5E5E5]"
         >
-          {NAV.map(([n, I]) => {
+          {NAV.map(([n, I, col]) => {
             const a = navKey === n;
-            const isGold = n === 'Cash Mode';
             return (
               <button
                 key={n}
                 onClick={() => openTab(n)}
                 aria-current={a ? 'page' : undefined}
-                className="relative min-h-[54px] py-1 flex flex-col items-center justify-center gap-1 text-[10.5px] font-extrabold tracking-tight transition active:scale-90"
+                className={`min-h-[52px] py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 transition active:scale-95 border-2 ${
+                  a
+                    ? 'bg-[#DDF4FF] border-[#84D8FF]'
+                    : 'bg-transparent border-transparent'
+                }`}
               >
-                {a && (
-                  <span
-                    className={`absolute top-0 w-9 h-1 rounded-full ${
-                      isGold ? 'bg-amber-500' : 'bg-[#0A3B23]'
-                    }`}
-                  />
-                )}
+                <I size={22} strokeWidth={2.5} style={{ color: a ? col : '#AFAFAF' }} />
                 <span
-                  className={`w-10 h-7 rounded-xl grid place-items-center transition-all ${
-                    a
-                      ? isGold
-                        ? 'bg-amber-100 text-amber-700'
-                        : 'bg-[#E9F7CF] text-[#0A3B23]'
-                      : 'text-[#7A9184]'
-                  }`}
+                  className="text-[10px] font-black uppercase tracking-wide"
+                  style={{ color: a ? '#1899D6' : '#AFAFAF' }}
                 >
-                  <I size={19} strokeWidth={a ? 2.6 : 2} />
-                </span>
-                <span className={a ? (isGold ? 'text-amber-700' : 'text-[#0A3B23]') : 'text-[#7A9184]'}>
                   {n === 'Cash Mode' ? 'Cash' : n}
                 </span>
               </button>
