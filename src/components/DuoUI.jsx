@@ -1,11 +1,8 @@
 import { ArrowRight, ChevronRight } from 'lucide-react';
 
 const BANNER_THEMES = {
-  green:  { bg: '#58CC02', lip: '#58A700', accent: '#46A302' },
-  blue:   { bg: '#1CB0F6', lip: '#1899D6', accent: '#1282B8' },
-  orange: { bg: '#FF9600', lip: '#E08200', accent: '#CC7600' },
-  purple: { bg: '#CE82FF', lip: '#A568CC', accent: '#9352BD' },
-  red:    { bg: '#FF4B4B', lip: '#EA2B2B', accent: '#D62020' },
+  green:  { bg: '#58CC02', lip: '#58A700' },
+  orange: { bg: '#FF9600', lip: '#E08200' },
 };
 
 export function DuoBanner({
@@ -29,16 +26,6 @@ export function DuoBanner({
         boxShadow: `0 5px 0 ${t.lip}`,
       }}
     >
-      {/* Playful subtle circles */}
-      <span
-        className="pointer-events-none absolute -right-6 -top-6 w-28 h-28 rounded-full opacity-25"
-        style={{ backgroundColor: '#FFFFFF' }}
-      />
-      <span
-        className="pointer-events-none absolute right-10 -bottom-10 w-24 h-24 rounded-full opacity-15"
-        style={{ backgroundColor: '#FFFFFF' }}
-      />
-
       <div className="relative z-10 flex items-center justify-between gap-3">
         <div className="flex-1 min-w-0">
           {unit && (
@@ -61,7 +48,7 @@ export function DuoBanner({
             className="w-14 h-14 rounded-2xl grid place-items-center shrink-0"
             style={{
               backgroundColor: 'rgba(255,255,255,0.22)',
-              border: '2px solid rgba(255,255,255,0.35)',
+              border: '2px solid rgba(255,255,255,0.38)',
             }}
           >
             <Icon size={28} strokeWidth={2.5} className="text-white" />
@@ -96,12 +83,8 @@ export function DuoBanner({
 }
 
 const TILE_TONES = {
-  green:  { bg: '#58CC02', lip: '#58A700', tagBg: '#D7FFB8', tagText: '#58A700' },
-  blue:   { bg: '#1CB0F6', lip: '#1899D6', tagBg: '#DDF4FF', tagText: '#1899D6' },
-  orange: { bg: '#FF9600', lip: '#E08200', tagBg: '#FFF0D6', tagText: '#E08200' },
-  gold:   { bg: '#FFC800', lip: '#E5A400', tagBg: '#FFF4CC', tagText: '#B87E00' },
-  purple: { bg: '#CE82FF', lip: '#A568CC', tagBg: '#F3E5FF', tagText: '#9333EA' },
-  red:    { bg: '#FF4B4B', lip: '#EA2B2B', tagBg: '#FFDFE0', tagText: '#EA2B2B' },
+  green:  { bg: '#58CC02', lip: '#58A700', tagBg: '#E6F9D5', tagText: '#46A302' },
+  orange: { bg: '#FF9600', lip: '#E08200', tagBg: '#FFF3D6', tagText: '#C47100' },
 };
 
 export function DuoTile({ icon: Icon, title, tag, color = 'green', onClick }) {
@@ -132,10 +115,10 @@ export function DuoTile({ icon: Icon, title, tag, color = 'green', onClick }) {
         )}
       </div>
       <div className="flex items-center justify-between gap-1 pt-0.5">
-        <span className="text-[14.5px] font-black text-[#3C3C3C] leading-tight truncate">
+        <span className="text-[14.5px] font-black text-[#2B2B2B] leading-tight truncate">
           {title}
         </span>
-        <ChevronRight size={16} strokeWidth={3} className="text-[#AFAFAF] shrink-0" />
+        <ChevronRight size={16} strokeWidth={3} className="text-[#8E8E8E] shrink-0" />
       </div>
     </button>
   );

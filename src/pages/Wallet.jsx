@@ -16,14 +16,14 @@ export default function Wallet(){
   const Row=({i,t,v,s,sub})=><div className="p-3.5 flex items-center gap-3"><Ico i={i} s={16} c={i===ArrowDownToLine?'emerald':i===Cpu?'violet':'amber'}/><div className="flex-1 min-w-0"><p className="text-[13px] font-semibold truncate">{t}</p>{sub&&<p className="text-[10px] text-slate-400 mt-0.5">{sub}</p>}</div><span className="num text-[13px] font-bold">{v}</span><Pill c={stat(s)}>{s==='approved'?'done':s}</Pill></div>;
   return <div className="p-4 space-y-3.5">
     {/* Balance summary */}
-    <div className="duo-banner rounded-[22px] p-4 text-white" style={{backgroundColor:'#1CB0F6',border:'2px solid #1899D6',boxShadow:'0 5px 0 #1899D6'}}>
+    <div className="duo-banner rounded-[22px] p-4 text-white" style={{backgroundColor:'#58CC02',border:'2px solid #58A700',boxShadow:'0 5px 0 #58A700'}}>
       <p className="text-[11px] font-black uppercase tracking-[0.12em] duo-banner-sub">Vault Balance</p>
       <div className="grid grid-cols-2 gap-3 mt-3">
-        <div className="rounded-2xl bg-white p-3 border-2 border-[#1899D6]/20">
+        <div className="rounded-2xl bg-white p-3 border-2 border-[#58A700]/20">
           <p className="flex items-center gap-1 text-[11px] font-black uppercase text-[#58A700]"><Coins size={13}/>HNR</p>
           <p className="num text-[22px] leading-none font-black text-[#3C3C3C] mt-1.5">{f(p.points)}</p>
         </div>
-        <div className="rounded-2xl bg-white p-3 border-2 border-[#1899D6]/20">
+        <div className="rounded-2xl bg-white p-3 border-2 border-[#58A700]/20">
           <p className="flex items-center gap-1 text-[11px] font-black uppercase text-[#E08200]"><CircleDollarSign size={13}/>USDT</p>
           <p className="num text-[22px] leading-none font-black text-[#3C3C3C] mt-1.5">{f(p.usdt)}</p>
         </div>
