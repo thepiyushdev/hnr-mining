@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import {
-  Home as HomeI, Gift, Gamepad2, Wallet, LayoutGrid, User, Volume2, VolumeX, ChevronLeft,
+  Home as HomeI, Gift, Gamepad2, Wallet, LayoutGrid, User, Volume2, VolumeX, ChevronLeft, ShieldCheck,
 } from 'lucide-react';
 import { tg, telegramLogin } from './lib/tg';
 import { Toaster, Celebrate, toast } from './components/ui.jsx';
@@ -59,6 +59,40 @@ function Splash() {
   );
 }
 
+function CashSplash() {
+  const [pct, setPct] = useState(20);
+  useEffect(() => {
+    const t1 = setTimeout(() => setPct(68), 160);
+    const t2 = setTimeout(() => setPct(100), 620);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, []);
+  return (
+    <div className="min-h-screen grid place-items-center p-8 bg-white text-[#2B2B2B]">
+      <div className="flex flex-col items-center gap-4 w-full max-w-xs animate-fade">
+        <div className="w-28 h-28 rounded-[26px] overflow-hidden border-2 border-[#E5E5E5] shadow-[0_6px_0_#E5E5E5] bg-white">
+          <img src="/ui/cash_card.webp" alt="Cash Mode" width="112" height="112" fetchPriority="high" className="w-full h-full object-cover" />
+        </div>
+        <div className="text-center">
+          <h1 className="text-[28px] font-black tracking-tight text-[#2B2B2B]">
+            Cash <span className="text-[#FF9600]">Mode</span>
+          </h1>
+          <p className="text-[11px] font-extrabold text-[#555555] uppercase tracking-wider mt-1">
+            UPI · Play Code · BEP-20
+          </p>
+        </div>
+        <div className="w-44 space-y-2">
+          <div className="h-2.5 rounded-full bg-[#E5E5E5] overflow-hidden">
+            <div className="h-full rounded-full bg-[#58CC02] transition-all duration-300 ease-out" style={{ width: `${pct}%` }} />
+          </div>
+          <p className="text-[11px] text-center font-extrabold text-[#555555] uppercase tracking-wider flex items-center justify-center gap-1">
+            <ShieldCheck size={14} className="text-[#58CC02]" /> {pct < 90 ? 'Opening Vault…' : 'Ready!'}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   if (location.pathname.startsWith('/admin')) {
     return (
@@ -70,6 +104,12 @@ export default function App() {
 
   const [status, setStatus] = useState('loading');
   const [tab, setTab] = useState('Home');
+  const [cashBoot, setCashBoot] = useState(false);
+  useEffect(() => {
+    if (!cashBoot) return;
+    const t = setTimeout(() => setCashBoot(false), 900);
+    return () => clearTimeout(t);
+  }, [cashBoot]);
   const [st, setSt] = useState(null);
   const [prof, setProf] = useState(false);
   const [supp, setSupp] = useState(false);
@@ -100,8 +140,10 @@ export default function App() {
   const openTab = (n) => {
     if (n === 'Earn' || n === 'Cash Mode') {
       if (tab === 'Cash Mode') return;
-      tg?.HapticFeedback?.impactOccurred?.('light');
+      tg?.HapticFeedback?.impactOccurred?.('medium');
       window.scrollTo?.(0, 0);
+      import('./pages/Earn.jsx');
+      setCashBoot(true);
       setTab('Cash Mode');
       return;
     }
@@ -122,9 +164,13 @@ export default function App() {
     return (
       <div className="duo-app min-h-screen bg-white text-[#2B2B2B]">
         {O}
-        <Suspense fallback={<TabLoader />}>
-          <Earn onExit={() => setTab('Home')} />
-        </Suspense>
+        {cashBoot ? (
+          <CashSplash />
+        ) : (
+          <Suspense fallback={<CashSplash />}>
+            <Earn onExit={() => { setCashBoot(false); setTab('Home'); }} />
+          </Suspense>
+        )}
       </div>
     );
   }
