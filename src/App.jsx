@@ -1,12 +1,12 @@
 import {useEffect,useState} from 'react';
 import {
   Home as HomeI,Gift,Gamepad2,Wallet,LayoutGrid,User,Flame,Volume2,VolumeX,
-  ShieldCheck,ChevronLeft,Pickaxe,Users,ListChecks,Trophy
+  ShieldCheck,ChevronLeft
 } from 'lucide-react';
 import {tg,telegramLogin} from './lib/tg';
-import {Mark,Ticker,Toaster,Celebrate,toast} from './components/ui.jsx';
+import {Toaster,Celebrate,toast} from './components/ui.jsx';
 import {initSound,useSound,toggleAll} from './lib/sound.js';
-import {DuoBanner,DuoTile} from './components/DuoUI.jsx';
+import {DuoVisualHero,DuoSquareHero,DuoImageTile,DuoMachineCard} from './components/DuoUI.jsx';
 import Home from './pages/MiningHome.jsx';
 import Tasks from './pages/Tasks.jsx';
 import Earn from './pages/Earn.jsx';
@@ -31,17 +31,16 @@ const KNOWN=['Home','Cash Mode','Games','Wallet','More',...SUB];
 
 function Splash({ready}){
   return (
-    <div className="min-h-screen grid place-items-center p-8 overflow-hidden bg-[#58CC02] text-white">
-      <div className="flex flex-col items-center gap-6 w-full max-w-xs animate-fade">
-        <div className="w-24 h-24 rounded-[28px] bg-white grid place-items-center" style={{boxShadow:'0 8px 0 #46A302'}}>
-          <Pickaxe size={48} strokeWidth={2.6} className="text-[#58CC02]" />
+    <div className="min-h-screen grid place-items-center p-8 overflow-hidden bg-white text-[#2B2B2B]">
+      <div className="flex flex-col items-center gap-5 w-full max-w-xs animate-fade">
+        <div className="w-28 h-28 rounded-[28px] overflow-hidden border-2 border-[#E5E5E5] shadow-[0_6px_0_#E5E5E5] bg-white">
+          <img src="/ui/logo.png" alt="HanuraCoin" className="w-full h-full object-cover" />
         </div>
-        <div className="text-center">
-          <h1 className="text-[32px] font-black tracking-tight text-white">HanuraCoin</h1>
-          <p className="text-[12px] font-extrabold uppercase tracking-[0.2em] text-white/90 mt-1">Mine · Play · Earn</p>
-        </div>
-        <div className="w-48 h-3.5 rounded-full bg-[#46A302] p-0.5 overflow-hidden">
-          <div className={`h-full rounded-full bg-white ${ready?'w-full transition-all duration-300':'animate-load-bar'}`} />
+        <h1 className="text-[30px] font-black tracking-tight text-[#2B2B2B]">
+          Hanura<span className="text-[#58CC02]">Coin</span>
+        </h1>
+        <div className="w-44 h-3 rounded-full bg-[#E5E5E5] overflow-hidden">
+          <div className={`h-full rounded-full bg-[#58CC02] ${ready?'w-full transition-all duration-300':'animate-load-bar'}`} />
         </div>
       </div>
     </div>
@@ -49,30 +48,27 @@ function Splash({ready}){
 }
 
 function CashSplash(){
-  const [pct,setPct]=useState(18);
+  const [pct,setPct]=useState(20);
   useEffect(()=>{
-    const t1=setTimeout(()=>setPct(65),180);
-    const t2=setTimeout(()=>setPct(94),560);
-    const t3=setTimeout(()=>setPct(100),880);
-    return()=>{clearTimeout(t1);clearTimeout(t2);clearTimeout(t3)};
+    const t1=setTimeout(()=>setPct(68),160);
+    const t2=setTimeout(()=>setPct(100),680);
+    return()=>{clearTimeout(t1);clearTimeout(t2)};
   },[]);
   return (
-    <div className="min-h-screen grid place-items-center p-8 overflow-hidden bg-[#58CC02] text-white">
+    <div className="min-h-screen grid place-items-center p-8 overflow-hidden bg-white text-[#2B2B2B]">
       <div className="flex flex-col items-center gap-5 w-full max-w-xs animate-fade">
-        <div className="w-24 h-24 rounded-[28px] bg-white grid place-items-center" style={{boxShadow:'0 8px 0 #46A302'}}>
-          <Gift size={46} strokeWidth={2.6} className="text-[#58CC02]" />
+        <div className="w-36 h-36 rounded-[28px] overflow-hidden border-2 border-[#E5E5E5] shadow-[0_6px_0_#E5E5E5]">
+          <img src="/ui/cash_card.png" alt="Cash Mode" className="w-full h-full object-cover" />
         </div>
-        <div className="text-center space-y-1">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-[11px] font-black uppercase tracking-widest text-white">Instant Vault</span>
-          <h1 className="text-[32px] font-black tracking-tight text-white pt-1">CASH MODE</h1>
-          <p className="text-[12px] font-extrabold text-white/90">UPI · Play Code · USDT BEP-20</p>
-        </div>
-        <div className="w-52 space-y-2">
-          <div className="h-3.5 rounded-full bg-[#46A302] p-0.5 overflow-hidden">
-            <div className="h-full rounded-full bg-white transition-all duration-500 ease-out" style={{width:`${pct}%`}}/>
+        <h1 className="text-[28px] font-black tracking-tight text-[#2B2B2B]">
+          Cash <span className="text-[#FF9600]">Mode</span>
+        </h1>
+        <div className="w-48 space-y-2">
+          <div className="h-3 rounded-full bg-[#E5E5E5] overflow-hidden">
+            <div className="h-full rounded-full bg-[#58CC02] transition-all duration-400 ease-out" style={{width:`${pct}%`}}/>
           </div>
-          <p className="text-[11px] text-center font-extrabold text-white/90 tracking-wider uppercase flex items-center justify-center gap-1">
-            <ShieldCheck size={14}/> {pct<60?'Opening Vault…':pct<95?'Loading Offers…':'Ready!'}
+          <p className="text-[11px] text-center font-extrabold text-[#555555] uppercase tracking-wider flex items-center justify-center gap-1">
+            <ShieldCheck size={14} className="text-[#58CC02]"/> {pct<90?'Loading…':'Ready!'}
           </p>
         </div>
       </div>
@@ -85,7 +81,7 @@ export default function App(){
   const [status,setStatus]=useState('loading'),[min,setMin]=useState(false),[tab,setTab]=useState('Home'),[cashBoot,setCashBoot]=useState(false),[st,setSt]=useState(null),[prof,setProf]=useState(false),[supp,setSupp]=useState(false),[devId,setDevId]=useState('1001');
   const snd=useSound();
   const login=async b=>{try{await telegramLogin(b);setStatus('ready')}catch(e){toast('error','Login failed',e.message);setStatus('fail')}};
-  useEffect(()=>{tg?.ready();tg?.expand();initSound();const t=setTimeout(()=>setMin(true),450);
+  useEffect(()=>{tg?.ready();tg?.expand();initSound();const t=setTimeout(()=>setMin(true),400);
     if(tg?.initData) login({initData:tg.initData,start_param:tg.initDataUnsafe?.start_param});
     else setStatus(import.meta.env.DEV?'dev':'blocked');return()=>clearTimeout(t)},[]);
   useEffect(()=>{
@@ -99,7 +95,7 @@ export default function App(){
       if(tab==='Cash Mode') return;
       tg?.HapticFeedback?.impactOccurred?.('medium');
       setCashBoot(true);setTab('Cash Mode');
-      setTimeout(()=>setCashBoot(false),1000);
+      setTimeout(()=>setCashBoot(false),900);
       return;
     }
     if(n==='Profile') return setProf(true);
@@ -124,11 +120,15 @@ export default function App(){
       <div className="relative z-10 max-w-md mx-auto min-h-screen pb-28">
         {O}
 
-        {/* Clean White Duolingo Top Bar */}
+        {/* Clean White Header — New 3D Logo, NO scrolling ticker */}
         <header className="sticky top-0 z-30 bg-white border-b-2 border-[#E5E5E5]">
           <div className="flex items-center justify-between px-4 py-2.5">
-            <span className="flex items-center gap-2">
-              <Mark size={32} />
+            <span className="flex items-center gap-2.5">
+              <img
+                src="/ui/logo.png"
+                alt="HanuraCoin"
+                className="w-9 h-9 rounded-xl object-cover border-2 border-[#E5E5E5] bg-white"
+              />
               <span className="text-[19px] font-black tracking-tight text-[#2B2B2B]">
                 Hanura<span className="text-[#58CC02]">Coin</span>
               </span>
@@ -161,10 +161,6 @@ export default function App(){
               </button>
             </span>
           </div>
-
-          <div className="bg-[#F7F7F7] border-t-2 border-[#E5E5E5] text-[#4B4B4B]">
-            <Ticker />
-          </div>
         </header>
 
         {SUB.includes(tab) && (
@@ -175,15 +171,14 @@ export default function App(){
           </div>
         )}
 
+        {/* Home: Visual-First Low-Text Layout */}
         {tab === 'Home' && (
           <>
             <div className="px-4 pt-4 space-y-3.5">
-              <DuoBanner
-                color="green"
-                unit="CLOUD MINING"
+              <DuoVisualHero
+                img="/ui/mining_hero.png"
+                badge="Cloud Mining"
                 title="Mine. Play. Earn."
-                sub="Stack HNR & unlock instant cash rewards"
-                icon={Pickaxe}
                 cta="Cash Mode"
                 onCta={() => openTab('Cash Mode')}
                 secondaryCta="$2 / Friend"
@@ -191,11 +186,13 @@ export default function App(){
               />
 
               <div className="grid grid-cols-2 gap-3">
-                <DuoTile icon={Gift} title="Cash Mode" tag="Instant" color="orange" onClick={() => openTab('Cash Mode')} />
-                <DuoTile icon={Users} title="Invite" tag="$2 HNR" color="green" onClick={() => openTab('Refer')} />
-                <DuoTile icon={ListChecks} title="Daily Quests" tag="+HNR" color="green" onClick={() => openTab('Tasks')} />
-                <DuoTile icon={Gamepad2} title="Play & Win" tag="Arcade" color="orange" onClick={() => openTab('Games')} />
+                <DuoImageTile img="/ui/cash_card.png" title="Cash Mode" tag="Instant" accent="orange" onClick={() => openTab('Cash Mode')} />
+                <DuoImageTile img="/ui/invite_card.png" title="Invite" tag="$2 HNR" onClick={() => openTab('Refer')} />
+                <DuoImageTile img="/ui/chest_card.png" title="Quests" tag="+HNR" onClick={() => openTab('Tasks')} />
+                <DuoImageTile img="/ui/games_card.png" title="Games" tag="Play" accent="orange" onClick={() => openTab('Games')} />
               </div>
+
+              <DuoMachineCard />
             </div>
             <Home onState={setSt} go={openTab} />
           </>
@@ -204,7 +201,7 @@ export default function App(){
         {tab === 'Games' && (
           <>
             <div className="px-4 pt-4">
-              <DuoBanner color="green" unit="ARCADE" title="Play & Win" sub="Quick mini-games & bonus spins" icon={Gamepad2} />
+              <DuoSquareHero img="/ui/games_card.png" tag="Arcade" title="Play & Win" />
             </div>
             <Games />
           </>
@@ -222,7 +219,7 @@ export default function App(){
         {tab === 'Tasks' && (
           <>
             <div className="px-4 pt-3">
-              <DuoBanner color="green" unit="DAILY QUESTS" title="Complete & Claim" sub="Daily chest, streaks & creator bounties" icon={ListChecks} />
+              <DuoSquareHero img="/ui/chest_card.png" tag="Daily" title="Quests & Chest" />
             </div>
             <Tasks goTab={openTab} />
           </>
@@ -231,7 +228,7 @@ export default function App(){
         {tab === 'Boost' && (
           <>
             <div className="px-4 pt-3">
-              <DuoBanner color="orange" unit="POWER UPS" title="Boost Your Speed" sub="Climb faster into the Top 20,000" icon={Trophy} />
+              <DuoVisualHero img="/ui/leaderboard.png" badge="2X Speed" title="Boost Mining" />
             </div>
             <Boost go={openTab} />
           </>
@@ -240,7 +237,7 @@ export default function App(){
         {tab === 'Refer' && (
           <>
             <div className="px-4 pt-3">
-              <DuoBanner color="green" unit="4X FRIEND BONUS" title="Earn $2 Per Friend" sub="Unlocks automatically at 100k HNR" icon={Users} />
+              <DuoSquareHero img="/ui/invite_card.png" tag="4X Live" title="Earn $2 / Friend" />
             </div>
             <Refer />
           </>
@@ -249,7 +246,7 @@ export default function App(){
         {prof && <Profile onClose={() => setProf(false)} />}
         {supp && <SupportModal onClose={() => setSupp(false)} />}
 
-        {/* Clean Unified Duolingo Bottom Nav */}
+        {/* Clean Unified Bottom Nav */}
         <nav
           aria-label="Main"
           className="fixed bottom-0 inset-x-0 max-w-md mx-auto z-30 grid grid-cols-5 gap-1 px-2 pt-2 pb-[max(env(safe-area-inset-bottom),10px)] bg-white border-t-2 border-[#E5E5E5]"

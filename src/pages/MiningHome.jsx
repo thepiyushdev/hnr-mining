@@ -416,7 +416,7 @@ export default function MiningHome({ onState, go }) {
           </button>
         ))}
       </div>
-      <PromoCarousel go={go} />
+      <></>
 
       {/* Telemetry & session boosts (unchanged behaviour) */}
       <div className="grid grid-cols-2 gap-3">

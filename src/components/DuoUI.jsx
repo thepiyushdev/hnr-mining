@@ -1,80 +1,60 @@
 import { ArrowRight, ChevronRight } from 'lucide-react';
 
-const BANNER_THEMES = {
-  green:  { bg: '#58CC02', lip: '#58A700' },
-  orange: { bg: '#FF9600', lip: '#E08200' },
-};
-
-export function DuoBanner({
-  color = 'green',
-  unit,
+/* Full-width 16:9 visual hero card (mining_hero.png, leaderboard.png, etc.) */
+export function DuoVisualHero({
+  img,
+  badge,
   title,
-  sub,
-  icon: Icon,
   cta,
   onCta,
   secondaryCta,
   onSecondary,
 }) {
-  const t = BANNER_THEMES[color] || BANNER_THEMES.green;
   return (
-    <div
-      className="duo-banner relative overflow-hidden rounded-[22px] p-4 text-white"
-      style={{
-        backgroundColor: t.bg,
-        border: `2px solid ${t.lip}`,
-        boxShadow: `0 5px 0 ${t.lip}`,
-      }}
-    >
-      <div className="relative z-10 flex items-center justify-between gap-3">
-        <div className="flex-1 min-w-0">
-          {unit && (
-            <p className="text-[11px] font-black uppercase tracking-[0.12em] duo-banner-sub">
-              {unit}
-            </p>
-          )}
-          <h2 className="text-[21px] leading-tight font-black text-white mt-0.5">
-            {title}
-          </h2>
-          {sub && (
-            <p className="text-[12.5px] font-bold duo-banner-sub mt-1 leading-snug">
-              {sub}
-            </p>
-          )}
-        </div>
-
-        {Icon && (
-          <div
-            className="w-14 h-14 rounded-2xl grid place-items-center shrink-0"
-            style={{
-              backgroundColor: 'rgba(255,255,255,0.22)',
-              border: '2px solid rgba(255,255,255,0.38)',
-            }}
-          >
-            <Icon size={28} strokeWidth={2.5} className="text-white" />
-          </div>
+    <div className="duo-card overflow-hidden">
+      <div className="relative w-full aspect-[16/9] bg-[#F7F7F7] overflow-hidden">
+        <img
+          src={img}
+          alt={title || ''}
+          loading="eager"
+          decoding="async"
+          className="w-full h-full object-cover"
+        />
+        {badge && (
+          <span className="duo-solid absolute top-3 left-3 rounded-full bg-[#58CC02] px-3 py-1 text-[10.5px] font-black uppercase tracking-wider text-white shadow-[0_3px_0_#58A700]">
+            {badge}
+          </span>
         )}
       </div>
 
-      {(cta || secondaryCta) && (
-        <div className="relative z-10 flex flex-wrap items-center gap-2.5 mt-3.5">
-          {cta && (
-            <button
-              type="button"
-              onClick={onCta}
-              className="duo-banner-cta-white inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-[12px] font-black uppercase tracking-wider active:translate-y-[3px] transition"
-            >
-              {cta} <ArrowRight size={14} strokeWidth={3} />
-            </button>
+      {(title || cta || secondaryCta) && (
+        <div className="p-3.5 space-y-3 bg-white">
+          {title && (
+            <h2 className="text-[19px] font-black tracking-tight text-[#2B2B2B] leading-tight">
+              {title}
+            </h2>
           )}
-          {secondaryCta && (
-            <button
-              type="button"
-              onClick={onSecondary}
-              className="duo-banner-cta inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-[12px] font-black uppercase tracking-wider active:translate-y-[2px] transition"
-            >
-              {secondaryCta}
-            </button>
+          {(cta || secondaryCta) && (
+            <div className="grid grid-cols-2 gap-2.5">
+              {cta && (
+                <button
+                  type="button"
+                  onClick={onCta}
+                  className="btn-primary !py-2.5 !px-3 !text-[12px] w-full"
+                >
+                  {cta} <ArrowRight size={14} strokeWidth={3} />
+                </button>
+              )}
+              {secondaryCta && (
+                <button
+                  type="button"
+                  onClick={onSecondary}
+                  className="btn-amber !py-2.5 !px-3 !text-[12px] w-full"
+                >
+                  {secondaryCta}
+                </button>
+              )}
+            </div>
           )}
         </div>
       )}
@@ -82,13 +62,33 @@ export function DuoBanner({
   );
 }
 
-const TILE_TONES = {
-  green:  { bg: '#58CC02', lip: '#58A700', tagBg: '#E6F9D5', tagText: '#46A302' },
-  orange: { bg: '#FF9600', lip: '#E08200', tagBg: '#FFF3D6', tagText: '#C47100' },
-};
+/* Compact square-art hero card (no cropping on 1:1 images like invite_card / games_card / chest_card) */
+export function DuoSquareHero({ img, tag, title, cta, onCta }) {
+  return (
+    <div className="duo-card p-3 flex items-center gap-3.5 bg-white">
+      <div className="w-[92px] h-[92px] rounded-2xl overflow-hidden shrink-0 border-2 border-[#E5E5E5] bg-[#F7F7F7]">
+        <img src={img} alt={title} loading="eager" decoding="async" className="w-full h-full object-cover" />
+      </div>
+      <div className="flex-1 min-w-0 space-y-2">
+        {tag && (
+          <span className="inline-block rounded-full bg-[#E6F9D5] border border-[#BCEE8E] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#46A302]">
+            {tag}
+          </span>
+        )}
+        <h2 className="text-[18px] font-black leading-tight text-[#2B2B2B] truncate">{title}</h2>
+        {cta && (
+          <button type="button" onClick={onCta} className="btn-primary !py-2 !px-3.5 !text-[11.5px]">
+            {cta} <ArrowRight size={13} strokeWidth={3} />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
 
-export function DuoTile({ icon: Icon, title, tag, color = 'green', onClick }) {
-  const t = TILE_TONES[color] || TILE_TONES.green;
+/* Square 3D visual tile for 2x2 grids — minimal text */
+export function DuoImageTile({ img, title, tag, accent = 'green', onClick }) {
+  const isOrange = accent === 'orange';
   return (
     <button
       type="button"
@@ -96,30 +96,49 @@ export function DuoTile({ icon: Icon, title, tag, color = 'green', onClick }) {
         window.Telegram?.WebApp?.HapticFeedback?.impactOccurred?.('light');
         onClick?.();
       }}
-      className="duo-card p-3.5 text-left flex flex-col gap-2.5 active:translate-y-[3px] active:border-b-2 transition"
+      className="duo-card p-2 text-left active:translate-y-[3px] active:border-b-2 transition bg-white"
     >
-      <div className="flex items-center justify-between gap-2">
-        <span
-          className="duo-solid w-11 h-11 rounded-2xl grid place-items-center shrink-0"
-          style={{ backgroundColor: t.bg, boxShadow: `0 4px 0 ${t.lip}` }}
-        >
-          <Icon size={22} strokeWidth={2.6} className="text-white" />
-        </span>
+      <div className="relative w-full aspect-square rounded-[16px] overflow-hidden bg-[#F7F7F7]">
+        <img
+          src={img}
+          alt={title}
+          loading="lazy"
+          decoding="async"
+          className="w-full h-full object-cover"
+        />
         {tag && (
           <span
-            className="rounded-full px-2.5 py-0.5 text-[10.5px] font-black uppercase tracking-wide"
-            style={{ backgroundColor: t.tagBg, color: t.tagText }}
+            className="duo-solid absolute top-2 left-2 rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wide text-white"
+            style={{
+              backgroundColor: isOrange ? '#FF9600' : '#58CC02',
+              boxShadow: isOrange ? '0 2px 0 #E08200' : '0 2px 0 #58A700',
+            }}
           >
             {tag}
           </span>
         )}
       </div>
-      <div className="flex items-center justify-between gap-1 pt-0.5">
-        <span className="text-[14.5px] font-black text-[#2B2B2B] leading-tight truncate">
-          {title}
-        </span>
+      <div className="flex items-center justify-between gap-1 px-1.5 pt-2 pb-0.5">
+        <span className="text-[14.5px] font-black text-[#2B2B2B] truncate">{title}</span>
         <ChevronRight size={16} strokeWidth={3} className="text-[#8E8E8E] shrink-0" />
       </div>
     </button>
+  );
+}
+
+/* Seamless 16:10 mining rig visual card */
+export function DuoMachineCard() {
+  return (
+    <div className="duo-card p-2.5 bg-white">
+      <div className="w-full aspect-[16/10] rounded-2xl overflow-hidden bg-white">
+        <img
+          src="/ui/mining_core.png"
+          alt="Mining Rig"
+          loading="lazy"
+          decoding="async"
+          className="w-full h-full object-contain"
+        />
+      </div>
+    </div>
   );
 }
