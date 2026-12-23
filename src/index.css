@@ -396,3 +396,43 @@
 .duo-app .duo-banner-sub{
   color:rgba(255,255,255,.94) !important;
 }
+
+/* === FIX_BLACK_CASH_CARDS === */
+.duo-app [class*="bg-green-9"]:not(.duo-solid),
+.duo-app [class*="bg-teal-9"]:not(.duo-solid),
+.duo-app [class*="bg-amber-9"]:not(.duo-solid),
+.duo-app [class*="bg-yellow-9"]:not(.duo-solid),
+.duo-app [class*="bg-stone-9"]:not(.duo-solid),
+.duo-app [class*="bg-neutral-9"]:not(.duo-solid),
+.duo-app [class*="from-green-9"]:not(.duo-solid),
+.duo-app [class*="from-teal-9"]:not(.duo-solid),
+.duo-app [class*="from-amber-9"]:not(.duo-solid),
+.duo-app [class*="from-yellow-9"]:not(.duo-solid),
+.duo-app [class*="bg-[#1"]:not(.duo-solid),
+.duo-app [class*="from-[#1"]:not(.duo-solid),
+.duo-app [class*="via-[#0"]:not(.duo-solid),
+.duo-app [class*="via-[#1"]:not(.duo-solid),
+.duo-app [class*="to-[#0"]:not(.duo-solid),
+.duo-app [class*="to-[#1"]:not(.duo-solid),
+.duo-app [class*="via-emerald-9"]:not(.duo-solid),
+.duo-app [class*="via-amber-9"]:not(.duo-solid),
+.duo-app [class*="bg-gradient-"][class*="950"]:not(.duo-solid),
+.duo-app [class*="bg-gradient-"][class*="900"]:not(.duo-solid){
+  background:#FFFFFF !important;
+  background-image:none !important;
+  color:#2B2B2B !important;
+  border-color:#E5E5E5 !important;
+  box-shadow:none !important;
+}
+.duo-app [class*="bg-gradient-"][class*="950"] h1,
+.duo-app [class*="bg-gradient-"][class*="950"] h2,
+.duo-app [class*="bg-gradient-"][class*="950"] h3,
+.duo-app [class*="bg-gradient-"][class*="950"] p,
+.duo-app [class*="bg-gradient-"][class*="950"] span{
+  color:#2B2B2B;
+}
+.duo-app [style*="linear-gradient"]:not(.duo-solid):not(.duo-banner):not([class*="btn-"]){
+  background:#FFFFFF !important;
+  background-image:none !important;
+  color:#2B2B2B !important;
+}

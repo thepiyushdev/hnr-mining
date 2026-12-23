@@ -210,22 +210,48 @@ function HeroCard({ s, ses, hub, rate, open, running, done, prog, hms, onCore, o
 /* ───────── Starter Quest banner ───────── */
 function StarterQuest({ q, onStep }) {
   const done = q.steps.filter(Boolean).length;
-  const items = [[Pickaxe, 'Start first mine'], [Zap, 'Activate 2x Boost'], [Users, 'Invite 1 friend']];
+  const items = [
+    ['/ui/logo.webp', 'Start mine'],
+    ['/ui/icon_boost.webp', '2x Boost'],
+    ['/ui/invite_card.webp', 'Invite 1'],
+  ];
   return (
-    <div className={`${DARK} p-3.5 space-y-2.5`}>
+    <div className="duo-card p-3.5 space-y-3 bg-white">
       <div className="flex items-center justify-between">
-        <p className="text-[13px] font-bold flex items-center gap-1.5"><Gift size={14} className="text-lime-300" />Starter Quest <span className="num text-lime-300">({done}/3)</span></p>
-        <span className="text-[11px] font-semibold text-emerald-300/80">+{f(q.bonus)} HNR bonus</span>
+        <p className="text-[13.5px] font-black text-[#2B2B2B] flex items-center gap-2">
+          <img src="/ui/chest_card.webp" alt="" className="w-6 h-6 rounded-lg object-cover border border-[#E5E5E5]" />
+          Starter Quest <span className="num text-[#46A302]">({done}/3)</span>
+        </p>
+        <span className="rounded-full bg-[#FFF3D6] border border-[#FFD984] px-2 py-0.5 text-[10.5px] font-black text-[#C47100]">
+          +{f(q.bonus)} HNR
+        </span>
       </div>
-      <div className="h-1 rounded-full bg-emerald-950 overflow-hidden"><div className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-lime-300 transition-all duration-500" style={{ width: `${(done / 3) * 100}%` }} /></div>
+      <div className="h-2.5 rounded-full bg-[#E5E5E5] overflow-hidden">
+        <div className="h-full rounded-full bg-[#58CC02] transition-all duration-500" style={{ width: `${(done / 3) * 100}%` }} />
+      </div>
       <div className="grid grid-cols-3 gap-2">
-        {items.map(([I, label], i) => {
+        {items.map(([img, label], i) => {
           const ok = q.steps[i];
-          return (
-            <button key={label} disabled={ok} onClick={() => onStep(i)}
-              className={`rounded-xl border px-2 py-2.5 flex flex-col items-center gap-1.5 text-[10.5px] font-semibold leading-tight text-center transition active:scale-95 disabled:active:scale-100 ${
-                ok ? 'bg-emerald-500/15 border-emerald-400/40 text-lime-300' : 'bg-white/[0.03] border-white/10 text-emerald-100'}`}>
-              {ok ? <CheckCircle2 size={17} /> : <I size={17} />}{label}
+          const inner = (
+            <>
+              <div className="relative w-11 h-11">
+                <img src={img} alt={label} className={`w-11 h-11 rounded-xl object-cover border-2 ${ok ? 'border-[#58CC02]' : 'border-[#E5E5E5]'}`} />
+                {ok && (
+                  <span className="duo-solid absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#58CC02] border-2 border-white grid place-items-center text-white">
+                    <CheckCircle2 size={12} strokeWidth={3} />
+                  </span>
+                )}
+              </div>
+              <span className={`text-[11px] font-black leading-tight ${ok ? 'text-[#46A302]' : 'text-[#2B2B2B]'}`}>{label}</span>
+            </>
+          );
+          return ok ? (
+            <div key={label} className="rounded-2xl border-2 border-[#58CC02] bg-[#E6F9D5] px-2 py-2.5 flex flex-col items-center gap-1.5 text-center">
+              {inner}
+            </div>
+          ) : (
+            <button key={label} type="button" onClick={() => onStep(i)} className="rounded-2xl border-2 border-[#E5E5E5] border-b-4 bg-white px-2 py-2.5 flex flex-col items-center gap-1.5 text-center active:translate-y-[2px] transition">
+              {inner}
             </button>
           );
         })}
