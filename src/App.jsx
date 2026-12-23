@@ -86,7 +86,7 @@ export default function App() {
     tg?.expand();
     initSound();
     fetch('/api/mining-hub', { method: 'OPTIONS' }).catch(() => {});
-    ['/ui/mining_hero.png', '/ui/cash_card.png', '/ui/invite_card.png', '/ui/chest_card.png', '/ui/games_card.png', '/ui/mining_core.png'].forEach((src) => { const im = new Image(); im.decoding = 'async'; im.src = src; });
+    ['/ui/mining_hero.webp', '/ui/cash_card.webp', '/ui/invite_card.webp', '/ui/chest_card.webp', '/ui/games_card.webp', '/ui/mining_core.webp'].forEach((src) => { const im = new Image(); im.decoding = 'async'; im.src = src; });
     if (tg?.initData) login({ initData: tg.initData, start_param: tg.initDataUnsafe?.start_param });
     else setStatus(import.meta.env.DEV ? 'dev' : 'blocked');
   }, []);

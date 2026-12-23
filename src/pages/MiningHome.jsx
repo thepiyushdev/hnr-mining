@@ -474,12 +474,12 @@ export default function MiningHome({ onState, go }) {
       {/* Telemetry & session boosts (unchanged behaviour) */}
       <div className="grid grid-cols-2 gap-3">
         <div className="card p-3.5 flex flex-col gap-2.5">
-          <div className="flex justify-between items-start"><span className="w-10 h-10 rounded-xl overflow-hidden shrink-0 border-2 border-[#E5E5E5] bg-white block"><img src="/ui/icon_hashrate.png" alt="" loading="lazy" decoding="async" className="w-full h-full object-cover scale-[1.08]" /></span><Pill c={running ? 'green' : 'slate'}>{running ? 'Live' : 'Idle'}</Pill></div>
+          <div className="flex justify-between items-start"><span className="w-10 h-10 rounded-xl overflow-hidden shrink-0 border-2 border-[#E5E5E5] bg-white block"><img src="/ui/icon_hashrate.webp" alt="" loading="lazy" decoding="async" className="w-full h-full object-cover scale-[1.08]" /></span><Pill c={running ? 'green' : 'slate'}>{running ? 'Live' : 'Idle'}</Pill></div>
           <div><p className="lbl">Hash rate</p><p className="num text-xl font-bold mt-0.5">{t2(rate)}<span className="text-[10px] text-slate-400 font-medium"> /hr</span></p></div>
           <p className="text-[10px] text-slate-400 mt-auto">Base {f(s.rate)} · Machines +{s.machine_boost}%</p>
         </div>
         <div className="card p-3.5 flex flex-col gap-2.5">
-          <div className="flex justify-between items-start"><span className="w-10 h-10 rounded-xl overflow-hidden shrink-0 border-2 border-[#E5E5E5] bg-white block"><img src="/ui/icon_coin.png" alt="" loading="lazy" decoding="async" className="w-full h-full object-cover scale-[1.08]" /></span><Pill c={done ? 'amber' : running ? 'green' : 'slate'}>{done ? 'Ready' : running ? 'Mining' : 'Idle'}</Pill></div>
+          <div className="flex justify-between items-start"><span className="w-10 h-10 rounded-xl overflow-hidden shrink-0 border-2 border-[#E5E5E5] bg-white block"><img src="/ui/icon_coin.webp" alt="" loading="lazy" decoding="async" className="w-full h-full object-cover scale-[1.08]" /></span><Pill c={done ? 'amber' : running ? 'green' : 'slate'}>{done ? 'Ready' : running ? 'Mining' : 'Idle'}</Pill></div>
           <div><p className="lbl">Session mined</p><LiveMined session={ses} rate={rate} /></div>
           <button disabled={!done} onClick={claimCore} className="btn-amber w-full !py-2 mt-auto">Claim</button>
         </div>

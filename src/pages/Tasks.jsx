@@ -25,6 +25,14 @@ function getUtcCountdown() {
   const p = (n) => String(n).padStart(2, '0');
   return `${p(Math.floor(diff / 3600))}:${p(Math.floor((diff % 3600) / 60))}:${p(diff % 60)}`;
 }
+const task3dIcon = (t) => {
+  const u = (t.url || '').toLowerCase();
+  const title = (t.title || '').toLowerCase();
+  if (t.type === 'daily') return '/ui/icon_calendar.webp';
+  if (t.type === 'ad') return title.includes('turbo') ? '/ui/icon_boost.webp' : '/ui/icon_ad.webp';
+  if (u.includes('t.me') || title.includes('bot') || title.includes('telegram')) return '/ui/icon_telegram.webp';
+  return '/ui/icon_partner.webp';
+};
 const platIcon = (url, fallback) => {
   const u = (url || '').toLowerCase();
   if (u.includes('t.me')) return Send;
@@ -245,8 +253,15 @@ export default function Tasks({ goTab }) {
             const RowIcon = platIcon(t.url, Icn);
             return (
               <div key={t.id} className={`relative overflow-hidden rounded-2xl p-3.5 border flex items-center gap-3.5 transition ${locked ? 'bg-slate-50 border-slate-200/70' : 'bg-white border-slate-200 shadow-card'}`}>
-                <div className={`w-11 h-11 rounded-xl grid place-items-center shrink-0 border ${locked ? 'bg-slate-100 border-slate-200 text-slate-400' : `border-transparent text-white ${GRAD[tone]}`}`}>
-                  {locked ? <Check size={18} /> : <RowIcon size={18} />}
+                <div className="relative w-12 h-12 shrink-0">
+                  <span className="w-12 h-12 rounded-2xl overflow-hidden border-2 border-[#E5E5E5] bg-white block">
+                    <img src={task3dIcon(t)} alt="" loading="lazy" decoding="async" className={`w-full h-full object-cover scale-[1.08] ${locked ? 'opacity-65' : ''}`} />
+                  </span>
+                  {locked && (
+                    <span className="duo-solid absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#58CC02] border-2 border-white grid place-items-center text-white">
+                      <Check size={11} strokeWidth={3.2} />
+                    </span>
+                  )}
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className={`text-[13px] font-semibold truncate ${locked ? 'text-slate-500' : 'text-ink'}`}>{t.title}</p>
@@ -287,7 +302,7 @@ export default function Tasks({ goTab }) {
             <circle cx="28" cy="28" r={CR} stroke="#E8EDEC" strokeWidth="5" />
             <circle cx="28" cy="28" r={CR} stroke="url(#qg)" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${(CC * pct) / 100} ${CC}`} style={{ transition: 'stroke-dasharray .6s ease' }} />
           </svg>
-          <Trophy size={16} className="absolute inset-0 m-auto text-violet-600" />
+          <img src="/ui/icon_trophy.webp" alt="" className="absolute inset-0 m-auto w-7 h-7 rounded-lg object-cover scale-[1.08]" />
         </div>
         <div className="flex-1 min-w-0">
           <p className="lbl">Quests completed</p>
@@ -305,7 +320,7 @@ export default function Tasks({ goTab }) {
       <div className="card p-4 space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-g-amber shadow-glow-amber grid place-items-center text-white"><Flame size={17} /></div>
+            <img src="/ui/icon_streak.webp" alt="" className="w-10 h-10 rounded-xl object-cover border-2 border-[#E5E5E5] shrink-0" />
             <div>
               <h2 className="text-sm leading-none">7-Day Check-in</h2>
               <p className="text-[11px] text-slate-500 mt-1">Earn up to <span className="num font-semibold">{f(weekly)}</span> HNR weekly</p>
@@ -353,19 +368,16 @@ export default function Tasks({ goTab }) {
       <LuckySpin ad={triggerRewardedAd} onDone={load} />
 
       {/* Earn Hub Shortcut */}
-      <div className="relative overflow-hidden rounded-2xl p-4 text-white bg-gradient-to-r from-violet-600 via-fuchsia-600 to-amber-500 shadow-glow-violet">
+      <div className="duo-banner rounded-[22px] p-4 text-white" style={{ backgroundColor: '#58CC02', border: '2px solid #58A700', boxShadow: '0 5px 0 #58A700' }}>
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-white/20 backdrop-blur-sm grid place-items-center shrink-0">
-            <Sparkles size={20} />
-          </div>
+          <span className="w-12 h-12 rounded-2xl overflow-hidden border-2 border-white/60 bg-white shrink-0 block">
+            <img src="/ui/icon_usdt.webp" alt="USDT" loading="lazy" decoding="async" className="w-full h-full object-cover scale-[1.08]" />
+          </span>
           <div className="flex-1 min-w-0">
-            <p className="text-[13px] font-extrabold leading-tight">Earn Real BEP-20 USDT</p>
-            <p className="text-[11px] text-white/85 mt-0.5">Offerwalls + Surveys · 2,000 HNR = $1</p>
+            <p className="text-[14.5px] font-black leading-tight text-white">Earn Real BEP-20 USDT</p>
+            <p className="text-[11.5px] font-bold duo-banner-sub mt-0.5">Offerwalls + Surveys · 2,000 HNR = $1</p>
           </div>
-          <button
-            onClick={() => goTab?.('Earn')}
-            className="shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-white text-violet-700 shadow-sm active:scale-95 transition"
-          >
+          <button type="button" onClick={() => goTab?.('Earn')} className="duo-banner-cta-white shrink-0 px-3.5 py-2 rounded-xl text-[12px] font-black active:translate-y-[2px] transition">
             Open Hub
           </button>
         </div>
@@ -406,7 +418,7 @@ export default function Tasks({ goTab }) {
               <div key={u.rank} className={`relative px-3.5 py-3 flex items-center gap-3 ${u.is_me ? 'bg-emerald-50/70' : ''}`}>
                 {u.is_me && <span className="absolute inset-y-0 left-0 w-1 bg-emerald-500" />}
                 <span className={`w-8 h-8 rounded-xl grid place-items-center num text-xs font-bold shrink-0 ${u.rank <= 3 ? 'hnr-rank-glow ' : ''}${u.rank === 1 ? 'bg-g-amber text-white shadow-glow-amber' : u.rank === 2 ? 'bg-gradient-to-br from-slate-300 to-slate-500 text-white' : u.rank === 3 ? 'bg-gradient-to-br from-orange-300 to-amber-700 text-white' : 'bg-slate-100 text-slate-500'}`}>
-                  {u.rank === 1 ? <Crown size={14} /> : u.rank}
+                  {u.rank === 1 ? <img src="/ui/icon_trophy.webp" alt="#1" className="w-full h-full rounded-xl object-cover scale-[1.08]" /> : u.rank}
                 </span>
                 <div className="flex-1 min-w-0">
                   <p className="text-[13px] font-semibold truncate">

@@ -1,3 +1,4 @@
+import CashWithdrawFlow from '../components/CashWithdrawFlow.jsx';
 import OgadsWall from '../components/OgadsWall.jsx';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import {
@@ -364,7 +365,7 @@ function SwipeWithdraw({ disabled, busy, label, sub, onConfirm }) {
             {busy ? 'Submitting…' : label}
           </span>
         </div>
-        <div ref={thumbRef} style={{ transform: 'translate3d(0,0,0)' }} className={`relative z-10 w-[50px] h-[46px] rounded-xl grid place-items-center shadow-lg ${disabled ? 'bg-emerald-950 text-emerald-700' : 'bg-[#050A07] text-emerald-400 border border-emerald-400/60'}`}>
+        <div ref={thumbRef} style={{ transform: 'translate3d(0,0,0)' }} className={`relative z-10 w-[50px] h-[46px] rounded-xl grid place-items-center shadow-lg ${disabled ? 'bg-emerald-950 text-emerald-700' : 'bg-white text-emerald-400 border border-emerald-400/60'}`}>
           {busy || done ? <Check size={19} strokeWidth={3} /> : disabled ? <Lock size={16} /> : <ArrowRight size={19} strokeWidth={2.75} />}
         </div>
       </div>
@@ -647,7 +648,7 @@ export default function Earn({ onExit }) {
       }}
     >
       {/* Top Cash Mode Header */}
-      <header className="sticky top-0 z-30 bg-[#050A07]/95 backdrop-blur-md border-b border-emerald-500/25 px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <header className="sticky top-0 z-30 bg-white/95  border-b border-emerald-500/25 px-3.5 py-2.5 flex items-center justify-between gap-2">
         <button onClick={onExit} className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-950/80 border border-emerald-500/35 text-[11px] font-bold text-emerald-300 active:scale-95">
           <ArrowLeft size={13} /> Mining
         </button>
@@ -690,7 +691,7 @@ export default function Earn({ onExit }) {
         {sub !== 'campaign' && sub !== 'withdraw' && (
           <button
             onClick={() => setSub('campaign')}
-            className="w-full text-left rounded-2xl px-4 py-3 flex items-center gap-3 border-2 border-amber-400/50 bg-gradient-to-r from-[#1A1405] via-[#0B1A10] to-[#07110B] shadow-[0_0_22px_rgba(251,191,36,0.22)] active:scale-[0.98] transition"
+            className="w-full text-left rounded-2xl px-4 py-3 flex items-center gap-3 border-2 border-amber-400/50 duo-card bg-white p-3.5"
           >
             <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-300 to-amber-500 text-[#050A07] grid place-items-center shrink-0 shadow-[0_0_16px_rgba(251,191,36,0.5)]">
               <Trophy size={19} />
@@ -713,12 +714,10 @@ export default function Earn({ onExit }) {
         {/* TAB 0: SUPER OFFER (AD-FREE OFFERWALL CAMPAIGNS) */}
         {sub === 'super' && (
           <div className="space-y-3.5">
-            <div className="rounded-2xl p-4 bg-gradient-to-br from-[#14200A] via-[#0A1810] to-[#050C08] border-2 border-lime-400/50 space-y-2">
+            <div className="duo-card p-4 bg-white space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-lime-400 to-emerald-500 text-[#050A07] grid place-items-center shadow-[0_0_16px_rgba(163,230,53,0.45)] shrink-0">
-                    <Crown size={20} strokeWidth={2.5} />
-                  </div>
+                  <span className="w-11 h-11 rounded-2xl overflow-hidden border-2 border-[#E5E5E5] bg-white shrink-0 block"><img src="/ui/icon_trophy.webp" alt="" className="w-full h-full object-cover scale-[1.08]" /></span>
                   <div>
                     <h2 className="text-sm font-black uppercase tracking-wide text-white">Super Offers Wall</h2>
                     <p className="text-[11px] text-emerald-200/75">Direct high-paying tasks · Zero ads · Paid on verification</p>
@@ -751,7 +750,7 @@ export default function Earn({ onExit }) {
                   return (
                     <div
                       key={o.id}
-                      className={`rounded-2xl p-4 bg-[#091810] border-2 space-y-3 transition ${
+                      className={`rounded-2xl p-4 bg-white border-2 space-y-3 transition ${
                         isApproved
                           ? 'border-lime-400/60'
                           : isPending
@@ -877,7 +876,7 @@ export default function Earn({ onExit }) {
 
             {/* Super Offer Submission History */}
             {superSubs.length > 0 && (
-              <div className="rounded-2xl p-4 bg-[#091810] border border-emerald-500/30 space-y-2">
+              <div className="rounded-2xl p-4 bg-white border border-emerald-500/30 space-y-2">
                 <p className="text-xs font-black uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
                   <ShieldCheck size={14} className="text-lime-400" /> Your Super Offer Proofs
                 </p>
@@ -906,7 +905,7 @@ export default function Earn({ onExit }) {
         {/* TAB 1: MEGA OFFER */}
         {sub === 'mega' && (
           <div className="space-y-3.5">
-            <div className="rounded-2xl p-4 bg-[#091810] border-2 border-emerald-500/40 space-y-3">
+            <div className="rounded-2xl p-4 bg-white border-2 border-emerald-500/40 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-lime-400 text-[#050A07] grid place-items-center shadow-[0_0_16px_rgba(16,185,129,0.5)]">
@@ -1060,7 +1059,7 @@ export default function Earn({ onExit }) {
               )}
             </div>
 
-            <div className="rounded-2xl p-4 bg-[#091810] border border-emerald-500/30 space-y-2.5">
+            <div className="rounded-2xl p-4 bg-white border border-emerald-500/30 space-y-2.5">
               <p className="text-xs font-black uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
                 <ShieldCheck size={14} className="text-lime-400" /> Your Mega Offer Proofs
               </p>
@@ -1090,7 +1089,7 @@ export default function Earn({ onExit }) {
         {/* TAB 2: OFFERWALLS & SURVEYS */}
         {sub === 'offerwalls' && (
           <div className="space-y-3.5">
-            <div className="rounded-2xl p-4 bg-[#091810] border-2 border-emerald-500/40 space-y-3.5">
+            <div className="rounded-2xl p-4 bg-white border-2 border-emerald-500/40 space-y-3.5">
               <div className="flex items-start gap-3">
                 <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-lime-400 text-[#050A07] grid place-items-center shrink-0">
                   <Sparkles size={20} />
@@ -1113,7 +1112,7 @@ export default function Earn({ onExit }) {
               </button>
             </div>
 
-            <div className="rounded-2xl p-4 bg-[#091810] border border-emerald-500/35 space-y-3">
+            <div className="rounded-2xl p-4 bg-white border border-emerald-500/35 space-y-3">
               <div className="flex items-start gap-3">
                 <div className="w-11 h-11 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-lime-300 grid place-items-center shrink-0">
                   <ClipboardList size={20} />
@@ -1128,7 +1127,7 @@ export default function Earn({ onExit }) {
               </button>
             </div>
 
-            <div className="rounded-2xl p-4 bg-[#091810] border border-emerald-500/25 space-y-2">
+            <div className="rounded-2xl p-4 bg-white border border-emerald-500/25 space-y-2">
               <p className="text-xs font-black uppercase text-emerald-300 flex items-center gap-1.5"><TrendingUp size={14} /> Recent Cash Credits</p>
               {(state?.credits || []).length === 0 ? (
                 <p className="text-xs text-emerald-400/50 text-center py-2">No credits yet.</p>
@@ -1149,124 +1148,31 @@ export default function Earn({ onExit }) {
           </div>
         )}
 
-        {/* TAB 3: WITHDRAW (UPI / REDEEM / BEP-20) */}
+        {/* TAB 3: WITHDRAW (Video-style 3-Step Flow) */}
         {sub === 'withdraw' && (
-          <div className="space-y-3.5">
-            <div className="rounded-2xl p-4 bg-[#091810] border-2 border-emerald-500/40 space-y-3.5">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-black uppercase text-white">Instant Cashout</h2>
-                <span className="text-[10px] font-bold text-lime-300 num">1,000 = ₹50 · 2,000 = $1</span>
-              </div>
-
-              <div className="grid grid-cols-3 gap-1.5">
-                {[
-                  ['upi', 'UPI (INR)', Smartphone, 'Min ₹50'],
-                  ['redeem', 'Play Store', Gift, 'Min ₹50'],
-                  ['bep20', 'BEP-20', Wallet, 'Min $1'],
-                ].map(([k, lbl, Icn, tag]) => (
-                  <button
-                    key={k}
-                    onClick={() => setMethod(k)}
-                    className={`p-2.5 rounded-xl border text-center transition active:scale-95 ${
-                      method === k
-                        ? 'bg-emerald-500/20 border-lime-400 text-white shadow-[0_0_14px_rgba(16,185,129,0.3)]'
-                        : 'bg-black/50 border-emerald-500/25 text-emerald-400/70'
-                    }`}
-                  >
-                    <Icn size={16} className="mx-auto mb-1 text-lime-400" />
-                    <p className="text-[11px] font-black">{lbl}</p>
-                    <p className="text-[9px] opacity-75">{tag}</p>
-                  </button>
-                ))}
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="flex justify-between text-[11px] font-bold text-emerald-300">
-                  <span>Coins to Withdraw</span>
-                  <span className="num text-lime-300">
-                    {method === 'bep20'
-                      ? `Receive: $${(parsedHnr / RATE).toFixed(2)} USDT`
-                      : `Receive: ₹${Math.floor((parsedHnr / RATE) * 100)} INR`}
-                  </span>
-                </div>
-                <input
-                  type="number" min={minHnr} step={100} value={hnrInput}
-                  onChange={(e) => setHnrInput(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-emerald-500/40 text-white num font-black text-base outline-none focus:border-lime-400"
-                />
-                <div className="grid grid-cols-4 gap-1.5">
-                  {(method === 'bep20'
-                    ? [['2000', '$1'], ['4000', '$2'], ['10000', '$5'], [String(Math.max(2000, Math.floor(offerBal))), 'MAX']]
-                    : [['1000', '₹50'], ['2000', '₹100'], ['5000', '₹250'], [String(Math.max(1000, Math.floor(offerBal))), 'MAX']]
-                  ).map(([val, tag]) => (
-                    <button key={tag} type="button" onClick={() => setHnrInput(val)} className={`py-1.5 rounded-lg text-[11px] font-black border ${String(hnrInput) === val ? 'bg-lime-400 text-[#050A07] border-lime-400' : 'bg-black/50 text-emerald-300 border-emerald-500/30'}`}>
-                      {tag}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-emerald-300 block">
-                  {method === 'bep20' ? 'BEP-20 USDT Address (0x...)' : method === 'upi' ? 'Your UPI ID (e.g. name@ybl)' : 'Email / Phone for Play Store Code'}
-                </label>
-                <input
-                  value={dest} onChange={(e) => setDest(e.target.value)}
-                  placeholder={method === 'bep20' ? '0x...' : method === 'upi' ? 'yourname@upi' : 'you@gmail.com'}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-emerald-500/40 text-white text-xs font-semibold outline-none focus:border-lime-400"
-                />
-              </div>
-
-              <SwipeWithdraw
-                disabled={!canSwipe}
-                busy={submittingW}
-                label={
-                  offerBal < minHnr ? `Need ${f(minHnr - offerBal)} more Coins` :
-                  !destValid ? `Enter valid ${method.toUpperCase()} details` :
-                  parsedHnr > offerBal ? 'Exceeds balance' :
-                  `Swipe to Withdraw →`
-                }
-                sub="Admin verifies & sends payout within 24 hours"
-                onConfirm={submitWithdraw}
-              />
-            </div>
-
-            <div className="rounded-2xl p-4 bg-[#091810] border border-emerald-500/25 space-y-2">
-              <p className="text-xs font-black uppercase text-emerald-300 flex items-center gap-1.5"><Coins size={14} /> Payout History</p>
-              {(state?.withdrawals || []).length === 0 ? (
-                <p className="text-xs text-emerald-400/50 text-center py-2">No withdrawals yet.</p>
-              ) : (
-                <div className="divide-y divide-emerald-500/15">
-                  {state.withdrawals.map((w) => {
-                    const isInr = String(w.wallet || '').startsWith('[UPI]') || String(w.wallet || '').startsWith('[REDEEM]');
-                    return (
-                      <div key={w.id} className="py-2.5 flex items-center justify-between gap-2 text-xs">
-                        <div className="min-w-0">
-                          <p className="font-black text-white num">
-                            {isInr ? `₹${Math.round((w.hnr_amount / RATE) * 100)} INR` : `$${Number(w.usdt_amount).toFixed(2)} USDT`}
-                            <span className="text-emerald-400/60 font-semibold ml-1.5">({f(w.hnr_amount)} Coins)</span>
-                          </p>
-                          <p className="text-[10px] text-emerald-300/60 truncate">{w.wallet}</p>
-                        </div>
-                        <span className={`px-2 py-0.5 rounded-lg text-[10px] font-black uppercase shrink-0 ${
-                          w.status === 'approved' ? 'bg-emerald-500/20 text-lime-300' :
-                          w.status === 'rejected' ? 'bg-rose-500/20 text-rose-300' :
-                          'bg-amber-500/20 text-amber-300'
-                        }`}>
-                          {w.status === 'approved' ? 'Paid' : w.status === 'rejected' ? 'Refunded' : 'Pending'}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
+          <CashWithdrawFlow
+            method={method}
+            setMethod={setMethod}
+            hnrInput={hnrInput}
+            setHnrInput={setHnrInput}
+            dest={dest}
+            setDest={setDest}
+            minHnr={minHnr}
+            parsedHnr={parsedHnr}
+            offerBal={offerBal}
+            rate={RATE}
+            canSwipe={canSwipe}
+            destValid={destValid}
+            submittingW={submittingW}
+            submitWithdraw={submitWithdraw}
+            withdrawals={state?.withdrawals || []}
+            credits={state?.credits || state?.claims || []}
+          />
         )}
       </div>
 
       {/* Dedicated Cash Mode Bottom Navigation (5 Tabs) */}
-      <nav className="fixed bottom-0 inset-x-0 max-w-md mx-auto z-30 grid grid-cols-5 px-1.5 pt-2 pb-[max(env(safe-area-inset-bottom),10px)] bg-[#050A07]/95 backdrop-blur-md border-t border-emerald-500/30">
+      <nav className="fixed bottom-0 inset-x-0 max-w-md mx-auto z-30 grid grid-cols-5 px-1.5 pt-2 pb-[max(env(safe-area-inset-bottom),10px)] bg-white border-t-2 border-[#E5E5E5]">
         {[
           ['super', 'Super', Crown],
           ['mega', 'Mega', Gem],
