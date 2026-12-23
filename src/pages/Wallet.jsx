@@ -18,7 +18,7 @@ export default function Wallet(){
     {/* Balance summary */}
     <div className="duo-card overflow-hidden bg-white">
       <div className="w-full aspect-[16/9] bg-[#F7F7F7] overflow-hidden">
-        <img src="/ui/vault_card.png" alt="Vault" className="w-full h-full object-cover" />
+        <img src="/ui/vault_card.webp" alt="Vault" className="w-full h-full object-cover" />
       </div>
       <div className="grid grid-cols-2 gap-3 p-3.5">
         <div className="rounded-2xl bg-[#F7F7F7] p-3 border-2 border-[#E5E5E5]">

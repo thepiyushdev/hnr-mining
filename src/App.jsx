@@ -46,7 +46,7 @@ function Splash() {
     <div className="min-h-screen grid place-items-center p-8 bg-white text-[#2B2B2B]">
       <div className="flex flex-col items-center gap-4 w-full max-w-xs">
         <div className="w-24 h-24 rounded-[26px] overflow-hidden border-2 border-[#E5E5E5] shadow-[0_6px_0_#E5E5E5] bg-white">
-          <img src="/ui/logo.png" alt="HanuraCoin" width="96" height="96" fetchPriority="high" className="w-full h-full object-cover" />
+          <img src="/ui/logo.webp" alt="HanuraCoin" width="96" height="96" fetchPriority="high" className="w-full h-full object-cover" />
         </div>
         <h1 className="text-[28px] font-black tracking-tight text-[#2B2B2B]">
           Hanura<span className="text-[#58CC02]">Coin</span>
@@ -140,7 +140,7 @@ export default function App() {
           <div className="flex items-center justify-between px-4 py-2.5">
             <span className="flex items-center gap-2.5">
               <img
-                src="/ui/logo.png"
+                src="/ui/logo.webp"
                 alt="HanuraCoin"
                 width="36"
                 height="36"
@@ -154,7 +154,7 @@ export default function App() {
 
             <span className="flex items-center gap-2">
               <span className="inline-flex items-center gap-1 rounded-xl bg-[#FFF3D6] border-2 border-[#FFD984] px-2 py-0.5 text-[12px] font-black text-[#C47100]">
-                <img src="/ui/icon_streak.png" alt="" width="20" height="20" className="w-5 h-5 rounded-md object-cover" />
+                <img src="/ui/icon_streak.webp" alt="" width="20" height="20" className="w-5 h-5 rounded-md object-cover" />
                 S<span className="num">{st?.stage ?? 0}</span>
               </span>
 
@@ -191,7 +191,7 @@ export default function App() {
           <>
             <div className="px-4 pt-4 space-y-3.5">
               <DuoVisualHero
-                img="/ui/mining_hero.png"
+                img="/ui/mining_hero.webp"
                 badge="Cloud Mining"
                 title="Mine. Play. Earn."
                 cta="Cash Mode"
@@ -201,10 +201,10 @@ export default function App() {
               />
 
               <div className="grid grid-cols-2 gap-3">
-                <DuoImageTile img="/ui/cash_card.png" title="Cash Mode" tag="Instant" accent="orange" onClick={() => openTab('Cash Mode')} />
-                <DuoImageTile img="/ui/invite_card.png" title="Invite" tag="$2 HNR" onClick={() => openTab('Refer')} />
-                <DuoImageTile img="/ui/chest_card.png" title="Quests" tag="+HNR" onClick={() => openTab('Tasks')} />
-                <DuoImageTile img="/ui/games_card.png" title="Games" tag="Play" accent="orange" onClick={() => openTab('Games')} />
+                <DuoImageTile img="/ui/cash_card.webp" title="Cash Mode" tag="Instant" accent="orange" onClick={() => openTab('Cash Mode')} />
+                <DuoImageTile img="/ui/invite_card.webp" title="Invite" tag="$2 HNR" onClick={() => openTab('Refer')} />
+                <DuoImageTile img="/ui/chest_card.webp" title="Quests" tag="+HNR" onClick={() => openTab('Tasks')} />
+                <DuoImageTile img="/ui/games_card.webp" title="Games" tag="Play" accent="orange" onClick={() => openTab('Games')} />
               </div>
 
               <DuoMachineCard />
@@ -217,7 +217,7 @@ export default function App() {
           {tab === 'Games' && (
             <>
               <div className="px-4 pt-4">
-                <DuoSquareHero img="/ui/games_card.png" tag="Arcade" title="Play & Win" />
+                <DuoSquareHero img="/ui/games_card.webp" tag="Arcade" title="Play & Win" />
               </div>
               <Games />
             </>
@@ -226,19 +226,19 @@ export default function App() {
           {tab === 'More' && <More go={openTab} />}
           {tab === 'Tasks' && (
             <>
-              <div className="px-4 pt-3"><DuoSquareHero img="/ui/chest_card.png" tag="Daily" title="Quests & Chest" /></div>
+              <div className="px-4 pt-3"><DuoSquareHero img="/ui/chest_card.webp" tag="Daily" title="Quests & Chest" /></div>
               <Tasks goTab={openTab} />
             </>
           )}
           {tab === 'Boost' && (
             <>
-              <div className="px-4 pt-3"><DuoVisualHero img="/ui/leaderboard.png" badge="2X Speed" title="Boost Mining" /></div>
+              <div className="px-4 pt-3"><DuoVisualHero img="/ui/leaderboard.webp" badge="2X Speed" title="Boost Mining" /></div>
               <Boost go={openTab} />
             </>
           )}
           {tab === 'Refer' && (
             <>
-              <div className="px-4 pt-3"><DuoSquareHero img="/ui/invite_card.png" tag="4X Live" title="Earn $2 / Friend" /></div>
+              <div className="px-4 pt-3"><DuoSquareHero img="/ui/invite_card.webp" tag="4X Live" title="Earn $2 / Friend" /></div>
               <Refer />
             </>
           )}

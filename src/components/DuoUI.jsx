@@ -132,7 +132,7 @@ export function DuoMachineCard() {
     <div className="duo-card p-2.5 bg-white">
       <div className="w-full aspect-[16/10] rounded-2xl overflow-hidden bg-white">
         <img
-          src="/ui/mining_core.png"
+          src="/ui/mining_core.webp"
           alt="Mining Rig"
           loading="lazy"
           decoding="async"

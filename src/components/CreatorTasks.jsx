@@ -190,7 +190,7 @@ export default function CreatorTasks({ onDone }) {
               onClick={() => openTask(t)}
               className="w-full text-left rounded-xl p-3 bg-white/5 hover:bg-white/10 active:scale-[0.99] transition border border-white/10 flex items-center gap-3"
             >
-              <img src={/founder/i.test(`${t.id} ${t.title}`) ? '/ui/icon_founder.png' : /video/i.test(`${t.id} ${t.title}`) ? '/ui/icon_video.png' : '/ui/icon_blog.png'} alt={t.title} loading="lazy" decoding="async" className="w-12 h-12 rounded-2xl object-cover shrink-0 border-2 border-[#E5E5E5] bg-white" />
+              <img src={/founder/i.test(`${t.id} ${t.title}`) ? '/ui/icon_founder.webp' : /video/i.test(`${t.id} ${t.title}`) ? '/ui/icon_video.webp' : '/ui/icon_blog.webp'} alt={t.title} loading="lazy" decoding="async" className="w-12 h-12 rounded-2xl object-cover shrink-0 border-2 border-[#E5E5E5] bg-white" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="text-[13px] font-bold text-white leading-tight">{t.title}</span>

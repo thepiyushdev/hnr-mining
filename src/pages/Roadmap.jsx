@@ -16,7 +16,7 @@ export function CommunityMilestone() {
     <div className="duo-card p-4 space-y-3 bg-white">
       <div className="flex items-center gap-3">
         <img
-          src="/ui/icon_roadmap.png"
+          src="/ui/icon_roadmap.webp"
           alt="Road to 50K"
           loading="lazy"
           decoding="async"
@@ -81,7 +81,7 @@ function Sheet({ onClose }) {
     >
       <div className="max-w-md mx-auto min-h-full pb-10">
         <div className="sticky top-0 z-10 flex items-center gap-3 px-4 py-3 bg-white border-b-2 border-[#E5E5E5]">
-          <img src="/ui/icon_roadmap.png" alt="Roadmap" className="w-10 h-10 rounded-xl object-cover border-2 border-[#E5E5E5] shrink-0" />
+          <img src="/ui/icon_roadmap.webp" alt="Roadmap" className="w-10 h-10 rounded-xl object-cover border-2 border-[#E5E5E5] shrink-0" />
           <div className="flex-1 min-w-0">
             <p className="font-black text-[15px] leading-tight text-[#2B2B2B]">Roadmap & Airdrop</p>
             <p className="text-[11px] font-bold text-[#555555]">HanuraCoin ($HNR)</p>
@@ -209,7 +209,7 @@ export default function RoadmapCard() {
         className="duo-card w-full p-3.5 flex items-center gap-3.5 text-left active:translate-y-[2px] active:border-b-2 transition bg-white"
       >
         <img
-          src="/ui/icon_roadmap.png"
+          src="/ui/icon_roadmap.webp"
           alt="Roadmap"
           loading="lazy"
           decoding="async"

@@ -10,7 +10,7 @@ export default function More({ go }) {
   return (
     <div className="p-4 space-y-4">
       <DuoSquareHero
-        img="/ui/invite_card.png"
+        img="/ui/invite_card.webp"
         tag="4X Reward"
         title="Earn $2 / Friend"
         cta="Invite"
@@ -18,10 +18,10 @@ export default function More({ go }) {
       />
 
       <div className="grid grid-cols-2 gap-3">
-        <DuoImageTile img="/ui/chest_card.png" title="Quests" tag="+HNR" onClick={() => tap('Tasks')} />
-        <DuoImageTile img="/ui/creator.png" title="Bounties" tag="10K" accent="orange" onClick={() => tap('Tasks')} />
-        <DuoImageTile img="/ui/cash_card.png" title="Cash Mode" tag="Instant" accent="orange" onClick={() => tap('Cash Mode')} />
-        <DuoImageTile img="/ui/games_card.png" title="Games" tag="Play" onClick={() => tap('Games')} />
+        <DuoImageTile img="/ui/chest_card.webp" title="Quests" tag="+HNR" onClick={() => tap('Tasks')} />
+        <DuoImageTile img="/ui/creator.webp" title="Bounties" tag="10K" accent="orange" onClick={() => tap('Tasks')} />
+        <DuoImageTile img="/ui/cash_card.webp" title="Cash Mode" tag="Instant" accent="orange" onClick={() => tap('Cash Mode')} />
+        <DuoImageTile img="/ui/games_card.webp" title="Games" tag="Play" onClick={() => tap('Games')} />
       </div>
 
       <div className="space-y-2.5 pt-1">
