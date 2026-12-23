@@ -37,29 +37,26 @@ export default async function handler(req, res) {
     const { data: valid } = await db.rpc('verify_admin_password', { pw });
     if (!valid) return res.status(401).json({ ok: false, error: 'Wrong admin password' });
 
+    const isPhoto = body.media_type === 'photo';
+    const endpoint = isPhoto ? 'sendPhoto' : 'sendVideo';
     const caption = String(body.caption || DEFAULT_CAPTION);
+    const btnText = String(body.btn_text || '💸 Open Cash Mode');
     const replyMarkup = {
-      inline_keyboard: [[{ text: '💸 Open Cash Mode', web_app: { url: WEBAPP_URL } }]],
+      inline_keyboard: [[{ text: btnText, web_app: { url: WEBAPP_URL } }]],
     };
 
-    // Step 1: Create signed upload URL in Supabase Storage (bypasses Vercel 4.5MB body limit)
     if (action === 'get_upload_url') {
       await db.storage.createBucket(BUCKET, { public: true }).catch(() => {});
-      const filePath = `hnr_tut_${Date.now()}.mp4`;
+      const ext = isPhoto ? (String(body.ext || 'jpg').replace(/[^a-z0-9]/gi, '') || 'jpg') : 'mp4';
+      const filePath = `hnr_bc_${Date.now()}.${ext}`;
       const { data, error } = await db.storage.from(BUCKET).createSignedUploadUrl(filePath);
       if (error || !data?.signedUrl) {
         return res.status(500).json({ ok: false, error: error?.message || 'Could not create upload URL' });
       }
       const { data: pub } = db.storage.from(BUCKET).getPublicUrl(filePath);
-      return res.status(200).json({
-        ok: true,
-        signedUrl: data.signedUrl,
-        publicUrl: pub.publicUrl,
-        filePath,
-      });
+      return res.status(200).json({ ok: true, signedUrl: data.signedUrl, publicUrl: pub.publicUrl, filePath });
     }
 
-    // Step 2: Send test preview to Admin & cache Telegram file_id (then delete temp storage file)
     if (action === 'send_preview') {
       const adminId = String(body.admin_id || '').trim();
       const publicUrl = String(body.public_url || '').trim();
@@ -68,24 +65,24 @@ export default async function handler(req, res) {
         return res.status(400).json({ ok: false, error: 'Invalid admin_id or public_url' });
       }
 
-      const r = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendVideo`, {
+      const payload = isPhoto
+        ? { chat_id: adminId, photo: publicUrl, caption, parse_mode: 'HTML', reply_markup: replyMarkup }
+        : { chat_id: adminId, video: publicUrl, caption, parse_mode: 'HTML', supports_streaming: true, reply_markup: replyMarkup };
+
+      const r = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${endpoint}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          chat_id: adminId,
-          video: publicUrl,
-          caption,
-          parse_mode: 'HTML',
-          supports_streaming: true,
-          reply_markup: replyMarkup,
-        }),
+        body: JSON.stringify(payload),
       });
       const j = await r.json();
 
-      // Clean up temp video from Supabase Storage immediately
       if (filePath) await db.storage.from(BUCKET).remove([filePath]).catch(() => {});
 
-      if (!j.ok || !j.result?.video?.file_id) {
+      const fileId = isPhoto
+        ? j.result?.photo?.[j.result.photo.length - 1]?.file_id
+        : j.result?.video?.file_id;
+
+      if (!j.ok || !fileId) {
         return res.status(400).json({ ok: false, error: j.description || 'Telegram upload failed' });
       }
 
@@ -94,14 +91,9 @@ export default async function handler(req, res) {
         .select('id', { count: 'exact', head: true })
         .not('telegram_id', 'is', null);
 
-      return res.status(200).json({
-        ok: true,
-        file_id: j.result.video.file_id,
-        total_users: Number(count || 0),
-      });
+      return res.status(200).json({ ok: true, file_id: fileId, total_users: Number(count || 0) });
     }
 
-    // Step 3: Send a batch of users using cached file_id (safe from Vercel timeout)
     if (action === 'send_batch') {
       const fileId = String(body.file_id || '').trim();
       const offset = Math.max(0, Number(body.offset || 0));
@@ -126,17 +118,12 @@ export default async function handler(req, res) {
         const chatId = String(row.telegram_id || '').trim();
         if (!chatId) continue;
 
-        const payload = {
-          chat_id: chatId,
-          video: fileId,
-          caption,
-          parse_mode: 'HTML',
-          supports_streaming: true,
-          reply_markup: replyMarkup,
-        };
+        const payload = isPhoto
+          ? { chat_id: chatId, photo: fileId, caption, parse_mode: 'HTML', reply_markup: replyMarkup }
+          : { chat_id: chatId, video: fileId, caption, parse_mode: 'HTML', supports_streaming: true, reply_markup: replyMarkup };
 
         try {
-          let r = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendVideo`, {
+          let r = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${endpoint}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
@@ -145,7 +132,7 @@ export default async function handler(req, res) {
 
           if (!j.ok && j.error_code === 429 && j.parameters?.retry_after) {
             await sleep((Number(j.parameters.retry_after) + 1) * 1000);
-            r = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendVideo`, {
+            r = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${endpoint}`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(payload),
@@ -160,13 +147,7 @@ export default async function handler(req, res) {
         await sleep(50);
       }
 
-      return res.status(200).json({
-        ok: true,
-        fetched: rows.length,
-        sent,
-        failed,
-        done: rows.length < limit,
-      });
+      return res.status(200).json({ ok: true, fetched: rows.length, sent, failed, done: rows.length < limit });
     }
 
     return res.status(400).json({ ok: false, error: 'Unknown action' });
