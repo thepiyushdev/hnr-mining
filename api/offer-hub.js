@@ -634,6 +634,11 @@ export default async function handler(req, res) {
       return await handleProfileTask({ action, body, tgId, db, res });
     }
 
+    if (action === 'bday_event_status') {
+      const { handleBdayEvent } = await import('./_bdayEvent.js');
+      return await handleBdayEvent({ tgId, db, res });
+    }
+
     if (action === 'ogads_offers') {
       const apiKey = String(process.env.OGADS_API_KEY || '').trim().replace(/^["']|["']$/g, '').replace(/^Bearer\s+/i, '').trim();
       if (!apiKey) {
