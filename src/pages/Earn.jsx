@@ -698,7 +698,7 @@ export default function Earn({ onExit }) {
             </span>
             <span className="flex-1 min-w-0">
               <span className="block text-[13px] font-black text-white">🏆 ₹10,000 Birthday Campaign</span>
-              <span className="block text-[11px] text-amber-200/75">Top 5 win · tap to see the live race</span>
+              <span className="block text-[11px] text-amber-200/75">30+ Mega Offers · Every qualified user wins</span>
             </span>
             <ArrowRight size={16} className="text-amber-300 shrink-0" />
           </button>

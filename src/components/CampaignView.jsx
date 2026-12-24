@@ -51,64 +51,70 @@ export default function CampaignView({ onGoMega }) {
 
   return (
     <div className="space-y-3.5 pb-6">
-      {/* Main ₹10,000 Pool Card */}
-      <div className="duo-card p-4 bg-white border-2 border-[#FFD28A] space-y-3.5">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFF3D6] border border-[#FFD28A] text-[#B86800] text-[10px] font-black uppercase tracking-wider">
-              <Trophy size={11} /> 3-Day Birthday Special
+      {/* Main ₹10,000 Pool Card with 3D Trophy Banner */}
+      <div className="duo-card overflow-hidden bg-white border-2 border-[#FFD28A]">
+        <div className="relative h-44">
+          <img
+            src="/ui/banner_bday_giveaway.webp"
+            alt="₹10,000 Birthday Special"
+            fetchPriority="high"
+            className="w-full h-full object-cover block"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-transparent p-4 flex flex-col justify-between">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FF9600] text-white text-[10px] font-black uppercase tracking-wider shadow">
+                <Trophy size={11} /> 3-Day Birthday Special
+              </span>
+              <button
+                type="button"
+                onClick={() => load(true)}
+                className="w-8 h-8 rounded-xl bg-black/55 backdrop-blur-sm border border-white/20 grid place-items-center text-white active:scale-95 transition shrink-0"
+              >
+                <RefreshCw size={14} className={spinning ? 'animate-spin' : ''} />
+              </button>
+            </div>
+
+            <div>
+              <h2 className="text-[30px] font-black text-white leading-none drop-shadow num">
+                ₹10,000 <span className="text-[15px] font-black text-[#FFE500]">prize pool</span>
+              </h2>
+              <p className="text-[11.5px] font-extrabold text-white/90 mt-1">
+                Every qualified user wins · {minQ}+ Mega Offers
+              </p>
+              <div className="inline-flex items-center gap-1.5 mt-2 px-2.5 py-1 rounded-lg bg-black/70 border border-white/15 text-[#FFE500] text-[11.5px] font-black num">
+                <Clock size={12} /> {timer.expired ? 'Campaign Ended' : `Ends in ${timer.text}`}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="p-3.5 space-y-3">
+          {/* Distribution Rules */}
+          <div className="flex flex-wrap gap-1.5">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E6F9D5] border border-[#BCEE8E] text-[11px] font-black text-[#46A302]">
+              <CheckCircle2 size={11} /> All Qualified Users Win
             </span>
-            <h2 className="mt-2 text-[32px] font-black text-[#2B2B2B] leading-none num">
-              ₹10,000 <span className="text-[16px] font-black text-[#FF9600]">prize pool</span>
-            </h2>
-            <p className="text-[12px] font-bold text-[#666666] mt-1">
-              Every qualified user wins · need <b>{minQ}+ approved Mega Offers</b>
-            </p>
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFF3D6] border border-[#FFD28A] text-[11px] font-black text-[#B86800]">
+              <Sparkles size={11} /> More Offers = Bigger Share
+            </span>
           </div>
-          <button
-            type="button"
-            onClick={() => load(true)}
-            className="w-9 h-9 rounded-xl bg-[#F5F5F5] border border-[#E5E5E5] grid place-items-center text-[#46A302] active:scale-95 transition shrink-0"
-          >
-            <RefreshCw size={16} className={spinning ? 'animate-spin' : ''} />
-          </button>
-        </div>
 
-        {/* Live Countdown */}
-        <div className="rounded-xl bg-[#FFF9EC] border border-[#FFE1A8] px-3.5 py-2.5 flex items-center justify-between">
-          <span className="flex items-center gap-1.5 text-[11.5px] font-black text-[#B86800]">
-            <Clock size={14} /> {timer.expired ? 'Campaign Ended' : 'Ends in'}
-          </span>
-          <span className="text-[13px] font-black text-[#2B2B2B] num">
-            {timer.expired ? 'Finalizing payouts' : timer.text}
-          </span>
-        </div>
-
-        {/* Distribution Rules (No fixed winner count) */}
-        <div className="flex flex-wrap gap-1.5">
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E6F9D5] border border-[#BCEE8E] text-[11px] font-black text-[#46A302]">
-            <CheckCircle2 size={11} /> All Qualified Users Win
-          </span>
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFF3D6] border border-[#FFD28A] text-[11px] font-black text-[#B86800]">
-            <Sparkles size={11} /> More Offers = Bigger Share
-          </span>
-        </div>
-
-        {/* Live Stats */}
-        <div className="grid grid-cols-2 gap-2.5">
-          <div className="rounded-xl bg-[#F8F9FA] border border-[#EAEAEA] p-2.5 text-center">
-            <p className="text-[10px] font-extrabold uppercase text-[#777777] flex items-center justify-center gap-1">
-              <Users size={11} /> Participants
-            </p>
-            <p className="text-[18px] font-black text-[#2B2B2B] num mt-0.5">
-              {loading ? '…' : (data?.participants ?? 0)}
-            </p>
-          </div>
-          <div className="rounded-xl bg-[#F3FCEE] border border-[#D4F0BC] p-2.5 text-center">
-            <p className="text-[10px] font-extrabold uppercase text-[#46A302]">Qualified ({minQ}+)</p>
-            <p className="text-[18px] font-black text-[#46A302] num mt-0.5">
-              {loading ? '…' : (data?.qualified ?? 0)}
-            </p>
+          {/* Live Stats */}
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="rounded-xl bg-[#F8F9FA] border border-[#EAEAEA] p-2.5 text-center">
+              <p className="text-[10px] font-extrabold uppercase text-[#777777] flex items-center justify-center gap-1">
+                <Users size={11} /> Participants
+              </p>
+              <p className="text-[18px] font-black text-[#2B2B2B] num mt-0.5">
+                {loading ? '…' : (data?.participants ?? 0)}
+              </p>
+            </div>
+            <div className="rounded-xl bg-[#F3FCEE] border border-[#D4F0BC] p-2.5 text-center">
+              <p className="text-[10px] font-extrabold uppercase text-[#46A302]">Qualified ({minQ}+)</p>
+              <p className="text-[18px] font-black text-[#46A302] num mt-0.5">
+                {loading ? '…' : (data?.qualified ?? 0)}
+              </p>
+            </div>
           </div>
         </div>
       </div>
