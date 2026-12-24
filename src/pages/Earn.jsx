@@ -697,7 +697,7 @@ export default function Earn({ onExit }) {
               <Trophy size={19} />
             </span>
             <span className="flex-1 min-w-0">
-              <span className="block text-[13px] font-black text-white">🏆 ₹500 Mega Offer Campaign</span>
+              <span className="block text-[13px] font-black text-white">🏆 ₹10,000 Birthday Campaign</span>
               <span className="block text-[11px] text-amber-200/75">Top 5 win · tap to see the live race</span>
             </span>
             <ArrowRight size={16} className="text-amber-300 shrink-0" />
@@ -1176,7 +1176,7 @@ export default function Earn({ onExit }) {
         {[
           ['super', 'Super', Crown],
           ['mega', 'Mega', Gem],
-          ['campaign', '₹500', Trophy],
+          ['campaign', '₹10K', Trophy],
           ['offerwalls', 'Walls', Sparkles],
           ['withdraw', 'Withdraw', Wallet],
         ].map(([k, lbl, Icn]) => {

@@ -1,6 +1,6 @@
-// 3-Day Birthday Special Window: 25 Dec 2026 00:00 IST -> 28 Dec 2026 00:00 IST
-const START_ISO = '2026-12-24T18:30:00.000Z';
-const END_ISO = '2026-12-27T18:30:00.000Z';
+// 3-Day Birthday Special Window: 25 Dec 2026 00:30 IST -> 28 Dec 2026 00:30 IST
+const START_ISO = '2026-12-24T19:00:00.000Z';
+const END_ISO = '2026-12-27T19:00:00.000Z';
 const MIN_QUALIFY_OFFERS = 30;
 const MIN_REF_POINTS = 100000;
 
@@ -27,14 +27,42 @@ export async function handleBdayEvent({ tgId, db, res }) {
       counts.set(k, (counts.get(k) || 0) + 1);
     }
 
-    const participants = counts.size;
+    const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+    const participants = sorted.length;
     let qualified = 0;
-    for (const c of counts.values()) {
+    for (const [, c] of sorted) {
       if (c >= MIN_QUALIFY_OFFERS) qualified++;
     }
-    const myOffers = counts.get(String(tgId)) || 0;
 
-    // Count referrals who joined during the 3-day campaign window (even if they hit 100k later)
+    const myOffers = counts.get(String(tgId)) || 0;
+    const myRankIdx = sorted.findIndex(([k]) => k === String(tgId));
+    const myRank = myRankIdx >= 0 ? myRankIdx + 1 : null;
+
+    // Top 15 live leaderboard
+    const topIds = sorted.slice(0, 15).map(([k]) => Number(k)).filter(Boolean);
+    let userMap = new Map();
+    if (topIds.length) {
+      const { data: uRows } = await db
+        .from('users')
+        .select('telegram_id, first_name, username')
+        .in('telegram_id', topIds);
+      for (const u of uRows || []) userMap.set(String(u.telegram_id), u);
+    }
+
+    const leaderboard = sorted.slice(0, 15).map(([k, c], i) => {
+      const u = userMap.get(k);
+      const name = u?.first_name || (u?.username ? '@' + u.username : 'Miner #' + k.slice(-4));
+      return {
+        rank: i + 1,
+        telegram_id: k,
+        name,
+        offers: c,
+        qualified: c >= MIN_QUALIFY_OFFERS,
+        is_me: k === String(tgId),
+      };
+    });
+
+    // 3-Day $5/Refer tracker
     let myRefsTotal = 0;
     let myRefs100k = 0;
     if (me) {
@@ -63,6 +91,8 @@ export async function handleBdayEvent({ tgId, db, res }) {
       participants,
       qualified,
       my_offers: myOffers,
+      my_rank: myRank,
+      leaderboard,
       my_refs_total: myRefsTotal,
       my_refs_100k: myRefs100k,
     });
