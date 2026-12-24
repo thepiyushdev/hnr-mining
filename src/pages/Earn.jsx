@@ -690,17 +690,28 @@ export default function Earn({ onExit }) {
         {/* ₹500 Campaign: banner on Super / Mega / Walls, full view on its own tab */}
         {sub !== 'campaign' && sub !== 'withdraw' && (
           <button
+            type="button"
             onClick={() => setSub('campaign')}
-            className="w-full text-left rounded-2xl px-4 py-3 flex items-center gap-3 border-2 border-amber-400/50 duo-card bg-white p-3.5"
+            className="w-full text-left relative h-24 rounded-2xl overflow-hidden border-2 border-[#FF9600] shadow-[0_4px_0_#D97706] active:translate-y-[2px] transition"
           >
-            <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-300 to-amber-500 text-[#050A07] grid place-items-center shrink-0 shadow-[0_0_16px_rgba(251,191,36,0.5)]">
-              <Trophy size={19} />
-            </span>
-            <span className="flex-1 min-w-0">
-              <span className="block text-[13px] font-black text-white">🏆 ₹10,000 Birthday Campaign</span>
-              <span className="block text-[11px] text-amber-200/75">30+ Mega Offers · Every qualified user wins</span>
-            </span>
-            <ArrowRight size={16} className="text-amber-300 shrink-0" />
+            <img
+              src="/ui/banner_bday_giveaway.webp"
+              alt="₹10,000 Birthday Campaign"
+              className="w-full h-full object-cover block"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-transparent px-3.5 py-2.5 flex items-center justify-between">
+              <div>
+                <span className="inline-block px-2 py-0.5 rounded-full bg-[#FF9600] text-white text-[9px] font-black uppercase tracking-wider">
+                  3-Day Birthday Event
+                </span>
+                <span className="block text-[16px] font-black text-white leading-tight mt-0.5 drop-shadow">
+                  ₹10,000 Prize Pool
+                </span>
+                <span className="block text-[11px] font-bold text-[#FFE500]">
+                  30+ Mega Offers · Every qualified user wins →
+                </span>
+              </div>
+            </div>
           </button>
         )}
 
