@@ -98,24 +98,6 @@ export default function CampaignView({ onGoMega }) {
               <Sparkles size={11} /> More Offers = Bigger Share
             </span>
           </div>
-
-          {/* Live Stats */}
-          <div className="grid grid-cols-2 gap-2.5">
-            <div className="rounded-xl bg-[#F8F9FA] border border-[#EAEAEA] p-2.5 text-center">
-              <p className="text-[10px] font-extrabold uppercase text-[#777777] flex items-center justify-center gap-1">
-                <Users size={11} /> Participants
-              </p>
-              <p className="text-[18px] font-black text-[#2B2B2B] num mt-0.5">
-                {loading ? '…' : (data?.participants ?? 0)}
-              </p>
-            </div>
-            <div className="rounded-xl bg-[#F3FCEE] border border-[#D4F0BC] p-2.5 text-center">
-              <p className="text-[10px] font-extrabold uppercase text-[#46A302]">Qualified ({minQ}+)</p>
-              <p className="text-[18px] font-black text-[#46A302] num mt-0.5">
-                {loading ? '…' : (data?.qualified ?? 0)}
-              </p>
-            </div>
-          </div>
         </div>
       </div>
 

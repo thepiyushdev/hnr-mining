@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Clock, Gift, Trophy, Users, X, ArrowRight, Sparkles, CheckCircle2 } from 'lucide-react';
 
-const END_MS = new Date('2026-12-27T18:30:00.000Z').getTime();
+const END_MS = new Date('2026-12-27T19:00:00.000Z').getTime();
 
 function useCountdown() {
   const [left, setLeft] = useState(() => Math.max(0, END_MS - Date.now()));
@@ -22,8 +22,6 @@ export default function BirthdayEvent({ showBanner = false, onGoCash, onGoFriend
   const timer = useCountdown();
   const [open, setOpen] = useState(false);
   const [stats, setStats] = useState({
-    participants: 0,
-    qualified: 0,
     my_offers: 0,
     my_refs_total: 0,
     my_refs_100k: 0,
@@ -79,7 +77,7 @@ export default function BirthdayEvent({ showBanner = false, onGoCash, onGoFriend
                   ₹10,000 Pool + $5 / Refer
                 </p>
                 <p className="text-[11px] font-extrabold text-white/90 mt-0.5">
-                  30+ Mega Offers to qualify · Tap for details &amp; live stats →
+                  30+ Mega Offers to qualify · Tap for details →
                 </p>
               </div>
             </div>
@@ -90,7 +88,6 @@ export default function BirthdayEvent({ showBanner = false, onGoCash, onGoFriend
       {open && (
         <div className="fixed inset-0 z-[90] bg-black/70 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-3">
           <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-[26px] bg-white border-2 border-[#E5E5E5] shadow-2xl">
-            {/* Hero Header */}
             <div className="relative">
               <img src="/ui/banner_bday_main.webp" alt="Birthday Special" className="w-full h-40 object-cover block" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/20 p-4 flex flex-col justify-between">
@@ -135,19 +132,9 @@ export default function BirthdayEvent({ showBanner = false, onGoCash, onGoFriend
                   </div>
                 </div>
                 <div className="p-3.5 space-y-2.5">
-                  <div className="grid grid-cols-3 gap-2 text-center">
-                    <div className="rounded-xl bg-white border border-[#F0E2C4] p-2">
-                      <p className="text-[10px] font-extrabold text-[#777777] uppercase">Participants</p>
-                      <p className="text-[15px] font-black text-[#2B2B2B] num">{stats.participants}</p>
-                    </div>
-                    <div className="rounded-xl bg-white border border-[#F0E2C4] p-2">
-                      <p className="text-[10px] font-extrabold text-[#777777] uppercase">Qualified</p>
-                      <p className="text-[15px] font-black text-[#46A302] num">{stats.qualified}</p>
-                    </div>
-                    <div className="rounded-xl bg-white border border-[#F0E2C4] p-2">
-                      <p className="text-[10px] font-extrabold text-[#777777] uppercase">Your Offers</p>
-                      <p className="text-[15px] font-black text-[#FF9600] num">{stats.my_offers}/30</p>
-                    </div>
+                  <div className="rounded-xl bg-white border border-[#F0E2C4] px-3 py-2 flex items-center justify-between">
+                    <p className="text-[11px] font-extrabold text-[#777777] uppercase">Your Mega Offers</p>
+                    <p className="text-[15px] font-black text-[#FF9600] num">{stats.my_offers}/30</p>
                   </div>
 
                   <div className="space-y-1">
@@ -155,7 +142,6 @@ export default function BirthdayEvent({ showBanner = false, onGoCash, onGoFriend
                       <div className="h-full bg-[#58CC02] rounded-full transition-all" style={{ width: `${pct}%` }} />
                     </div>
                     <p className="text-[11px] font-bold text-[#555555] leading-snug">
-                      • 1+ approved Mega Offer = counted as Participant.<br />
                       • <b>30+ approved Mega Offers</b> = Qualified for the ₹10,000 pool.<br />
                       • <b>More offers = bigger share</b> of the ₹10,000 distribution among all qualified users!
                     </p>
