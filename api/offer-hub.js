@@ -629,6 +629,11 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, submission: inserted });
     }
 
+    if (action === 'profile_tasks_status' || action === 'claim_profile_task') {
+      const { handleProfileTask } = await import('./_profileTasks.js');
+      return await handleProfileTask({ action, body, tgId, db, res });
+    }
+
     if (action === 'ogads_offers') {
       const apiKey = String(process.env.OGADS_API_KEY || '').trim().replace(/^["']|["']$/g, '').replace(/^Bearer\s+/i, '').trim();
       if (!apiKey) {

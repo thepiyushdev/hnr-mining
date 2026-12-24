@@ -1,10 +1,11 @@
+import ProfileTasks from '../components/ProfileTasks.jsx';
 import AdChest from '../components/AdChest.jsx';
 import CreatorTasks from '../components/CreatorTasks.jsx';
 import LuckySpin from '../components/LuckySpin.jsx';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import {
   Trophy, CalendarCheck, Globe, Play, CheckCircle2, Clock,
-  ExternalLink, X, Flame, Crown, Sparkles, ShieldCheck, Zap, Check, Send, Twitter, Youtube, Instagram
+  ExternalLink, X, Flame, Crown, Sparkles, ShieldCheck, Zap, Check, Send, Twitter, Youtube
 } from 'lucide-react';
 import { sb } from '../lib/supabase';
 import { openLink } from '../lib/tg';
@@ -38,7 +39,6 @@ const platIcon = (url, fallback) => {
   if (u.includes('t.me')) return Send;
   if (/x\.com|twitter/.test(u)) return Twitter;
   if (u.includes('youtu')) return Youtube;
-  if (u.includes('instagram')) return Instagram;
   return fallback;
 };
 
@@ -363,6 +363,7 @@ export default function Tasks({ goTab }) {
         )}
       </div>
 
+      <ProfileTasks onDone={load} />
       <CreatorTasks onDone={load} />
       <AdChest ad={triggerRewardedAd} onDone={load} />
       <LuckySpin ad={triggerRewardedAd} onDone={load} />

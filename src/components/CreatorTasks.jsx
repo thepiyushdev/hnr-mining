@@ -12,7 +12,6 @@ const FOUNDER_INFO = {
   role: 'Indie Developer & Founder',
   bio: 'Pintu Ray is an independent developer and founder building AI & Web3 products, including HanuraCoin (@HNRCOIN_bot — a Telegram mining & CashMode rewards mini-app) and ClauseRadar (clauseradar.online — an AI-powered contract review & risk-analysis platform for freelancers and creators).',
   links: [
-    { label: 'Instagram', value: 'https://instagram.com/pintu_rajput0777', short: '@pintu_rajput0777' },
     { label: 'LinkedIn', value: 'https://www.linkedin.com/in/pintu-ray-771428265', short: 'in/pintu-ray-771428265' },
     { label: 'ClauseRadar', value: 'https://clauseradar.online', short: 'clauseradar.online' },
     { label: 'GitHub', value: 'https://github.com/thepiyushdev', short: 'github.com/thepiyushdev' },
@@ -33,7 +32,7 @@ const CREATOR_TASKS = [
     placeholder: 'https://medium.com/@yourname/pintu-ray-developer-...',
     rules: [
       'Write an original article (300+ words) introducing Pintu Ray as an indie developer & founder of HanuraCoin and ClauseRadar.',
-      'Include at least 2 official links from the Founder Brief below (ClauseRadar, LinkedIn, Instagram, or @HNRCOIN_bot).',
+      'Include at least 2 official links from the Founder Brief below (ClauseRadar, LinkedIn, or @HNRCOIN_bot).',
       'You can submit multiple unique articles across platforms (duplicate links or copy-paste spam will be rejected).',
       'Article must stay live for at least 90 days — deleting early revokes the 5,000 HNR reward.',
     ],
@@ -46,8 +45,8 @@ const CREATOR_TASKS = [
     badge: '1K VIEWS',
     icon: Video,
     accent: 'from-amber-500 to-orange-600',
-    platforms: ['YouTube Shorts', 'YouTube Video', 'Instagram Reels', 'TikTok', 'X (Twitter)', 'Other'],
-    placeholder: 'https://youtube.com/shorts/... or https://instagram.com/reel/...',
+    platforms: ['YouTube Shorts', 'YouTube Video', 'TikTok', 'X (Twitter)', 'Other'],
+    placeholder: 'https://youtube.com/shorts/...',
     rules: [
       'Create any video (AI-generated, faceless, screen recording, or facecam) showcasing HanuraCoin mining & CashMode.',
       'Submit the link once your video reaches 1,000+ real organic views (fake/bot views are rejected).',
@@ -63,12 +62,12 @@ const CREATOR_TASKS = [
     badge: 'FOUNDER',
     icon: UserCheck,
     accent: 'from-sky-500 to-indigo-600',
-    platforms: ['YouTube Shorts', 'YouTube Video', 'Instagram Reels', 'TikTok', 'X (Twitter)', 'Other'],
-    placeholder: 'https://instagram.com/reel/... or https://youtube.com/shorts/...',
+    platforms: ['YouTube Shorts', 'YouTube Video', 'TikTok', 'X (Twitter)', 'Other'],
+    placeholder: 'https://youtube.com/shorts/...',
     rules: [
       'Create a video (AI or real) about Pintu Ray — his indie developer journey, HanuraCoin, and ClauseRadar.',
       'Submit once the video reaches 1,000+ real organic views.',
-      'Tag @pintu_rajput0777 (on Instagram) or add official links + your Telegram username in the description/pinned comment.',
+      'Add official links + your Telegram username in the description/pinned comment.',
       'Unlimited unique videos allowed — keep the video live for at least 90 days.',
     ],
   },
