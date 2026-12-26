@@ -639,6 +639,16 @@ export default async function handler(req, res) {
       return await handleBdayEvent({ tgId, db, res });
     }
 
+    if (
+      action === 'home_tasks_status' ||
+      action === 'home_task_start' ||
+      action === 'home_task_abort' ||
+      action === 'home_task_complete'
+    ) {
+      const { handleHomeCashTasks } = await import('./_homeCashTasks.js');
+      return await handleHomeCashTasks({ action, body, tgId, db, res });
+    }
+
     if (action === 'ogads_offers') {
       const apiKey = String(process.env.OGADS_API_KEY || '').trim().replace(/^["']|["']$/g, '').replace(/^Bearer\s+/i, '').trim();
       if (!apiKey) {

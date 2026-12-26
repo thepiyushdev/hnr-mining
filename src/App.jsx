@@ -1,3 +1,4 @@
+import HomeCashTasks from './components/HomeCashTasks.jsx';
 import BirthdayEvent from './components/BirthdayEvent.jsx';
 import { Suspense, lazy, useEffect, useState } from 'react';
 import {
@@ -260,6 +261,7 @@ export default function App() {
             </div>
             <BirthdayEvent showBanner={tab === 'Home'} onGoCash={() => openTab('Cash Mode')} onGoFriends={() => openTab('Friends')} />
             <Home onState={setSt} go={openTab} />
+            <HomeCashTasks onGoCash={() => openTab('Cash Mode')} />
           </>
         )}
 
