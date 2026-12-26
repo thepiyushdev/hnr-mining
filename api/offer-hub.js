@@ -61,16 +61,20 @@ export default async function handler(req, res) {
         return res.status(403).send('Invalid secret');
       }
 
-      const tid = Number(q.tid || q.aff_sub4 || 0);
-      const offerId = String(q.offer_id || q.id || '').trim().slice(0, 80);
-      const offerName = String(q.offer_name || 'Super Offer').trim().slice(0, 160);
-      const payoutUsd = Number(q.payout || 0);
+      if (String(q.test || '') === '1') {
+        return res.status(200).send('OK (OGAds postback endpoint live)');
+      }
+
+      const tid = Number(q.tid || q.aff_sub4 || q.aff_sub || q.subid || q.user_id || 0);
+      const offerId = String(q.offer_id || q.offerid || q.id || '').trim().slice(0, 80);
+      const offerName = String(q.offer_name || q.name || 'Super Offer').trim().slice(0, 160);
+      const payoutUsd = Number(q.payout || q.amount || 0);
       const ts = String(q.ts || q.session_timestamp || '').trim();
-      const ran = String(q.ran || '').trim();
+      const ran = String(q.ran || q.tx_id || '').trim();
       const sessionIp = String(q.ip || q.session_ip || '').trim().slice(0, 64);
 
       if (!Number.isFinite(tid) || tid <= 0) {
-        return res.status(400).send('Missing tid');
+        return res.status(400).send('Missing tid/aff_sub4');
       }
 
       const reward = calcSuperReward(payoutUsd);
@@ -81,6 +85,7 @@ export default async function handler(req, res) {
       const txKey = `ogads:${tid}:${offerId || 'na'}:${ts || ran || Date.now()}`;
       const db = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
+      // Log into ogads_postbacks (dedup if table exists; never block credit if table schema differs)
       const { error: insErr } = await db.from('ogads_postbacks').insert({
         tx_key: txKey,
         telegram_id: tid,
@@ -92,29 +97,51 @@ export default async function handler(req, res) {
         credited: true,
       });
 
-      if (insErr) {
-        if (insErr.code === '23505') return res.status(200).send('Duplicate ignored');
-        return res.status(500).send(insErr.message);
+      if (insErr && insErr.code === '23505') {
+        return res.status(200).send('Duplicate ignored');
       }
 
-      const { data: uRow } = await db
-        .from('users')
-        .select('id, offer_points')
-        .eq('telegram_id', tid)
-        .maybeSingle();
+      // Credit Cash Mode wallet via RPC (updates offer_points + logs offer_credits atomically)
+      const { data: rpcData, error: rpcErr } = await db.rpc('credit_offer_points', {
+        p_tg_id: tid,
+        p_hnr: reward,
+        p_source: 'ogads',
+        p_tx_id: txKey,
+        p_usd: Number.isFinite(payoutUsd) ? payoutUsd : 0,
+      });
 
-      if (uRow) {
-        await db
+      if (rpcData?.duplicate) {
+        return res.status(200).send('Duplicate ignored');
+      }
+
+      if (rpcErr || !rpcData?.ok) {
+        const { data: uRow } = await db
           .from('users')
-          .update({ offer_points: Number(uRow.offer_points || 0) + reward })
-          .eq('id', uRow.id);
+          .select('id, offer_points')
+          .eq('telegram_id', tid)
+          .maybeSingle();
 
-        const safeName = offerName.replace(/[<>&]/g, '');
-        await notifyUser(
-          tid,
-          `🎉 <b>Super Offer Completed!</b>\n\n✅ <b>${safeName}</b>\n💰 <b>+${reward} Cash Coins</b> credited automatically to your Cash Mode balance!`
-        );
+        if (uRow) {
+          await db
+            .from('users')
+            .update({ offer_points: Number(uRow.offer_points || 0) + reward })
+            .eq('id', uRow.id);
+
+          await db.from('offer_credits').insert({
+            telegram_id: tid,
+            hnr_amount: reward,
+            source: 'ogads',
+            tx_id: txKey,
+            usd_amount: Number.isFinite(payoutUsd) ? payoutUsd : 0,
+          }).catch(() => {});
+        }
       }
+
+      const safeName = offerName.replace(/[<>&]/g, '');
+      await notifyUser(
+        tid,
+        `🎉 <b>Super Offer Verified!</b>\n\n✅ <b>${safeName}</b>\n💰 <b>+${reward} Cash Coins</b> credited to your Cash Mode wallet!`
+      );
 
       return res.status(200).send('OK');
     } catch (err) {
@@ -675,6 +702,7 @@ export default async function handler(req, res) {
         lang,
         site: WEBAPP_URL,
         max: '25',
+        aff_sub: String(tgId),
         aff_sub4: String(tgId),
         aff_sub5: 'hnr_super',
       });

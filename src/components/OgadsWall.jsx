@@ -1,11 +1,29 @@
 import { useEffect, useState, useCallback } from 'react';
-import { RefreshCw, ExternalLink, Zap, CheckCircle2, Smartphone, AlertCircle } from 'lucide-react';
+import { RefreshCw, ExternalLink, Clock, CheckCircle2, Smartphone, AlertCircle } from 'lucide-react';
 import { openLink } from '../lib/tg';
 import { toast } from './ui.jsx';
+
+const CLICK_STORAGE_KEY = 'hnr_ogads_clicked_v1';
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function readClickedMap() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(CLICK_STORAGE_KEY) || '{}');
+    const now = Date.now();
+    const clean = {};
+    for (const [k, ts] of Object.entries(raw || {})) {
+      if (now - Number(ts) < DAY_MS) clean[k] = Number(ts);
+    }
+    return clean;
+  } catch {
+    return {};
+  }
+}
 
 export default function OgadsWall() {
   const [offers, setOffers] = useState([]);
   const [completed, setCompleted] = useState([]);
+  const [clickedMap, setClickedMap] = useState(() => readClickedMap());
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
 
@@ -32,18 +50,31 @@ export default function OgadsWall() {
         setOffers(Array.isArray(j.offers) ? j.offers : []);
         setCompleted(Array.isArray(j.completed) ? j.completed : []);
       }
-    } catch (e) {
+    } catch {
       setErr('Network error. Tap Refresh to try again.');
     } finally {
       setLoading(false);
     }
   }, [initData]);
 
-  useEffect(() => { loadOffers(); }, [loadOffers]);
+  useEffect(() => {
+    loadOffers();
+  }, [loadOffers]);
 
   const startOffer = (o) => {
     if (!o.link) return;
-    toast('success', 'Opening Offer', 'Complete the steps — Coins credit automatically in 1–5 mins!');
+    const next = { ...clickedMap, [String(o.id)]: Date.now() };
+    setClickedMap(next);
+    try {
+      localStorage.setItem(CLICK_STORAGE_KEY, JSON.stringify(next));
+    } catch {}
+
+    toast(
+      'success',
+      'Offer Opened',
+      'Complete ALL steps (VPN OFF). Partner auto-verifies in 3–24 hours!'
+    );
+
     if (window.Telegram?.WebApp?.openLink) {
       window.Telegram.WebApp.openLink(o.link, { try_instant_view: false });
     } else if (openLink) {
@@ -59,16 +90,16 @@ export default function OgadsWall() {
     <div className="space-y-3">
       <div className="rounded-2xl p-3 bg-[#091810] border border-emerald-500/30 flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 flex-wrap">
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-lime-400/15 border border-lime-400/30 text-[10px] font-extrabold text-lime-300">
-              <Zap size={10} /> AUTO-CREDIT
+              <Clock size={10} /> AUTO-VERIFIES IN 3–24H
             </span>
             <span className="text-[11px] font-bold text-emerald-300/80">
-              {loading ? 'Loading...' : `${offers.length} Live Tasks`}
+              {loading ? 'Loading...' : `${offers.length} Live Offers`}
             </span>
           </div>
-          <p className="text-[11px] text-emerald-100/70 mt-1">
-            No screenshots needed — install &amp; complete steps to get Cash Coins automatically.
+          <p className="text-[11px] text-emerald-100/75 mt-1 leading-snug">
+            Finish all required steps on the offer page (not a 30s stay) with VPN OFF. Once verified by the advertiser, Cash Coins credit automatically within 3–24 hours.
           </p>
         </div>
         <button
@@ -110,13 +141,14 @@ export default function OgadsWall() {
       ) : offers.length === 0 ? (
         <div className="rounded-2xl p-5 bg-[#091810] border border-emerald-500/30 text-center space-y-1.5">
           <Smartphone size={22} className="mx-auto text-emerald-400/60" />
-          <p className="text-xs font-bold text-white">No Live Tasks for Your Device/Region</p>
-          <p className="text-[11px] text-emerald-300/70">Turn off VPN/proxy if active, or check Mega Offer &amp; Offerwalls.</p>
+          <p className="text-xs font-bold text-white">No Live Offers for Your Device/Region</p>
+          <p className="text-[11px] text-emerald-300/70">Turn off VPN/proxy if active, or check Mega Offer &amp; Walls.</p>
         </div>
       ) : (
         <div className="space-y-2.5">
           {offers.map((o) => {
             const done = completedIds.has(String(o.id));
+            const pending = !done && Boolean(clickedMap[String(o.id)]);
             return (
               <div
                 key={o.id}
@@ -152,15 +184,19 @@ export default function OgadsWall() {
                 </div>
 
                 <div className="flex items-center justify-between gap-2 pt-0.5">
-                  <span className="text-[10px] font-semibold text-emerald-400/70">
-                    {done ? '✓ Previously completed' : 'Instant auto-tracking • Disable VPN'}
+                  <span className="text-[10px] font-semibold text-emerald-400/80">
+                    {done
+                      ? '✓ Verified & Credited'
+                      : pending
+                      ? '⏳ Started • Auto-verifies in 3–24h'
+                      : 'Complete full steps • Verifies in 3–24h (VPN OFF)'}
                   </span>
                   <button
                     type="button"
                     onClick={() => startOffer(o)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-lime-400 to-emerald-400 hover:brightness-110 active:scale-[0.98] text-slate-950 font-black text-xs shadow"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-lime-400 to-emerald-400 hover:brightness-110 active:scale-[0.98] text-slate-950 font-black text-xs shadow shrink-0"
                   >
-                    Start Task <ExternalLink size={12} />
+                    {pending ? 'Open Again' : 'Start Task'} <ExternalLink size={12} />
                   </button>
                 </div>
               </div>
@@ -172,7 +208,7 @@ export default function OgadsWall() {
       {completed.length > 0 && (
         <div className="rounded-2xl p-3 bg-[#091810] border border-emerald-500/25 space-y-2">
           <p className="text-[11px] font-extrabold text-lime-300 flex items-center gap-1.5">
-            <CheckCircle2 size={13} /> Auto-Credited Offers ({completed.length})
+            <CheckCircle2 size={13} /> Verified Super Offers ({completed.length})
           </p>
           <div className="space-y-1.5 max-h-40 overflow-y-auto">
             {completed.map((c) => (

@@ -1,17 +1,21 @@
 const DAILY_LIMIT = 10;
 const REWARD_CASH = 10;
 const MIN_STAY_SEC = 30;
-const SERVER_MIN_SEC = 29;
+const SERVER_MIN_SEC = 28;
 
 // Daily reset at 12:00 AM IST
 const todayIst = () => new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
 
-async function creditCashCoins(db, tgId, userId, currentBal, reward) {
-  const { error: rpcErr } = await db.rpc('credit_offer_points', {
-    p_telegram_id: tgId,
-    p_amount: reward,
+async function creditCashCoins(db, tgId, userId, currentBal, reward, txId) {
+  const { data: rpcData, error: rpcErr } = await db.rpc('credit_offer_points', {
+    p_tg_id: tgId,
+    p_hnr: reward,
+    p_source: 'home_cash_task',
+    p_tx_id: txId,
+    p_usd: 0,
   });
-  if (!rpcErr) {
+
+  if (!rpcErr && rpcData?.ok) {
     const { data: fresh } = await db
       .from('users')
       .select('offer_points')
@@ -19,8 +23,35 @@ async function creditCashCoins(db, tgId, userId, currentBal, reward) {
       .maybeSingle();
     return Number(fresh?.offer_points ?? currentBal + reward);
   }
-  const nextBal = Number(currentBal || 0) + reward;
-  await db.from('users').update({ offer_points: nextBal }).eq('id', userId);
+
+  // Fallback: fresh read + guaranteed update + Cash Mode history log
+  const { data: freshBefore } = await db
+    .from('users')
+    .select('offer_points')
+    .eq('id', userId)
+    .maybeSingle();
+  const baseBal = Number(freshBefore?.offer_points ?? currentBal ?? 0);
+  const nextBal = baseBal + reward;
+
+  const { error: updErr } = await db
+    .from('users')
+    .update({ offer_points: nextBal })
+    .eq('id', userId);
+  if (updErr) {
+    throw new Error(`Cash Mode balance update failed: ${updErr.message}`);
+  }
+
+  await db
+    .from('offer_credits')
+    .insert({
+      telegram_id: tgId,
+      hnr_amount: reward,
+      source: 'home_cash_task',
+      tx_id: txId,
+      usd_amount: 0,
+    })
+    .catch(() => {});
+
   return nextBal;
 }
 
@@ -81,7 +112,6 @@ export async function handleHomeCashTasks({ action, body, tgId, db, res }) {
     if (action === 'home_task_start') {
       const provider = body?.provider === 'adsgram' ? 'adsgram' : 'tads';
 
-      // Strict daily 10-task cap
       const { count: doneToday } = await db
         .from('home_cash_tasks')
         .select('id', { count: 'exact', head: true })
@@ -97,7 +127,6 @@ export async function handleHomeCashTasks({ action, body, tgId, db, res }) {
         });
       }
 
-      // Lifetime duplicate check BEFORE starting
       if (fingerprint) {
         const { data: dup } = await db
           .from('home_cash_task_fingerprints')
@@ -163,7 +192,6 @@ export async function handleHomeCashTasks({ action, body, tgId, db, res }) {
     if (action === 'home_task_complete') {
       const awaySec = Number(body?.away_seconds || 0);
 
-      // Hard daily 10-task cap
       const { count: doneToday } = await db
         .from('home_cash_tasks')
         .select('id', { count: 'exact', head: true })
@@ -202,7 +230,7 @@ export async function handleHomeCashTasks({ action, body, tgId, db, res }) {
       }
 
       const elapsedSec = Math.floor((Date.now() - new Date(row.started_at).getTime()) / 1000);
-      if (elapsedSec < SERVER_MIN_SEC || awaySec < MIN_STAY_SEC) {
+      if (elapsedSec < SERVER_MIN_SEC || awaySec < SERVER_MIN_SEC) {
         await db
           .from('home_cash_tasks')
           .update({ status: 'aborted' })
@@ -217,7 +245,6 @@ export async function handleHomeCashTasks({ action, body, tgId, db, res }) {
         });
       }
 
-      // Atomic lifetime duplicate lock via UNIQUE (telegram_id, fingerprint)
       if (fingerprint) {
         const { error: fpErr } = await db.from('home_cash_task_fingerprints').insert({
           telegram_id: tgId,
@@ -239,7 +266,6 @@ export async function handleHomeCashTasks({ action, body, tgId, db, res }) {
         }
       }
 
-      // Atomic pending -> completed (prevents double credit)
       const { data: updated } = await db
         .from('home_cash_tasks')
         .update({ status: 'completed', completed_at: new Date().toISOString() })
@@ -253,7 +279,8 @@ export async function handleHomeCashTasks({ action, body, tgId, db, res }) {
       }
 
       const reward = Number(row.reward || REWARD_CASH);
-      const nextBal = await creditCashCoins(db, tgId, uRow.id, Number(uRow.offer_points || 0), reward);
+      const txId = `home_task_${today}_s${slot}_${tgId}`;
+      const nextBal = await creditCashCoins(db, tgId, uRow.id, Number(uRow.offer_points || 0), reward, txId);
 
       return res.status(200).json({
         ok: true,
