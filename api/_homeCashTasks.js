@@ -1,9 +1,10 @@
 const DAILY_LIMIT = 10;
 const REWARD_CASH = 10;
 const MIN_STAY_SEC = 30;
-const SERVER_MIN_SEC = 29; // 1s grace for network jitter
+const SERVER_MIN_SEC = 29;
 
-const todayUtc = () => new Date().toISOString().slice(0, 10);
+// Daily reset at 12:00 AM IST
+const todayIst = () => new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
 
 async function creditCashCoins(db, tgId, userId, currentBal, reward) {
   const { error: rpcErr } = await db.rpc('credit_offer_points', {
@@ -25,7 +26,7 @@ async function creditCashCoins(db, tgId, userId, currentBal, reward) {
 
 export async function handleHomeCashTasks({ action, body, tgId, db, res }) {
   try {
-    const today = todayUtc();
+    const today = todayIst();
     const { data: uRow } = await db
       .from('users')
       .select('id, telegram_id, offer_points')
@@ -35,16 +36,26 @@ export async function handleHomeCashTasks({ action, body, tgId, db, res }) {
     if (!uRow) return res.status(404).json({ ok: false, error: 'User not found' });
 
     if (action === 'home_tasks_status') {
-      const { data: rows } = await db
-        .from('home_cash_tasks')
-        .select('slot, status')
-        .eq('telegram_id', tgId)
-        .eq('task_date', today);
+      const [{ data: rows }, { data: fps }] = await Promise.all([
+        db
+          .from('home_cash_tasks')
+          .select('slot, status')
+          .eq('telegram_id', tgId)
+          .eq('task_date', today),
+        db
+          .from('home_cash_task_fingerprints')
+          .select('fingerprint')
+          .eq('telegram_id', tgId)
+          .order('created_at', { ascending: false })
+          .limit(500),
+      ]);
 
       const completedSlots = (rows || [])
         .filter((r) => r.status === 'completed')
         .map((r) => Number(r.slot))
         .sort((a, b) => a - b);
+
+      const doneFingerprints = (fps || []).map((f) => f.fingerprint).filter(Boolean);
 
       return res.status(200).json({
         ok: true,
@@ -54,6 +65,7 @@ export async function handleHomeCashTasks({ action, body, tgId, db, res }) {
         min_seconds: MIN_STAY_SEC,
         completed_count: completedSlots.length,
         completed_slots: completedSlots,
+        done_fingerprints: doneFingerprints,
         offer_points: Number(uRow.offer_points || 0),
       });
     }
@@ -63,8 +75,46 @@ export async function handleHomeCashTasks({ action, body, tgId, db, res }) {
       return res.status(400).json({ ok: false, error: 'Invalid task slot' });
     }
 
+    const fingerprint = String(body?.fingerprint || '').trim().slice(0, 180);
+    const taskLabel = String(body?.task_label || '').trim().slice(0, 120);
+
     if (action === 'home_task_start') {
       const provider = body?.provider === 'adsgram' ? 'adsgram' : 'tads';
+
+      // Strict daily 10-task cap
+      const { count: doneToday } = await db
+        .from('home_cash_tasks')
+        .select('id', { count: 'exact', head: true })
+        .eq('telegram_id', tgId)
+        .eq('task_date', today)
+        .eq('status', 'completed');
+
+      if (Number(doneToday || 0) >= DAILY_LIMIT) {
+        return res.status(400).json({
+          ok: false,
+          limit_reached: true,
+          error: 'Daily limit reached (10/10). Come back after 12:00 AM IST!',
+        });
+      }
+
+      // Lifetime duplicate check BEFORE starting
+      if (fingerprint) {
+        const { data: dup } = await db
+          .from('home_cash_task_fingerprints')
+          .select('id')
+          .eq('telegram_id', tgId)
+          .eq('fingerprint', fingerprint)
+          .maybeSingle();
+
+        if (dup) {
+          return res.status(400).json({
+            ok: false,
+            duplicate: true,
+            error: 'Already completed this task before! Only new unique tasks are rewarded.',
+          });
+        }
+      }
+
       const { data: existing } = await db
         .from('home_cash_tasks')
         .select('id, status')
@@ -74,7 +124,7 @@ export async function handleHomeCashTasks({ action, body, tgId, db, res }) {
         .maybeSingle();
 
       if (existing?.status === 'completed') {
-        return res.status(400).json({ ok: false, already: true, error: 'Task already completed today' });
+        return res.status(400).json({ ok: false, already: true, error: 'Task slot already completed today' });
       }
 
       const nowIso = new Date().toISOString();
@@ -113,9 +163,25 @@ export async function handleHomeCashTasks({ action, body, tgId, db, res }) {
     if (action === 'home_task_complete') {
       const awaySec = Number(body?.away_seconds || 0);
 
+      // Hard daily 10-task cap
+      const { count: doneToday } = await db
+        .from('home_cash_tasks')
+        .select('id', { count: 'exact', head: true })
+        .eq('telegram_id', tgId)
+        .eq('task_date', today)
+        .eq('status', 'completed');
+
+      if (Number(doneToday || 0) >= DAILY_LIMIT) {
+        return res.status(400).json({
+          ok: false,
+          limit_reached: true,
+          error: 'Daily limit reached (10/10 tasks). Come back tomorrow!',
+        });
+      }
+
       const { data: row } = await db
         .from('home_cash_tasks')
-        .select('id, status, started_at, reward')
+        .select('id, status, started_at, reward, provider')
         .eq('telegram_id', tgId)
         .eq('task_date', today)
         .eq('slot', slot)
@@ -151,7 +217,29 @@ export async function handleHomeCashTasks({ action, body, tgId, db, res }) {
         });
       }
 
-      // Atomic transition pending -> completed (prevents double credit)
+      // Atomic lifetime duplicate lock via UNIQUE (telegram_id, fingerprint)
+      if (fingerprint) {
+        const { error: fpErr } = await db.from('home_cash_task_fingerprints').insert({
+          telegram_id: tgId,
+          provider: row.provider || 'tads',
+          fingerprint,
+          task_label: taskLabel,
+        });
+
+        if (fpErr) {
+          if (fpErr.code === '23505') {
+            await db.from('home_cash_tasks').update({ status: 'aborted' }).eq('id', row.id);
+            return res.status(400).json({
+              ok: false,
+              duplicate: true,
+              error: 'You already completed this task before! Duplicate tasks are not rewarded.',
+            });
+          }
+          return res.status(500).json({ ok: false, error: fpErr.message });
+        }
+      }
+
+      // Atomic pending -> completed (prevents double credit)
       const { data: updated } = await db
         .from('home_cash_tasks')
         .update({ status: 'completed', completed_at: new Date().toISOString() })
@@ -167,19 +255,13 @@ export async function handleHomeCashTasks({ action, body, tgId, db, res }) {
       const reward = Number(row.reward || REWARD_CASH);
       const nextBal = await creditCashCoins(db, tgId, uRow.id, Number(uRow.offer_points || 0), reward);
 
-      const { count } = await db
-        .from('home_cash_tasks')
-        .select('id', { count: 'exact', head: true })
-        .eq('telegram_id', tgId)
-        .eq('task_date', today)
-        .eq('status', 'completed');
-
       return res.status(200).json({
         ok: true,
         slot,
         reward,
+        fingerprint,
         offer_points: nextBal,
-        completed_count: Number(count || 0),
+        completed_count: Number(doneToday || 0) + 1,
       });
     }
 
