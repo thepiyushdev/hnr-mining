@@ -264,7 +264,7 @@ export default function Ref10kEvent({ showBanner = false }) {
 
   const shareTg = () => {
     const text =
-      'HanuraCoin ($23M Funded Project) just launched a 30-Day $10,000 $HNR Referral Pool! Join via my link & complete 2 mining claims to start earning:';
+      'HanuraCoin just launched a 30-Day $10,000 $HNR Referral Pool! Join via my link & complete 2 mining claims to start earning:';
     const url = `https://t.me/share/url?url=${encodeURIComponent(data.ref_link)}&text=${encodeURIComponent(text)}`;
     openLink(url);
   };
@@ -296,7 +296,7 @@ export default function Ref10kEvent({ showBanner = false }) {
             <div className="r10k-hero-scrim" style={{ padding: '10px 13px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                 <span className="r10k-pill-green">
-                  <ShieldCheck size={11} /> $23M Funded
+                  <ShieldCheck size={11} /> Early Stage 0
                 </span>
                 <span
                   style={{
@@ -370,7 +370,7 @@ export default function Ref10kEvent({ showBanner = false }) {
               <div className="r10k-hero-scrim">
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <span className="r10k-pill-green">
-                    <ShieldCheck size={12} /> $23M Funded
+                    <ShieldCheck size={12} /> Early Stage 0
                   </span>
                   <button
                     type="button"
@@ -400,7 +400,7 @@ export default function Ref10kEvent({ showBanner = false }) {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <CheckCircle2 size={16} style={{ color: '#22C55E', flexShrink: 0 }} />
                   <span style={{ fontSize: 13.5, fontWeight: 800, color: '#0F172A' }}>
-                    Backed by $23,000,000 Strategic Funding
+                    500,000 $HNR Community & Airdrop Pool
                   </span>
                 </div>
                 <div
@@ -416,7 +416,7 @@ export default function Ref10kEvent({ showBanner = false }) {
                   }}
                 >
                   <Award size={14} style={{ color: '#F59E0B', flexShrink: 0 }} />
-                  <span>Seed + Series A</span>
+                  <span>Early Stage 0 · Planned TGE Q1 2027</span>
                 </div>
               </div>
 

@@ -145,7 +145,6 @@ export async function handleRef10kEvent({ tgId, db, res }) {
       start_iso: START_ISO,
       end_iso: END_ISO,
       pool_usd: POOL_USD,
-      funding_usd: 23000000,
       min_mining_claims: MIN_MINING_CLAIMS,
       total_verified_global: totalVerifiedGlobal,
       per_ref_usd: perRefUsd,
