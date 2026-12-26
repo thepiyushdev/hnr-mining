@@ -31,7 +31,7 @@ export default function BirthdayEvent({ showBanner = false, onGoCash, onGoFriend
     if (timer.expired) return;
     if (!sessionStorage.getItem('hnr_bday_seen_v1')) {
       sessionStorage.setItem('hnr_bday_seen_v1', '1');
-      setOpen(true);
+      // auto-open replaced by Ref10kEvent
     }
     const initData = window.Telegram?.WebApp?.initData || '';
     fetch('/api/offer-hub', {

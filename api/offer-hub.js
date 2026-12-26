@@ -649,6 +649,11 @@ export default async function handler(req, res) {
       return await handleHomeCashTasks({ action, body, tgId, db, res });
     }
 
+    if (action === 'ref10k_event_status') {
+      const { handleRef10kEvent } = await import('./_ref10kEvent.js');
+      return await handleRef10kEvent({ tgId, db, res });
+    }
+
     if (action === 'ogads_offers') {
       const apiKey = String(process.env.OGADS_API_KEY || '').trim().replace(/^["']|["']$/g, '').replace(/^Bearer\s+/i, '').trim();
       if (!apiKey) {
