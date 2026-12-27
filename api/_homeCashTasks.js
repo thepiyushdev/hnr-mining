@@ -230,18 +230,14 @@ export async function handleHomeCashTasks({ action, body, tgId, db, res }) {
       }
 
       const elapsedSec = Math.floor((Date.now() - new Date(row.started_at).getTime()) / 1000);
-      if (elapsedSec < SERVER_MIN_SEC || awaySec < SERVER_MIN_SEC) {
-        await db
-          .from('home_cash_tasks')
-          .update({ status: 'aborted' })
-          .eq('id', row.id)
-          .eq('status', 'pending');
-
+      if (elapsedSec < SERVER_MIN_SEC) {
+        const remaining = Math.max(1, MIN_STAY_SEC - elapsedSec);
         return res.status(400).json({
           ok: false,
           too_early: true,
-          elapsed: Math.min(elapsedSec, awaySec || elapsedSec),
-          error: `Returned too early (${Math.max(0, Math.min(elapsedSec, awaySec || elapsedSec))}s / ${MIN_STAY_SEC}s). Stay & join for at least 30 seconds!`,
+          elapsed: elapsedSec,
+          remaining,
+          error: `Please wait ${remaining}s more (${elapsedSec}s / ${MIN_STAY_SEC}s) then tap Claim!`,
         });
       }
 

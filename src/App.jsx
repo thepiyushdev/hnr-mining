@@ -1,6 +1,5 @@
 import Ref10kEvent from './components/Ref10kEvent.jsx';
 import HomeCashTasks from './components/HomeCashTasks.jsx';
-import BirthdayEvent from './components/BirthdayEvent.jsx';
 import { Suspense, lazy, useEffect, useState } from 'react';
 import {
   Home as HomeI, Gift, Gamepad2, Wallet, LayoutGrid, User, Volume2, VolumeX, ChevronLeft, ShieldCheck,
@@ -260,8 +259,7 @@ export default function App() {
 
               <DuoMachineCard />
             </div>
-            <Ref10kEvent showBanner={tab === 'Home'} onGoFriends={() => openTab('Friends')} />
-            <BirthdayEvent showBanner={tab === 'Home'} onGoCash={() => openTab('Cash Mode')} onGoFriends={() => openTab('Friends')} />
+            <Ref10kEvent showBanner={tab === 'Home'} onGoFriends={() => openTab('Refer')} />
             <Home onState={setSt} go={openTab} />
             <HomeCashTasks onGoCash={() => openTab('Cash Mode')} />
           </>

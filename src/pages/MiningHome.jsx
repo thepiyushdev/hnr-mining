@@ -337,6 +337,8 @@ export default function MiningHome({ onState, go }) {
   const [hub, setHub] = useState(cachedInit?.hub || null);
   const [now, setNow] = useState(Date.now());
   const [busy, setBusy] = useState({});
+  const [loadErr, setLoadErr] = useState('');
+  const [retrying, setRetrying] = useState(false);
   const lock = useRef(false);
   const { triggerRewardedAd, AdModal } = useAds();
 
@@ -349,17 +351,48 @@ export default function MiningHome({ onState, go }) {
     if (j.cash_bonus) toast('success', 'Day 7 bonus', `+${j.cash_bonus} Cash HNR added`);
   }, [onState]);
 
-  const load = useCallback(async () => {
-    try { const j = await hubCall('get_mining_state'); apply(j); return j; }
-    catch {
-      // Hub unreachable → old behaviour, new widgets hidden.
-      const { data, error } = await sb.rpc('get_state');
-      if (error) toast('error', 'Could not load', error.message);
-      setS(data); setHub(null); onState?.(data); if (data) writeMiningCache(data, null);
-      return { state: data };
+  const load = useCallback(async (isManual = false) => {
+    if (isManual) setRetrying(true);
+    setLoadErr('');
+    try {
+      const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 9000));
+      const j = await Promise.race([hubCall('get_mining_state'), timeout]);
+      if (j && j.state) {
+        apply(j);
+        setRetrying(false);
+        return j;
+      }
+      throw new Error('empty_hub_state');
+    } catch {
+      try {
+        const { data, error } = await sb.rpc('get_state');
+        if (data) {
+          setS(data);
+          setHub(null);
+          onState?.(data);
+          writeMiningCache(data, null);
+          setRetrying(false);
+          return { state: data };
+        }
+        setLoadErr(error?.message || 'Slow connection. Tap Retry to load Mining.');
+      } catch (e2) {
+        setLoadErr(e2?.message || 'Network error. Tap Retry to load Mining.');
+      }
+      setRetrying(false);
+      return { state: null };
     }
   }, [apply, onState]);
-  useEffect(() => { if (cachedInit?.state) onState?.(cachedInit.state); load(); }, [load]);
+
+  useEffect(() => {
+    if (cachedInit?.state) onState?.(cachedInit.state);
+    let cancelled = false;
+    load().then((res) => {
+      if (!cancelled && !res?.state) {
+        setTimeout(() => { if (!cancelled) load(); }, 2200);
+      }
+    });
+    return () => { cancelled = true; };
+  }, [load]);
 
   const ses0 = s?.session && s.session.id ? s.session : null;
   const hasOpen = !!(ses0 && !ses0.claimed);
@@ -448,7 +481,33 @@ export default function MiningHome({ onState, go }) {
     else go?.('Refer');
   };
 
-  if (!s) return <div className="p-4 space-y-3"><Sk c="h-44 rounded-[20px]" /><Sk c="h-14 rounded-2xl" /><div className="grid grid-cols-2 gap-3"><Sk c="h-28 rounded-[20px]" /><Sk c="h-28 rounded-[20px]" /></div></div>;
+  if (!s) return (
+    <div className="p-4 space-y-3">
+      {loadErr ? (
+        <div className="rounded-[20px] border-2 border-[#E5E5E5] bg-white p-5 text-center space-y-3 shadow-sm">
+          <p className="text-[14px] font-black text-[#2B2B2B]">Could not load Mining</p>
+          <p className="text-[12px] font-bold text-[#666666]">{loadErr}</p>
+          <button
+            type="button"
+            disabled={retrying}
+            onClick={() => load(true)}
+            className="btn-primary w-full !py-3 !text-[13px]"
+          >
+            {retrying ? 'Retrying…' : 'Tap to Retry'}
+          </button>
+        </div>
+      ) : (
+        <>
+          <div style={{ height: 176, borderRadius: 20, background: '#E5E7EB' }} className="animate-pulse" />
+          <div style={{ height: 56, borderRadius: 16, background: '#E5E7EB' }} className="animate-pulse" />
+          <div className="grid grid-cols-2 gap-3">
+            <div style={{ height: 112, borderRadius: 20, background: '#E5E7EB' }} className="animate-pulse" />
+            <div style={{ height: 112, borderRadius: 20, background: '#E5E7EB' }} className="animate-pulse" />
+          </div>
+        </>
+      )}
+    </div>
+  );
 
   const ses = ses0;
   const st = ses ? ms(ses.started_at) : 0, en = ses ? ms(ses.ends_at) : 0;

@@ -122,14 +122,16 @@ function extractAdsgramFingerprint(el, detail) {
 export default function HomeCashTasks({ onGoCash }) {
   const [completedSlots, setCompletedSlots] = useState([]);
   const [doneFingerprints, setDoneFingerprints] = useState([]);
+  const [cashBal, setCashBal] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [providerMode, setProviderMode] = useState('tads'); // Tads primary, AdsGram switch/fallback
+  const [providerMode, setProviderMode] = useState('tads');
   const [adsgramFailed, setAdsgramFailed] = useState(false);
   const [tadsFailed, setTadsFailed] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
   const [statusMsg, setStatusMsg] = useState(null);
   const [duplicateAdVisible, setDuplicateAdVisible] = useState(false);
   const [crediting, setCrediting] = useState(false);
+  const [activeTimer, setActiveTimer] = useState(null); // { slot, provider, remaining, ready }
 
   const taskRef = useRef(null);
   const currentTadsMetaRef = useRef({ fp: '', label: '' });
@@ -143,9 +145,7 @@ export default function HomeCashTasks({ onGoCash }) {
     fp: '',
     label: '',
     startedAt: 0,
-    leftAt: 0,
-    stayVerified: false,
-    adsgramRewarded: false,
+    startPromise: null,
     completing: false,
   });
 
@@ -170,6 +170,7 @@ export default function HomeCashTasks({ onGoCash }) {
       if (j?.ok) {
         setCompletedSlots(Array.isArray(j.completed_slots) ? j.completed_slots : []);
         setDoneFingerprints(Array.isArray(j.done_fingerprints) ? j.done_fingerprints : []);
+        if (typeof j.offer_points === 'number') setCashBal(j.offer_points);
       }
     } catch {}
     setLoading(false);
@@ -201,25 +202,23 @@ export default function HomeCashTasks({ onGoCash }) {
       fp: '',
       label: '',
       startedAt: 0,
-      leftAt: 0,
-      stayVerified: false,
-      adsgramRewarded: false,
+      startPromise: null,
       completing: false,
     };
+    setActiveTimer(null);
   }, [activeProvider]);
 
   const startAttempt = useCallback(
-    async (provider, markLeftNow = false, meta = { fp: '', label: '' }) => {
+    async (provider, meta = { fp: '', label: '' }) => {
       if (!currentSlot || completedSlots.length >= DAILY_LIMIT) return;
 
       const fp = meta?.fp || '';
       const label = meta?.label || '';
 
-      // Instant client-side lifetime duplicate check
       if (fp && doneFpSetRef.current.has(fp)) {
         resetAttempt();
         setDuplicateAdVisible(true);
-        const msg = 'You already completed this task before! Duplicate tasks do not reward. Tap Reload or Switch Task.';
+        const msg = 'You already completed this task before! Tap Reload or Switch Task for a new one.';
         setStatusMsg({ type: 'warn', text: msg });
         toast('warn', 'Already Done Before', 'Load a different task for +10 Cash Coins.');
         return;
@@ -227,13 +226,20 @@ export default function HomeCashTasks({ onGoCash }) {
 
       const a = attemptRef.current;
       if (a.active && a.slot === currentSlot && a.provider === provider) {
-        if (markLeftNow && !a.leftAt) a.leftAt = Date.now();
         if (fp && !a.fp) a.fp = fp;
         if (label && !a.label) a.label = label;
         return;
       }
 
       const now = Date.now();
+      const startPromise = callHub({
+        action: 'home_task_start',
+        slot: currentSlot,
+        provider,
+        fingerprint: fp,
+        task_label: label,
+      }).catch(() => null);
+
       attemptRef.current = {
         active: true,
         slot: currentSlot,
@@ -241,37 +247,28 @@ export default function HomeCashTasks({ onGoCash }) {
         fp,
         label,
         startedAt: now,
-        leftAt: markLeftNow ? now : 0,
-        stayVerified: false,
-        adsgramRewarded: false,
+        startPromise,
         completing: false,
       };
 
+      setActiveTimer({ slot: currentSlot, provider, remaining: MIN_STAY_SEC, ready: false });
       setStatusMsg({
         type: 'info',
-        text: `Task #${currentSlot} started! Join & stay for 30+ seconds, then return for auto-credit.`,
+        text: `Task #${currentSlot} started! Stay on the task for 30 seconds, then return or tap Claim.`,
       });
 
-      try {
-        const res = await callHub({
-          action: 'home_task_start',
-          slot: currentSlot,
-          provider,
-          fingerprint: fp,
-          task_label: label,
-        });
-        if (res && !res.ok) {
-          resetAttempt();
-          setStatusMsg({ type: 'warn', text: res.error || 'Could not start task.' });
-          if (res.duplicate) {
-            setDuplicateAdVisible(true);
-            if (fp) setDoneFingerprints((prev) => (prev.includes(fp) ? prev : [fp, ...prev]));
-            toast('warn', 'Duplicate Task', res.error);
-          } else if (res.limit_reached) {
-            loadStatus();
-          }
+      const res = await startPromise;
+      if (res && !res.ok) {
+        resetAttempt();
+        setStatusMsg({ type: 'warn', text: res.error || 'Could not start task.' });
+        if (res.duplicate) {
+          setDuplicateAdVisible(true);
+          if (fp) setDoneFingerprints((prev) => (prev.includes(fp) ? prev : [fp, ...prev]));
+          toast('warn', 'Duplicate Task', res.error);
+        } else if (res.limit_reached) {
+          loadStatus();
         }
-      } catch {}
+      }
     },
     [currentSlot, completedSlots.length, callHub, resetAttempt, loadStatus]
   );
@@ -282,12 +279,17 @@ export default function HomeCashTasks({ onGoCash }) {
   }, [startAttempt]);
 
   const completeAttempt = useCallback(
-    async (slot, awaySec, overrideMeta = null) => {
+    async (slot, overrideMeta = null) => {
       const a = attemptRef.current;
       if (a.completing) return;
       a.completing = true;
       setCrediting(true);
 
+      try {
+        if (a.startPromise) await a.startPromise;
+      } catch {}
+
+      const elapsedSec = a.startedAt ? Math.floor((Date.now() - a.startedAt) / 1000) : MIN_STAY_SEC;
       const fp = overrideMeta?.fp || a.fp || '';
       const label = overrideMeta?.label || a.label || '';
 
@@ -295,40 +297,49 @@ export default function HomeCashTasks({ onGoCash }) {
         const j = await callHub({
           action: 'home_task_complete',
           slot,
-          away_seconds: awaySec,
+          away_seconds: Math.max(elapsedSec, MIN_STAY_SEC),
           fingerprint: fp,
           task_label: label,
         });
 
         if (j?.ok) {
           setCompletedSlots((prev) => (prev.includes(slot) ? prev : [...prev, slot].sort((x, y) => x - y)));
+          if (typeof j.offer_points === 'number') setCashBal(j.offer_points);
           if (fp) setDoneFingerprints((prev) => (prev.includes(fp) ? prev : [fp, ...prev]));
           setDuplicateAdVisible(false);
           setStatusMsg({
             type: 'ok',
-            text: `Task #${slot} verified! +${REWARD_CASH} Cash Coins auto-credited.`,
+            text: `Task #${slot} verified! +${REWARD_CASH} Cash Coins added to Cash Mode Wallet.`,
           });
-          toast('success', `+${REWARD_CASH} Cash Coins!`, `Task #${slot} credited to Cash Vault`);
+          toast('success', `+${REWARD_CASH} Cash Coins!`, `Cash Wallet: ${j.offer_points ?? ''} Coins`);
           resetAttempt();
           setAdsgramFailed(false);
           setTadsFailed(false);
           setRetryKey((k) => k + 1);
+        } else if (j?.too_early) {
+          const rem = Number(j.remaining || Math.max(1, MIN_STAY_SEC - elapsedSec));
+          a.completing = false;
+          setActiveTimer({ slot, provider: a.provider, remaining: rem, ready: false });
+          setStatusMsg({
+            type: 'info',
+            text: j.error || `Wait ${rem}s more, then tap Claim +10 Cash Coins!`,
+          });
         } else {
           setStatusMsg({
             type: 'warn',
-            text: j?.error || 'Task not verified. Try a new task and stay 30+ seconds.',
+            text: j?.error || 'Task not verified. Load a new task and stay 30+ seconds.',
           });
           if (j?.duplicate && fp) {
             setDoneFingerprints((prev) => (prev.includes(fp) ? prev : [fp, ...prev]));
             setDuplicateAdVisible(true);
           }
-          toast('warn', j?.duplicate ? 'Already Done Before' : 'Not Credited', j?.error || 'Stay 30+ seconds on a new task.');
+          toast('warn', j?.duplicate ? 'Already Done Before' : 'Not Credited', j?.error || 'Try a new task.');
           resetAttempt();
           setRetryKey((k) => k + 1);
         }
       } catch {
-        setStatusMsg({ type: 'warn', text: 'Network error while verifying. Try again.' });
-        resetAttempt();
+        a.completing = false;
+        setStatusMsg({ type: 'warn', text: 'Network error — tap Claim again to receive your +10 Cash Coins.' });
       } finally {
         setCrediting(false);
       }
@@ -336,72 +347,56 @@ export default function HomeCashTasks({ onGoCash }) {
     [callHub, resetAttempt]
   );
 
-  // Strict 30-second away detector
+  // Live 1s countdown while a task attempt is active (works on both Android & iOS without aborting on flickers)
   useEffect(() => {
-    const onLeave = () => {
+    if (!activeTimer) return;
+    const id = setInterval(() => {
       const a = attemptRef.current;
-      if (a.active && !a.leftAt && !a.stayVerified) {
-        a.leftAt = Date.now();
-      }
-    };
-
-    const onReturn = () => {
-      const a = attemptRef.current;
-      if (!a.active || !a.leftAt || a.completing || a.stayVerified) return;
-
-      const awayMs = Date.now() - a.leftAt;
-      if (awayMs < 1200) return;
-
-      const awaySec = Math.floor(awayMs / 1000);
-      if (awaySec < MIN_STAY_SEC) {
-        const failedSlot = a.slot;
-        resetAttempt();
-        callHub({ action: 'home_task_abort', slot: failedSlot }).catch(() => {});
-        const msg = `Returned in ${awaySec}s / ${MIN_STAY_SEC}s! Task cancelled — stay & join for 30+ seconds.`;
-        setStatusMsg({ type: 'warn', text: msg });
-        toast('warn', 'Returned Too Early', msg);
-        setRetryKey((k) => k + 1);
+      if (!a.active || !a.startedAt) {
+        setActiveTimer(null);
         return;
       }
+      const elapsed = Math.floor((Date.now() - a.startedAt) / 1000);
+      const rem = Math.max(0, MIN_STAY_SEC - elapsed);
+      setActiveTimer({ slot: a.slot, provider: a.provider, remaining: rem, ready: rem === 0 });
+    }, 1000);
+    return () => clearInterval(id);
+  }, [Boolean(activeTimer)]);
 
-      a.stayVerified = true;
-      if (a.provider === 'tads') {
-        completeAttempt(a.slot, awaySec);
-      } else if (a.provider === 'adsgram') {
-        if (a.adsgramRewarded) {
-          completeAttempt(a.slot, awaySec);
-        } else {
-          setStatusMsg({
-            type: 'ok',
-            text: `30s stay verified (${awaySec}s)! Tap Claim on the task below to finish & auto-credit.`,
-          });
+  // Auto-claim when returning to app AFTER 30s (never aborts early!)
+  useEffect(() => {
+    const onReturn = () => {
+      const a = attemptRef.current;
+      if (!a.active || !a.startedAt || a.completing) return;
+      const elapsed = Math.floor((Date.now() - a.startedAt) / 1000);
+      if (elapsed >= MIN_STAY_SEC) {
+        setActiveTimer({ slot: a.slot, provider: a.provider, remaining: 0, ready: true });
+        if (a.provider === 'tads') {
+          completeAttempt(a.slot);
         }
+      } else {
+        const rem = Math.max(1, MIN_STAY_SEC - elapsed);
+        setActiveTimer({ slot: a.slot, provider: a.provider, remaining: rem, ready: false });
       }
     };
 
     const handleVis = () => {
-      if (document.visibilityState === 'hidden') onLeave();
-      else onReturn();
+      if (document.visibilityState === 'visible') onReturn();
     };
 
     document.addEventListener('visibilitychange', handleVis);
-    window.addEventListener('blur', onLeave);
     window.addEventListener('focus', onReturn);
-
     const tg = window.Telegram?.WebApp;
-    tg?.onEvent?.('deactivated', onLeave);
     tg?.onEvent?.('activated', onReturn);
 
     return () => {
       document.removeEventListener('visibilitychange', handleVis);
-      window.removeEventListener('blur', onLeave);
       window.removeEventListener('focus', onReturn);
-      tg?.offEvent?.('deactivated', onLeave);
       tg?.offEvent?.('activated', onReturn);
     };
-  }, [callHub, completeAttempt, resetAttempt]);
+  }, [completeAttempt]);
 
-  // TADS #13904 loader — exact working placement + Promise chain from Earn.jsx
+  // TADS #13904 loader
   useEffect(() => {
     if (allDone || loading || activeProvider !== 'tads' || tadsFailed) return;
     let cancelled = false;
@@ -435,15 +430,12 @@ export default function HomeCashTasks({ onGoCash }) {
           type: 'STATIC',
           onClickReward: (payload) => {
             const now = Date.now();
-            if (now - lastTadsClickRef.current < 1500) return;
+            if (now - lastTadsClickRef.current < 1000) return;
             lastTadsClickRef.current = now;
-
             const box = document.getElementById('tads-container-13904');
             const freshMeta = extractTadsFingerprint(box, payload);
             const meta = freshMeta.fp ? freshMeta : currentTadsMetaRef.current;
-
-            // ONLY arm attempt on real Tads onClickReward (no fake div clicks!)
-            startAttemptRef.current?.('tads', true, meta);
+            startAttemptRef.current?.('tads', meta);
           },
           onAdsNotFound: () => {
             if (!cancelled) setTadsFailed(true);
@@ -466,7 +458,7 @@ export default function HomeCashTasks({ onGoCash }) {
     };
   }, [allDone, loading, activeProvider, tadsFailed, currentSlot, retryKey]);
 
-  // AdsGram <adsgram-task> listener + 6s skeleton fallback
+  // AdsGram <adsgram-task> listener
   useEffect(() => {
     if (allDone || loading || activeProvider !== 'adsgram' || adsgramFailed) return;
     const el = taskRef.current;
@@ -474,24 +466,12 @@ export default function HomeCashTasks({ onGoCash }) {
 
     const handleReward = (e) => {
       const a = attemptRef.current;
-      const now = Date.now();
-      const baseTime = a.leftAt || a.startedAt || now;
-      const elapsedSec = Math.floor((now - baseTime) / 1000);
-
-      if (!a.active || (!a.stayVerified && elapsedSec < MIN_STAY_SEC)) {
-        const failedSlot = a.slot || currentSlot;
-        resetAttempt();
-        if (failedSlot) callHub({ action: 'home_task_abort', slot: failedSlot }).catch(() => {});
-        const msg = `Too fast (${Math.max(0, elapsedSec)}s / ${MIN_STAY_SEC}s)! Stay 30+ seconds before claiming.`;
-        setStatusMsg({ type: 'warn', text: msg });
-        toast('warn', 'Min 30s Required', msg);
-        setRetryKey((k) => k + 1);
+      const meta = extractAdsgramFingerprint(el, e?.detail);
+      if (!a.active) {
+        startAttemptRef.current?.('adsgram', meta);
         return;
       }
-
-      const meta = extractAdsgramFingerprint(el, e?.detail);
-      a.adsgramRewarded = true;
-      completeAttempt(a.slot || currentSlot, Math.max(MIN_STAY_SEC, elapsedSec), meta);
+      completeAttempt(a.slot || currentSlot, meta);
     };
 
     const handleFail = () => setAdsgramFailed(true);
@@ -507,7 +487,18 @@ export default function HomeCashTasks({ onGoCash }) {
       el.removeEventListener('onError', handleFail);
       el.removeEventListener('onTooLongSession', handleFail);
     };
-  }, [allDone, loading, activeProvider, adsgramFailed, currentSlot, retryKey, callHub, completeAttempt, resetAttempt]);
+  }, [allDone, loading, activeProvider, adsgramFailed, currentSlot, retryKey, completeAttempt]);
+
+  const handleTadsInteract = () => {
+    const box = document.getElementById('tads-container-13904');
+    if (!box || box.childElementCount === 0) return;
+    const now = Date.now();
+    if (now - lastTadsClickRef.current < 1000) return;
+    lastTadsClickRef.current = now;
+    const freshMeta = extractTadsFingerprint(box, null);
+    const meta = freshMeta.fp ? freshMeta : currentTadsMetaRef.current;
+    startAttempt('tads', meta);
+  };
 
   const doneCount = completedSlots.length;
   const earnedToday = doneCount * REWARD_CASH;
@@ -525,7 +516,12 @@ export default function HomeCashTasks({ onGoCash }) {
               </span>
             </p>
             <p className="text-[11px] font-bold text-[#666666] mt-0.5">
-              +{REWARD_CASH} Cash Coins per new task · Today: <b className="text-[#46A302] num">+{earnedToday}</b>
+              Today: <b className="text-[#46A302] num">+{earnedToday}</b>
+              {cashBal !== null && (
+                <>
+                  {' '}· Cash Wallet: <b className="text-[#1CB0F6] num">{cashBal} Coins</b>
+                </>
+              )}
             </p>
           </div>
           {onGoCash && (
@@ -566,9 +562,39 @@ export default function HomeCashTasks({ onGoCash }) {
         <div className="rounded-xl bg-[#FFFBF2] border border-[#FFE1A8] px-3 py-2 flex items-start gap-2">
           <Clock size={14} className="text-[#FF9600] shrink-0 mt-0.5" />
           <p className="text-[11px] font-bold text-[#6B4E16] leading-snug">
-            Open a <b>new task</b>, join &amp; stay <b>30+ seconds</b>, then return for instant <b>+10 Cash Coins</b>. Max 10/day · previously completed tasks do not pay again.
+            Tap a <b>new task</b>, join &amp; stay <b>30 seconds</b>, then return or tap <b>Claim +10 Cash Coins</b>. Goes straight to Cash Mode Wallet!
           </p>
         </div>
+
+        {/* Active Timer + Guaranteed Claim Button */}
+        {activeTimer && !allDone && (
+          <div className="rounded-xl bg-[#EEF9E5] border-2 border-[#58CC02] p-3 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-[12px] font-black text-[#2B5E00]">
+                {activeTimer.ready
+                  ? `Task #${activeTimer.slot} Ready!`
+                  : `Verifying Task #${activeTimer.slot}… ${activeTimer.remaining}s`}
+              </p>
+              <p className="text-[10.5px] font-bold text-[#4B6B2E]">
+                {activeTimer.ready
+                  ? 'Tap Claim to add +10 Cash Coins to Cash Wallet'
+                  : 'Keep the opened task/channel open until 0s'}
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={!activeTimer.ready || crediting}
+              onClick={() => completeAttempt(activeTimer.slot)}
+              className="px-3 py-2 rounded-xl text-[11.5px] font-black shrink-0 transition"
+              style={{
+                background: activeTimer.ready ? '#58CC02' : '#D1D5DB',
+                color: activeTimer.ready ? '#FFFFFF' : '#4B5563',
+              }}
+            >
+              {crediting ? 'Adding…' : activeTimer.ready ? 'Claim +10' : `${activeTimer.remaining}s`}
+            </button>
+          </div>
+        )}
 
         {/* Duplicate Pre-Warning */}
         {duplicateAdVisible && !allDone && (
@@ -622,7 +648,7 @@ export default function HomeCashTasks({ onGoCash }) {
               All 10/10 Daily Tasks Completed!
             </p>
             <p className="text-[11.5px] font-bold text-[#555555]">
-              +100 Cash Coins credited today. Come back after 12:00 AM IST for 10 fresh tasks.
+              +100 Cash Coins credited to your Cash Mode Wallet today. Come back after 12:00 AM IST!
             </p>
           </div>
         ) : (
@@ -694,7 +720,7 @@ export default function HomeCashTasks({ onGoCash }) {
                   </div>
                 </div>
               ) : (
-                <div className="min-h-[72px]">
+                <div className="min-h-[72px]" onPointerDown={handleTadsInteract} onClick={handleTadsInteract}>
                   <div id="tads-container-13904" />
                 </div>
               )
@@ -720,7 +746,7 @@ export default function HomeCashTasks({ onGoCash }) {
               <div
                 onPointerDown={() => {
                   const meta = extractAdsgramFingerprint(taskRef.current, null);
-                  startAttempt('adsgram', false, meta);
+                  startAttempt('adsgram', meta);
                 }}
                 style={{
                   '--adsgram-task-font-size': '13px',
