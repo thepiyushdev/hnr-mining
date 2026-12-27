@@ -214,7 +214,7 @@ export default async function handler(req, res) {
 
       const taskName =
         sub.task_type === 'founder_article'
-          ? 'Founder Article Task'
+          ? 'HNRCOIN Post / Article Task'
           : sub.task_type === 'hnr_video'
           ? 'HanuraCoin Video (1K+ Views)'
           : 'Founder Video (1K+ Views)';
@@ -594,7 +594,7 @@ export default async function handler(req, res) {
 
     if (action === 'creator_submit') {
       const _b = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-      const REWARDS = { founder_article: 5000, hnr_video: 10000, founder_video: 10000 };
+      const REWARDS = { founder_article: 1000, hnr_video: 10000, founder_video: 10000 };
       const taskType = String(_b.task_type || '').trim();
       const platform = String(_b.platform || 'Other').trim().slice(0, 40);
       const rawUrl = String(_b.post_url || '').trim().slice(0, 500);

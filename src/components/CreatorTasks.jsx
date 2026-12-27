@@ -22,19 +22,19 @@ const FOUNDER_INFO = {
 const CREATOR_TASKS = [
   {
     id: 'founder_article',
-    title: 'Write Article / Blog on Pintu Ray',
-    subtitle: 'Medium, LinkedIn, Hashnode, Dev.to or Blog • Repeatable',
-    reward: 5000,
+    title: 'Post / Article on HNRCOIN',
+    subtitle: 'Twitter/X (100+ followers) or Article on any platform',
+    reward: 1000,
     badge: 'ARTICLE',
     icon: PenTool,
     accent: 'from-emerald-500 to-teal-600',
     platforms: ['Medium', 'LinkedIn', 'Hashnode', 'Dev.to', 'Blogspot', 'Personal Blog', 'Other'],
     placeholder: 'https://medium.com/@yourname/pintu-ray-developer-...',
     rules: [
-      'Write an original article (300+ words) introducing Pintu Ray as an indie developer & founder of HanuraCoin and ClauseRadar.',
+      'Write an original article (300+ words) introducing HNRCOIN (@HNRCOIN_bot) as an indie developer & founder of HanuraCoin and ClauseRadar.',
       'Include at least 2 official links from the Founder Brief below (ClauseRadar, LinkedIn, or @HNRCOIN_bot).',
       'You can submit multiple unique articles across platforms (duplicate links or copy-paste spam will be rejected).',
-      'Article must stay live for at least 90 days — deleting early revokes the 5,000 HNR reward.',
+      'Article must stay live for at least 90 days — deleting early revokes the 1,000 HNR reward.',
     ],
   },
   {
@@ -174,7 +174,7 @@ export default function CreatorTasks({ onDone }) {
           <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-[10px] font-bold text-emerald-300 tracking-wide">
             <Sparkles size={11} /> CREATOR BOUNTIES
           </div>
-          <h3 className="text-base font-extrabold mt-1 leading-tight">Earn 5,000 – 10,000 HNR</h3>
+          <h3 className="text-base font-extrabold mt-1 leading-tight">Earn 1,000 – 10,000 HNR</h3>
           <p className="text-[11px] text-emerald-100/70">Write blogs or make videos • Repeatable tasks • Admin verified</p>
         </div>
       </div>

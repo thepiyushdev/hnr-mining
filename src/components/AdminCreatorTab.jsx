@@ -3,7 +3,7 @@ import { ExternalLink, CheckCircle2, XCircle, RefreshCw, ShieldAlert } from 'luc
 import { toast } from './ui.jsx';
 
 const TASK_LABEL = {
-  founder_article: 'Article: Pintu Ray (5K)',
+  founder_article: 'Post / Article: HNRCOIN (1K)',
   hnr_video: 'Video: HanuraCoin 1K+ (10K)',
   founder_video: 'Video: Founder 1K+ (10K)',
 };
