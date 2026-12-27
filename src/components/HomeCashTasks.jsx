@@ -1,5 +1,16 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
-import { Check, Clock, AlertTriangle, RefreshCw, Sparkles, Zap, ArrowRight, CheckCircle2, ShieldAlert } from 'lucide-react';
+import {
+  Check,
+  Clock,
+  AlertTriangle,
+  RefreshCw,
+  Sparkles,
+  Zap,
+  ArrowRight,
+  CheckCircle2,
+  ShieldAlert,
+  Loader2,
+} from 'lucide-react';
 import { toast } from './ui.jsx';
 
 const DAILY_LIMIT = 10;
@@ -82,66 +93,31 @@ function extractTadsFingerprint(container, payload) {
   return { fp: `tads:${fastHash(parts.join('|'))}`, label };
 }
 
-function extractAdsgramFingerprint(el, detail) {
-  const parts = [];
-  let label = '';
-
-  if (detail && typeof detail === 'object') {
-    for (const k of ['id', 'taskId', 'task_id', 'campaignId', 'campaign_id', 'bannerId', 'url', 'title']) {
-      if (detail[k]) {
-        const v = String(detail[k]).trim();
-        parts.push(`${k}:${v.toLowerCase()}`);
-        if (!label) label = v.slice(0, 80);
-      }
-    }
-  }
-
-  const root = el?.shadowRoot || el;
-  if (root) {
-    try {
-      const img = root.querySelector?.('img');
-      if (img?.src) parts.push(`img:${cleanUrlKey(img.src)}`);
-      const txt = (root.textContent || '')
-        .replace(/\s+/g, ' ')
-        .trim()
-        .toLowerCase()
-        .replace(/\b(\+10|cash|coins|open|claim|done)\b/g, '')
-        .replace(/[^a-z0-9\u0900-\u097f]+/g, ' ')
-        .trim();
-      if (txt.length >= 4) {
-        parts.push(`txt:${txt.slice(0, 120)}`);
-        if (!label) label = txt.slice(0, 80);
-      }
-    } catch {}
-  }
-
-  if (!parts.length) return { fp: '', label: '' };
-  return { fp: `ag:${fastHash(parts.join('|'))}`, label };
-}
-
 export default function HomeCashTasks({ onGoCash }) {
   const [completedSlots, setCompletedSlots] = useState([]);
   const [doneFingerprints, setDoneFingerprints] = useState([]);
   const [cashBal, setCashBal] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [providerMode, setProviderMode] = useState('tads');
+  const [providerMode, setProviderMode] = useState('adsgram'); // AdsGram primary (most reliable); Tads switchable
   const [adsgramFailed, setAdsgramFailed] = useState(false);
   const [tadsFailed, setTadsFailed] = useState(false);
+  const [tadsLoading, setTadsLoading] = useState(false);
+  const [reloading, setReloading] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
   const [statusMsg, setStatusMsg] = useState(null);
   const [duplicateAdVisible, setDuplicateAdVisible] = useState(false);
   const [crediting, setCrediting] = useState(false);
-  const [activeTimer, setActiveTimer] = useState(null); // { slot, provider, remaining, ready }
+  const [tadsTimer, setTadsTimer] = useState(null); // ONLY for genuine Tads onClickReward
 
   const taskRef = useRef(null);
   const currentTadsMetaRef = useRef({ fp: '', label: '' });
   const doneFpSetRef = useRef(new Set());
   const lastTadsClickRef = useRef(0);
+  const adsgramCreditingRef = useRef(false);
 
-  const attemptRef = useRef({
+  const tadsAttemptRef = useRef({
     active: false,
     slot: 0,
-    provider: 'tads',
     fp: '',
     label: '',
     startedAt: 0,
@@ -194,56 +170,59 @@ export default function HomeCashTasks({ onGoCash }) {
   if (activeProvider === 'tads' && tadsFailed && !adsgramFailed) activeProvider = 'adsgram';
   if (activeProvider === 'adsgram' && adsgramFailed && !tadsFailed) activeProvider = 'tads';
 
-  const resetAttempt = useCallback(() => {
-    attemptRef.current = {
+  const resetTadsAttempt = useCallback(() => {
+    tadsAttemptRef.current = {
       active: false,
       slot: 0,
-      provider: activeProvider,
       fp: '',
       label: '',
       startedAt: 0,
       startPromise: null,
       completing: false,
     };
-    setActiveTimer(null);
-  }, [activeProvider]);
+    setTadsTimer(null);
+  }, []);
 
-  const startAttempt = useCallback(
-    async (provider, meta = { fp: '', label: '' }) => {
+  const remountWidget = useCallback(() => {
+    setReloading(true);
+    setTimeout(() => {
+      setRetryKey((k) => k + 1);
+      setReloading(false);
+    }, 180);
+  }, []);
+
+  // TADS ONLY: Armed strictly by real Tads SDK onClickReward (never on scroll/pointerdown!)
+  const startTadsAttempt = useCallback(
+    async (meta = { fp: '', label: '' }) => {
       if (!currentSlot || completedSlots.length >= DAILY_LIMIT) return;
 
       const fp = meta?.fp || '';
       const label = meta?.label || '';
 
       if (fp && doneFpSetRef.current.has(fp)) {
-        resetAttempt();
+        resetTadsAttempt();
         setDuplicateAdVisible(true);
-        const msg = 'You already completed this task before! Tap Reload or Switch Task for a new one.';
+        const msg = 'You already completed this Tads task before! Tap Reload or Switch to AdsGram.';
         setStatusMsg({ type: 'warn', text: msg });
         toast('warn', 'Already Done Before', 'Load a different task for +10 Cash Coins.');
         return;
       }
 
-      const a = attemptRef.current;
-      if (a.active && a.slot === currentSlot && a.provider === provider) {
-        if (fp && !a.fp) a.fp = fp;
-        if (label && !a.label) a.label = label;
-        return;
-      }
+      const a = tadsAttemptRef.current;
+      if (a.active && a.slot === currentSlot) return;
 
       const now = Date.now();
       const startPromise = callHub({
         action: 'home_task_start',
         slot: currentSlot,
-        provider,
+        provider: 'tads',
         fingerprint: fp,
         task_label: label,
       }).catch(() => null);
 
-      attemptRef.current = {
+      tadsAttemptRef.current = {
         active: true,
         slot: currentSlot,
-        provider,
         fp,
         label,
         startedAt: now,
@@ -251,15 +230,15 @@ export default function HomeCashTasks({ onGoCash }) {
         completing: false,
       };
 
-      setActiveTimer({ slot: currentSlot, provider, remaining: MIN_STAY_SEC, ready: false });
+      setTadsTimer({ slot: currentSlot, remaining: MIN_STAY_SEC, ready: false });
       setStatusMsg({
         type: 'info',
-        text: `Task #${currentSlot} started! Stay on the task for 30 seconds, then return or tap Claim.`,
+        text: `Tads Task #${currentSlot} opened! Stay on the task for 30 seconds, then return to claim.`,
       });
 
       const res = await startPromise;
       if (res && !res.ok) {
-        resetAttempt();
+        resetTadsAttempt();
         setStatusMsg({ type: 'warn', text: res.error || 'Could not start task.' });
         if (res.duplicate) {
           setDuplicateAdVisible(true);
@@ -270,18 +249,18 @@ export default function HomeCashTasks({ onGoCash }) {
         }
       }
     },
-    [currentSlot, completedSlots.length, callHub, resetAttempt, loadStatus]
+    [currentSlot, completedSlots.length, callHub, resetTadsAttempt, loadStatus]
   );
 
-  const startAttemptRef = useRef(startAttempt);
+  const startTadsAttemptRef = useRef(startTadsAttempt);
   useEffect(() => {
-    startAttemptRef.current = startAttempt;
-  }, [startAttempt]);
+    startTadsAttemptRef.current = startTadsAttempt;
+  }, [startTadsAttempt]);
 
-  const completeAttempt = useCallback(
-    async (slot, overrideMeta = null) => {
-      const a = attemptRef.current;
-      if (a.completing) return;
+  const completeTadsAttempt = useCallback(
+    async (slot) => {
+      const a = tadsAttemptRef.current;
+      if (!a.active || a.completing) return;
       a.completing = true;
       setCrediting(true);
 
@@ -289,192 +268,232 @@ export default function HomeCashTasks({ onGoCash }) {
         if (a.startPromise) await a.startPromise;
       } catch {}
 
-      const elapsedSec = a.startedAt ? Math.floor((Date.now() - a.startedAt) / 1000) : MIN_STAY_SEC;
-      const fp = overrideMeta?.fp || a.fp || '';
-      const label = overrideMeta?.label || a.label || '';
+      const elapsedSec = a.startedAt ? Math.floor((Date.now() - a.startedAt) / 1000) : 0;
 
       try {
         const j = await callHub({
           action: 'home_task_complete',
           slot,
-          away_seconds: Math.max(elapsedSec, MIN_STAY_SEC),
-          fingerprint: fp,
-          task_label: label,
+          provider: 'tads',
+          away_seconds: elapsedSec,
+          fingerprint: a.fp || '',
+          task_label: a.label || '',
         });
 
         if (j?.ok) {
           setCompletedSlots((prev) => (prev.includes(slot) ? prev : [...prev, slot].sort((x, y) => x - y)));
           if (typeof j.offer_points === 'number') setCashBal(j.offer_points);
-          if (fp) setDoneFingerprints((prev) => (prev.includes(fp) ? prev : [fp, ...prev]));
+          if (a.fp) setDoneFingerprints((prev) => (prev.includes(a.fp) ? prev : [a.fp, ...prev]));
           setDuplicateAdVisible(false);
           setStatusMsg({
             type: 'ok',
             text: `Task #${slot} verified! +${REWARD_CASH} Cash Coins added to Cash Mode Wallet.`,
           });
           toast('success', `+${REWARD_CASH} Cash Coins!`, `Cash Wallet: ${j.offer_points ?? ''} Coins`);
-          resetAttempt();
-          setAdsgramFailed(false);
-          setTadsFailed(false);
-          setRetryKey((k) => k + 1);
+          resetTadsAttempt();
+          remountWidget();
         } else if (j?.too_early) {
           const rem = Number(j.remaining || Math.max(1, MIN_STAY_SEC - elapsedSec));
           a.completing = false;
-          setActiveTimer({ slot, provider: a.provider, remaining: rem, ready: false });
-          setStatusMsg({
-            type: 'info',
-            text: j.error || `Wait ${rem}s more, then tap Claim +10 Cash Coins!`,
-          });
+          setTadsTimer({ slot, remaining: rem, ready: false });
+          setStatusMsg({ type: 'info', text: j.error || `Wait ${rem}s more, then tap Claim +10.` });
         } else {
-          setStatusMsg({
-            type: 'warn',
-            text: j?.error || 'Task not verified. Load a new task and stay 30+ seconds.',
-          });
-          if (j?.duplicate && fp) {
-            setDoneFingerprints((prev) => (prev.includes(fp) ? prev : [fp, ...prev]));
+          setStatusMsg({ type: 'warn', text: j?.error || 'Task not verified. Open a new task and stay 30s.' });
+          if (j?.duplicate && a.fp) {
+            setDoneFingerprints((prev) => (prev.includes(a.fp) ? prev : [a.fp, ...prev]));
             setDuplicateAdVisible(true);
           }
           toast('warn', j?.duplicate ? 'Already Done Before' : 'Not Credited', j?.error || 'Try a new task.');
-          resetAttempt();
-          setRetryKey((k) => k + 1);
+          resetTadsAttempt();
+          remountWidget();
         }
       } catch {
         a.completing = false;
-        setStatusMsg({ type: 'warn', text: 'Network error — tap Claim again to receive your +10 Cash Coins.' });
+        setStatusMsg({ type: 'warn', text: 'Network error — tap Claim +10 again.' });
       } finally {
         setCrediting(false);
       }
     },
-    [callHub, resetAttempt]
+    [callHub, resetTadsAttempt, remountWidget]
   );
 
-  // Live 1s countdown while a task attempt is active (works on both Android & iOS without aborting on flickers)
+  // ADSGRAM ONLY: Strictly triggered by official <adsgram-task> "reward" event (after real Open -> Claim)
+  const completeAdsgramReward = useCallback(
+    async (slot) => {
+      if (!slot || adsgramCreditingRef.current) return;
+      adsgramCreditingRef.current = true;
+      setCrediting(true);
+
+      try {
+        const j = await callHub({
+          action: 'home_task_complete',
+          slot,
+          provider: 'adsgram',
+        });
+
+        if (j?.ok) {
+          setCompletedSlots((prev) => (prev.includes(slot) ? prev : [...prev, slot].sort((x, y) => x - y)));
+          if (typeof j.offer_points === 'number') setCashBal(j.offer_points);
+          setStatusMsg({
+            type: 'ok',
+            text: `Task #${slot} verified! +${REWARD_CASH} Cash Coins added to Cash Mode Wallet.`,
+          });
+          toast('success', `+${REWARD_CASH} Cash Coins!`, `Cash Wallet: ${j.offer_points ?? ''} Coins`);
+          remountWidget();
+        } else {
+          setStatusMsg({ type: 'warn', text: j?.error || 'Could not credit task. Try again.' });
+          toast('warn', 'Not Credited', j?.error || 'Please try again.');
+          if (j?.limit_reached || j?.already) loadStatus();
+        }
+      } catch {
+        setStatusMsg({ type: 'warn', text: 'Network error while crediting task.' });
+      } finally {
+        adsgramCreditingRef.current = false;
+        setCrediting(false);
+      }
+    },
+    [callHub, remountWidget, loadStatus]
+  );
+
+  // Live 1s countdown strictly for active Tads attempt
   useEffect(() => {
-    if (!activeTimer) return;
+    if (!tadsTimer) return;
     const id = setInterval(() => {
-      const a = attemptRef.current;
+      const a = tadsAttemptRef.current;
       if (!a.active || !a.startedAt) {
-        setActiveTimer(null);
+        setTadsTimer(null);
         return;
       }
       const elapsed = Math.floor((Date.now() - a.startedAt) / 1000);
       const rem = Math.max(0, MIN_STAY_SEC - elapsed);
-      setActiveTimer({ slot: a.slot, provider: a.provider, remaining: rem, ready: rem === 0 });
+      setTadsTimer({ slot: a.slot, remaining: rem, ready: rem === 0 });
     }, 1000);
     return () => clearInterval(id);
-  }, [Boolean(activeTimer)]);
+  }, [Boolean(tadsTimer)]);
 
-  // Auto-claim when returning to app AFTER 30s (never aborts early!)
+  // Auto-claim Tads when returning after 30s
   useEffect(() => {
     const onReturn = () => {
-      const a = attemptRef.current;
+      const a = tadsAttemptRef.current;
       if (!a.active || !a.startedAt || a.completing) return;
       const elapsed = Math.floor((Date.now() - a.startedAt) / 1000);
       if (elapsed >= MIN_STAY_SEC) {
-        setActiveTimer({ slot: a.slot, provider: a.provider, remaining: 0, ready: true });
-        if (a.provider === 'tads') {
-          completeAttempt(a.slot);
-        }
-      } else {
-        const rem = Math.max(1, MIN_STAY_SEC - elapsed);
-        setActiveTimer({ slot: a.slot, provider: a.provider, remaining: rem, ready: false });
+        setTadsTimer({ slot: a.slot, remaining: 0, ready: true });
+        completeTadsAttempt(a.slot);
       }
     };
-
     const handleVis = () => {
       if (document.visibilityState === 'visible') onReturn();
     };
-
     document.addEventListener('visibilitychange', handleVis);
     window.addEventListener('focus', onReturn);
     const tg = window.Telegram?.WebApp;
     tg?.onEvent?.('activated', onReturn);
-
     return () => {
       document.removeEventListener('visibilitychange', handleVis);
       window.removeEventListener('focus', onReturn);
       tg?.offEvent?.('activated', onReturn);
     };
-  }, [completeAttempt]);
+  }, [completeTadsAttempt]);
 
-  // TADS #13904 loader
+  // TADS #13904 loader with SDK poll + 3.5s empty-box watchdog (never stays blank white!)
   useEffect(() => {
-    if (allDone || loading || activeProvider !== 'tads' || tadsFailed) return;
+    if (allDone || loading || reloading || activeProvider !== 'tads' || tadsFailed) return;
     let cancelled = false;
+    let watchdogTimer = null;
+    let pollTimer = null;
+    let attempts = 0;
+
+    setTadsLoading(true);
     setDuplicateAdVisible(false);
     currentTadsMetaRef.current = { fp: '', label: '' };
 
     const el = document.getElementById('tads-container-13904');
     if (el) el.innerHTML = '';
 
+    const failTads = () => {
+      if (cancelled) return;
+      setTadsLoading(false);
+      setTadsFailed(true);
+    };
+
     const inspectRenderedAd = () => {
       if (cancelled) return;
       const box = document.getElementById('tads-container-13904');
-      const meta = extractTadsFingerprint(box, null);
-      if (meta.fp) {
-        currentTadsMetaRef.current = meta;
-        if (doneFpSetRef.current.has(meta.fp)) {
-          setDuplicateAdVisible(true);
+      if (box && box.childElementCount > 0 && box.offsetHeight >= 20) {
+        setTadsLoading(false);
+        const meta = extractTadsFingerprint(box, null);
+        if (meta.fp) {
+          currentTadsMetaRef.current = meta;
+          if (doneFpSetRef.current.has(meta.fp)) setDuplicateAdVisible(true);
         }
       }
     };
 
-    const loadTads = () => {
+    const runInit = () => {
       if (cancelled) return;
       if (!window.tads?.ads?.init) {
-        setTadsFailed(true);
+        attempts += 1;
+        if (attempts >= 8) return failTads(); // ~2s poll max
+        pollTimer = setTimeout(runInit, 250);
         return;
       }
+
+      // 3.5s empty-box watchdog: if Tads renders nothing, auto-fail & switch to AdsGram
+      watchdogTimer = setTimeout(() => {
+        if (cancelled) return;
+        const box = document.getElementById('tads-container-13904');
+        if (!box || box.childElementCount === 0 || box.offsetHeight < 20) {
+          failTads();
+        } else {
+          setTadsLoading(false);
+        }
+      }, 3500);
+
       window.tads.ads
         .init({
           placement: 13904,
           type: 'STATIC',
           onClickReward: (payload) => {
             const now = Date.now();
-            if (now - lastTadsClickRef.current < 1000) return;
+            if (now - lastTadsClickRef.current < 1500) return;
             lastTadsClickRef.current = now;
             const box = document.getElementById('tads-container-13904');
             const freshMeta = extractTadsFingerprint(box, payload);
             const meta = freshMeta.fp ? freshMeta : currentTadsMetaRef.current;
-            startAttemptRef.current?.('tads', meta);
+            startTadsAttemptRef.current?.(meta);
           },
-          onAdsNotFound: () => {
-            if (!cancelled) setTadsFailed(true);
-          },
+          onAdsNotFound: () => failTads(),
         })
         .then((controller) => controller.loadAd().then(() => controller.showAd()))
         .then(() => {
-          setTimeout(inspectRenderedAd, 350);
+          setTimeout(inspectRenderedAd, 300);
           setTimeout(inspectRenderedAd, 1200);
         })
-        .catch(() => {
-          if (!cancelled) setTadsFailed(true);
-        });
+        .catch(() => failTads());
     };
 
-    const timer = setTimeout(loadTads, 150);
+    pollTimer = setTimeout(runInit, 120);
+
     return () => {
       cancelled = true;
-      clearTimeout(timer);
+      if (pollTimer) clearTimeout(pollTimer);
+      if (watchdogTimer) clearTimeout(watchdogTimer);
     };
-  }, [allDone, loading, activeProvider, tadsFailed, currentSlot, retryKey]);
+  }, [allDone, loading, reloading, activeProvider, tadsFailed, currentSlot, retryKey]);
 
-  // AdsGram <adsgram-task> listener
+  // AdsGram <adsgram-task> listener — ONLY rewards on genuine AdsGram 'reward' event
   useEffect(() => {
-    if (allDone || loading || activeProvider !== 'adsgram' || adsgramFailed) return;
+    if (allDone || loading || reloading || activeProvider !== 'adsgram' || adsgramFailed) return;
     const el = taskRef.current;
     if (!el) return;
 
-    const handleReward = (e) => {
-      const a = attemptRef.current;
-      const meta = extractAdsgramFingerprint(el, e?.detail);
-      if (!a.active) {
-        startAttemptRef.current?.('adsgram', meta);
-        return;
-      }
-      completeAttempt(a.slot || currentSlot, meta);
+    const handleReward = () => {
+      completeAdsgramReward(currentSlot);
     };
-
-    const handleFail = () => setAdsgramFailed(true);
+    const handleFail = () => {
+      setAdsgramFailed(true);
+    };
 
     el.addEventListener('reward', handleReward);
     el.addEventListener('onBannerNotFound', handleFail);
@@ -487,17 +506,28 @@ export default function HomeCashTasks({ onGoCash }) {
       el.removeEventListener('onError', handleFail);
       el.removeEventListener('onTooLongSession', handleFail);
     };
-  }, [allDone, loading, activeProvider, adsgramFailed, currentSlot, retryKey, completeAttempt]);
+  }, [allDone, loading, reloading, activeProvider, adsgramFailed, currentSlot, retryKey, completeAdsgramReward]);
 
-  const handleTadsInteract = () => {
-    const box = document.getElementById('tads-container-13904');
-    if (!box || box.childElementCount === 0) return;
-    const now = Date.now();
-    if (now - lastTadsClickRef.current < 1000) return;
-    lastTadsClickRef.current = now;
-    const freshMeta = extractTadsFingerprint(box, null);
-    const meta = freshMeta.fp ? freshMeta : currentTadsMetaRef.current;
-    startAttempt('tads', meta);
+  const handleReload = () => {
+    if (crediting || reloading) return;
+    resetTadsAttempt();
+    setDuplicateAdVisible(false);
+    setStatusMsg(null);
+    if (activeProvider === 'tads') setTadsFailed(false);
+    else setAdsgramFailed(false);
+    remountWidget();
+  };
+
+  const handleSwitch = () => {
+    if (crediting || reloading) return;
+    resetTadsAttempt();
+    setDuplicateAdVisible(false);
+    setStatusMsg(null);
+    const next = activeProvider === 'tads' ? 'adsgram' : 'tads';
+    setAdsgramFailed(false);
+    setTadsFailed(false);
+    setProviderMode(next);
+    remountWidget();
   };
 
   const doneCount = completedSlots.length;
@@ -558,56 +588,61 @@ export default function HomeCashTasks({ onGoCash }) {
           })}
         </div>
 
-        {/* Rule Pill */}
+        {/* Provider-Accurate Rule Pill */}
         <div className="rounded-xl bg-[#FFFBF2] border border-[#FFE1A8] px-3 py-2 flex items-start gap-2">
           <Clock size={14} className="text-[#FF9600] shrink-0 mt-0.5" />
           <p className="text-[11px] font-bold text-[#6B4E16] leading-snug">
-            Tap a <b>new task</b>, join &amp; stay <b>30 seconds</b>, then return or tap <b>Claim +10 Cash Coins</b>. Goes straight to Cash Mode Wallet!
+            {activeProvider === 'adsgram' ? (
+              <>
+                Tap <b>Open</b> on the task below, complete it, then return &amp; tap <b>Claim</b> for instant <b>+10 Cash Coins</b> in your Cash Mode Wallet.
+              </>
+            ) : (
+              <>
+                Open a <b>new Tads task</b>, stay <b>30 seconds</b>, then return to auto-credit <b>+10 Cash Coins</b> into your Cash Mode Wallet.
+              </>
+            )}
           </p>
         </div>
 
-        {/* Active Timer + Guaranteed Claim Button */}
-        {activeTimer && !allDone && (
+        {/* Active Timer ONLY for verified Tads clicks */}
+        {tadsTimer && activeProvider === 'tads' && !allDone && (
           <div className="rounded-xl bg-[#EEF9E5] border-2 border-[#58CC02] p-3 flex items-center justify-between gap-2">
             <div className="min-w-0">
               <p className="text-[12px] font-black text-[#2B5E00]">
-                {activeTimer.ready
-                  ? `Task #${activeTimer.slot} Ready!`
-                  : `Verifying Task #${activeTimer.slot}… ${activeTimer.remaining}s`}
+                {tadsTimer.ready
+                  ? `Task #${tadsTimer.slot} Verified!`
+                  : `Verifying Task #${tadsTimer.slot}… ${tadsTimer.remaining}s`}
               </p>
               <p className="text-[10.5px] font-bold text-[#4B6B2E]">
-                {activeTimer.ready
+                {tadsTimer.ready
                   ? 'Tap Claim to add +10 Cash Coins to Cash Wallet'
-                  : 'Keep the opened task/channel open until 0s'}
+                  : 'Keep the opened task open until 0s'}
               </p>
             </div>
             <button
               type="button"
-              disabled={!activeTimer.ready || crediting}
-              onClick={() => completeAttempt(activeTimer.slot)}
+              disabled={!tadsTimer.ready || crediting}
+              onClick={() => completeTadsAttempt(tadsTimer.slot)}
               className="px-3 py-2 rounded-xl text-[11.5px] font-black shrink-0 transition"
               style={{
-                background: activeTimer.ready ? '#58CC02' : '#D1D5DB',
-                color: activeTimer.ready ? '#FFFFFF' : '#4B5563',
+                background: tadsTimer.ready ? '#58CC02' : '#D1D5DB',
+                color: tadsTimer.ready ? '#FFFFFF' : '#4B5563',
               }}
             >
-              {crediting ? 'Adding…' : activeTimer.ready ? 'Claim +10' : `${activeTimer.remaining}s`}
+              {crediting ? 'Adding…' : tadsTimer.ready ? 'Claim +10' : `${tadsTimer.remaining}s`}
             </button>
           </div>
         )}
 
-        {/* Duplicate Pre-Warning */}
-        {duplicateAdVisible && !allDone && (
+        {/* Tads Duplicate Pre-Warning */}
+        {duplicateAdVisible && activeProvider === 'tads' && !allDone && (
           <div className="rounded-xl bg-[#FFF5E6] border border-[#FFD08A] px-3 py-2 flex items-center justify-between gap-2">
             <p className="text-[11px] font-extrabold text-[#9A5500] flex items-center gap-1.5">
               <ShieldAlert size={14} className="shrink-0" /> Already completed before — load a fresh task.
             </p>
             <button
               type="button"
-              onClick={() => {
-                setDuplicateAdVisible(false);
-                setRetryKey((k) => k + 1);
-              }}
+              onClick={handleReload}
               className="px-2.5 py-1 rounded-lg bg-[#FF9600] text-white text-[10.5px] font-black shrink-0"
             >
               Next Ad
@@ -654,100 +689,90 @@ export default function HomeCashTasks({ onGoCash }) {
         ) : (
           <div className="rounded-2xl bg-[#FAFAFA] border-2 border-[#EAEAEA] p-3 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-black uppercase tracking-wider text-[#555555]">
-                Task #{currentSlot} of {DAILY_LIMIT} · {activeProvider === 'tads' ? 'Tads' : 'AdsGram'}
+              <span className="text-[10.5px] font-black uppercase tracking-wide text-[#555555] whitespace-nowrap">
+                Task #{currentSlot}/{DAILY_LIMIT} · {activeProvider === 'tads' ? 'Tads' : 'AdsGram'}
               </span>
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2.5 shrink-0">
                 <button
                   type="button"
-                  disabled={crediting}
-                  onClick={() => {
-                    resetAttempt();
-                    setDuplicateAdVisible(false);
-                    setRetryKey((k) => k + 1);
-                  }}
-                  className="text-[10.5px] font-black text-[#666666] inline-flex items-center gap-1"
+                  disabled={crediting || reloading}
+                  onClick={handleReload}
+                  className="text-[10.5px] font-black text-[#666666] inline-flex items-center gap-1 whitespace-nowrap"
                 >
-                  <RefreshCw size={11} /> Reload
+                  <RefreshCw size={11} className={reloading ? 'animate-spin' : ''} /> Reload
                 </button>
                 <button
                   type="button"
-                  disabled={crediting}
-                  onClick={() => {
-                    resetAttempt();
-                    setDuplicateAdVisible(false);
-                    const next = activeProvider === 'tads' ? 'adsgram' : 'tads';
-                    setAdsgramFailed(false);
-                    setTadsFailed(false);
-                    setProviderMode(next);
-                    setRetryKey((k) => k + 1);
-                  }}
-                  className="text-[10.5px] font-black text-[#1CB0F6]"
+                  disabled={crediting || reloading}
+                  onClick={handleSwitch}
+                  className="text-[10.5px] font-black text-[#1CB0F6] whitespace-nowrap"
                 >
-                  Switch to {activeProvider === 'tads' ? 'AdsGram' : 'Tads'}
+                  {activeProvider === 'tads' ? 'Use AdsGram' : 'Use Tads'}
                 </button>
               </div>
             </div>
 
-            {activeProvider === 'tads' ? (
+            {reloading ? (
+              <div className="py-5 flex items-center justify-center gap-2 text-[12px] font-bold text-[#777777]">
+                <Loader2 size={15} className="animate-spin text-[#58CC02]" /> Loading fresh task…
+              </div>
+            ) : activeProvider === 'tads' ? (
               tadsFailed ? (
                 <div className="py-4 text-center space-y-2">
                   <p className="text-[12px] font-bold text-[#666666]">
-                    No Tads task available right now.
+                    No Tads task available for your region right now.
                   </p>
                   <div className="flex items-center justify-center gap-2">
                     <button
                       type="button"
-                      onClick={() => {
-                        setTadsFailed(false);
-                        setRetryKey((k) => k + 1);
-                      }}
+                      onClick={handleReload}
                       className="btn-soft !py-1.5 !px-3 !text-[11.5px]"
                     >
                       Retry Tads
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        setAdsgramFailed(false);
-                        setProviderMode('adsgram');
-                        setRetryKey((k) => k + 1);
-                      }}
+                      onClick={handleSwitch}
                       className="btn-primary !py-1.5 !px-3 !text-[11.5px]"
                     >
-                      Try AdsGram
+                      Switch to AdsGram
                     </button>
                   </div>
                 </div>
               ) : (
-                <div className="min-h-[72px]" onPointerDown={handleTadsInteract} onClick={handleTadsInteract}>
+                <div className="min-h-[72px] relative">
+                  {tadsLoading && (
+                    <div className="py-4 flex items-center justify-center gap-2 text-[11.5px] font-bold text-[#888888]">
+                      <Loader2 size={14} className="animate-spin text-[#58CC02]" /> Loading Tads ad…
+                    </div>
+                  )}
                   <div id="tads-container-13904" />
                 </div>
               )
             ) : adsgramFailed ? (
               <div className="py-4 text-center space-y-2">
                 <p className="text-[12px] font-bold text-[#666666]">
-                  No AdsGram task available right now.
+                  No AdsGram tasks available right now. Check back later or try Tads.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTadsFailed(false);
-                    setAdsgramFailed(false);
-                    setProviderMode('tads');
-                    setRetryKey((k) => k + 1);
-                  }}
-                  className="btn-primary !py-1.5 !px-3 !text-[11.5px]"
-                >
-                  Switch to Tads Task
-                </button>
+                <div className="flex items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleReload}
+                    className="btn-soft !py-1.5 !px-3 !text-[11.5px]"
+                  >
+                    Retry AdsGram
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSwitch}
+                    className="btn-primary !py-1.5 !px-3 !text-[11.5px]"
+                  >
+                    Try Tads
+                  </button>
+                </div>
               </div>
             ) : (
               <div
-                onPointerDown={() => {
-                  const meta = extractAdsgramFingerprint(taskRef.current, null);
-                  startAttempt('adsgram', meta);
-                }}
                 style={{
                   '--adsgram-task-font-size': '13px',
                   '--adsgram-task-icon-size': '42px',

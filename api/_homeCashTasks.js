@@ -2,6 +2,7 @@ const DAILY_LIMIT = 10;
 const REWARD_CASH = 10;
 const MIN_STAY_SEC = 30;
 const SERVER_MIN_SEC = 28;
+const ADSGRAM_COOLDOWN_SEC = 12;
 
 // Daily reset at 12:00 AM IST
 const todayIst = () => new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
@@ -24,7 +25,6 @@ async function creditCashCoins(db, tgId, userId, currentBal, reward, txId) {
     return Number(fresh?.offer_points ?? currentBal + reward);
   }
 
-  // Fallback: fresh read + guaranteed update + Cash Mode history log
   const { data: freshBefore } = await db
     .from('users')
     .select('offer_points')
@@ -77,6 +77,7 @@ export async function handleHomeCashTasks({ action, body, tgId, db, res }) {
           .from('home_cash_task_fingerprints')
           .select('fingerprint')
           .eq('telegram_id', tgId)
+          .eq('provider', 'tads')
           .order('created_at', { ascending: false })
           .limit(500),
       ]);
@@ -106,12 +107,11 @@ export async function handleHomeCashTasks({ action, body, tgId, db, res }) {
       return res.status(400).json({ ok: false, error: 'Invalid task slot' });
     }
 
+    const provider = body?.provider === 'adsgram' ? 'adsgram' : 'tads';
     const fingerprint = String(body?.fingerprint || '').trim().slice(0, 180);
     const taskLabel = String(body?.task_label || '').trim().slice(0, 120);
 
     if (action === 'home_task_start') {
-      const provider = body?.provider === 'adsgram' ? 'adsgram' : 'tads';
-
       const { count: doneToday } = await db
         .from('home_cash_tasks')
         .select('id', { count: 'exact', head: true })
@@ -127,7 +127,7 @@ export async function handleHomeCashTasks({ action, body, tgId, db, res }) {
         });
       }
 
-      if (fingerprint) {
+      if (provider === 'tads' && fingerprint) {
         const { data: dup } = await db
           .from('home_cash_task_fingerprints')
           .select('id')
@@ -139,7 +139,7 @@ export async function handleHomeCashTasks({ action, body, tgId, db, res }) {
           return res.status(400).json({
             ok: false,
             duplicate: true,
-            error: 'Already completed this task before! Only new unique tasks are rewarded.',
+            error: 'Already completed this Tads task before! Load a new task.',
           });
         }
       }
@@ -190,8 +190,6 @@ export async function handleHomeCashTasks({ action, body, tgId, db, res }) {
     }
 
     if (action === 'home_task_complete') {
-      const awaySec = Number(body?.away_seconds || 0);
-
       const { count: doneToday } = await db
         .from('home_cash_tasks')
         .select('id', { count: 'exact', head: true })
@@ -207,6 +205,86 @@ export async function handleHomeCashTasks({ action, body, tgId, db, res }) {
         });
       }
 
+      const nowIso = new Date().toISOString();
+
+      // Mode A: AdsGram verified completion (only fired by official <adsgram-task> reward event)
+      if (provider === 'adsgram') {
+        const { data: existing } = await db
+          .from('home_cash_tasks')
+          .select('id, status')
+          .eq('telegram_id', tgId)
+          .eq('task_date', today)
+          .eq('slot', slot)
+          .maybeSingle();
+
+        if (existing?.status === 'completed') {
+          return res.status(400).json({ ok: false, already: true, error: 'Already credited!' });
+        }
+
+        // Anti-spam cooldown between consecutive completions
+        const { data: lastDone } = await db
+          .from('home_cash_tasks')
+          .select('completed_at')
+          .eq('telegram_id', tgId)
+          .eq('task_date', today)
+          .eq('status', 'completed')
+          .order('completed_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+
+        if (lastDone?.completed_at) {
+          const diffSec = Math.floor((Date.now() - new Date(lastDone.completed_at).getTime()) / 1000);
+          if (diffSec < ADSGRAM_COOLDOWN_SEC) {
+            return res.status(429).json({
+              ok: false,
+              error: `Please wait ${ADSGRAM_COOLDOWN_SEC - diffSec}s before claiming the next task.`,
+            });
+          }
+        }
+
+        if (!existing) {
+          const { error: insErr } = await db.from('home_cash_tasks').insert({
+            telegram_id: tgId,
+            task_date: today,
+            slot,
+            provider: 'adsgram',
+            status: 'completed',
+            started_at: nowIso,
+            completed_at: nowIso,
+            reward: REWARD_CASH,
+          });
+          if (insErr) {
+            if (insErr.code === '23505') {
+              return res.status(400).json({ ok: false, already: true, error: 'Already credited!' });
+            }
+            return res.status(500).json({ ok: false, error: insErr.message });
+          }
+        } else {
+          const { data: updated } = await db
+            .from('home_cash_tasks')
+            .update({ provider: 'adsgram', status: 'completed', completed_at: nowIso, reward: REWARD_CASH })
+            .eq('id', existing.id)
+            .neq('status', 'completed')
+            .select('id')
+            .maybeSingle();
+          if (!updated) {
+            return res.status(400).json({ ok: false, already: true, error: 'Already credited!' });
+          }
+        }
+
+        const txId = `home_task_${today}_s${slot}_${tgId}`;
+        const nextBal = await creditCashCoins(db, tgId, uRow.id, Number(uRow.offer_points || 0), REWARD_CASH, txId);
+
+        return res.status(200).json({
+          ok: true,
+          slot,
+          reward: REWARD_CASH,
+          offer_points: nextBal,
+          completed_count: Number(doneToday || 0) + 1,
+        });
+      }
+
+      // Mode B: Tads strict flow (requires real onClickReward -> home_task_start + 30s server elapsed)
       const { data: row } = await db
         .from('home_cash_tasks')
         .select('id, status, started_at, reward, provider')
@@ -215,18 +293,14 @@ export async function handleHomeCashTasks({ action, body, tgId, db, res }) {
         .eq('slot', slot)
         .maybeSingle();
 
-      if (!row) {
-        return res.status(400).json({ ok: false, error: 'Task session not found. Open the task again.' });
+      if (!row || row.provider !== 'tads') {
+        return res.status(400).json({ ok: false, error: 'Open the ad task first to start tracking.' });
       }
       if (row.status === 'completed') {
         return res.status(400).json({ ok: false, already: true, error: 'Already credited!' });
       }
       if (row.status !== 'pending') {
-        return res.status(400).json({
-          ok: false,
-          too_early: true,
-          error: 'Previous attempt was cancelled because you returned before 30s. Try again.',
-        });
+        return res.status(400).json({ ok: false, error: 'Task session expired. Open the task again.' });
       }
 
       const elapsedSec = Math.floor((Date.now() - new Date(row.started_at).getTime()) / 1000);
@@ -237,14 +311,14 @@ export async function handleHomeCashTasks({ action, body, tgId, db, res }) {
           too_early: true,
           elapsed: elapsedSec,
           remaining,
-          error: `Please wait ${remaining}s more (${elapsedSec}s / ${MIN_STAY_SEC}s) then tap Claim!`,
+          error: `Please stay on the task ${remaining}s more (${elapsedSec}s / ${MIN_STAY_SEC}s)!`,
         });
       }
 
       if (fingerprint) {
         const { error: fpErr } = await db.from('home_cash_task_fingerprints').insert({
           telegram_id: tgId,
-          provider: row.provider || 'tads',
+          provider: 'tads',
           fingerprint,
           task_label: taskLabel,
         });
@@ -255,7 +329,7 @@ export async function handleHomeCashTasks({ action, body, tgId, db, res }) {
             return res.status(400).json({
               ok: false,
               duplicate: true,
-              error: 'You already completed this task before! Duplicate tasks are not rewarded.',
+              error: 'You already completed this Tads task before! Load a new task.',
             });
           }
           return res.status(500).json({ ok: false, error: fpErr.message });
@@ -264,7 +338,7 @@ export async function handleHomeCashTasks({ action, body, tgId, db, res }) {
 
       const { data: updated } = await db
         .from('home_cash_tasks')
-        .update({ status: 'completed', completed_at: new Date().toISOString() })
+        .update({ status: 'completed', completed_at: nowIso })
         .eq('id', row.id)
         .eq('status', 'pending')
         .select('id')
