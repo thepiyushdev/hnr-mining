@@ -1,3 +1,4 @@
+import TgeModal from './TgeModal.jsx';
 import { useEffect, useState, useCallback } from 'react';
 import {
   Clock,
@@ -213,6 +214,14 @@ const SCOPED_CSS = `
 export default function Ref10kEvent({ showBanner = false }) {
   const timer = useCountdown();
   const [open, setOpen] = useState(false);
+  const [tgeOpen, setTgeOpen] = useState(false);
+  const handleClose = () => {
+    setOpen(false);
+    if (!sessionStorage.getItem('hnr_tge_seen_v1')) {
+      sessionStorage.setItem('hnr_tge_seen_v1', '1');
+      setTimeout(() => setTgeOpen(true), 120);
+    }
+  };
   const [spinning, setSpinning] = useState(false);
   const [data, setData] = useState({
     pool_usd: 10000,
@@ -356,7 +365,7 @@ export default function Ref10kEvent({ showBanner = false }) {
         <div
           className="r10k-backdrop"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setOpen(false);
+            if (e.target === e.currentTarget) handleClose();
           }}
         >
           <div className="r10k-modal">
@@ -374,7 +383,7 @@ export default function Ref10kEvent({ showBanner = false }) {
                   </span>
                   <button
                     type="button"
-                    onClick={() => setOpen(false)}
+                    onClick={handleClose}
                     className="r10k-close"
                     aria-label="Close"
                   >
@@ -613,6 +622,8 @@ export default function Ref10kEvent({ showBanner = false }) {
           </div>
         </div>
       )}
+    
+      <TgeModal open={tgeOpen} onClose={() => setTgeOpen(false)} />
     </>
   );
 }
