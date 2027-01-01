@@ -140,42 +140,41 @@ function HeroCard({ s, ses, hub, rate, open, running, done, prog, hms, onCore, o
   const pct = Math.max(running ? 6 : 0, Math.round(prog * 100));
 
   return (
-    <div className="space-y-4">
-      {/* My-Age Blue Top Hero */}
-      <div className="-mx-4 -mt-4 px-4 pt-6 pb-11 bg-gradient-to-b from-[#1EA1FF] via-[#1089FF] to-[#0074F0] text-white">
-        <div className="relative mx-auto w-[212px] h-[212px] rounded-full border-[3px] border-dashed border-white/35 flex flex-col items-center justify-center text-center bg-white/[0.06]">
-          <span className="text-[12px] font-medium text-white/85">Your $HNR</span>
+    <div className="space-y-3.5">
+      {/* Seamless My-Age Blue Top Canvas */}
+      <div className="myage-hero">
+        <div className="myage-ring">
+          <span className="myage-muted text-[12px] font-semibold">Total $HNR</span>
           <p className="font-display text-[36px] leading-tight font-extrabold tracking-tight tabular-nums mt-0.5">
             <BalancePts v={s.points} />
           </p>
-          <span className="mt-1 text-[11px] font-semibold text-white/80">
-            {done ? 'Vault ready to claim' : running ? `Mining · ${hms}` : `Lv.${ri + 1} ${RANKS[ri][0]}`}
+          <span className="mt-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-bold">
+            {done ? 'Vault Ready' : running ? `Mining · ${hms}` : `Lv.${ri + 1} ${RANKS[ri][0]}`}
           </span>
         </div>
 
-        {/* 3 Clean Stats Row */}
-        <div className="mt-6 grid grid-cols-3 text-center">
+        <div className="myage-stats">
           <div>
-            <p className="text-[15px] font-bold num">{t2(rate)}</p>
-            <p className="text-[11px] text-white/75 mt-0.5">HNR / hr</p>
+            <p className="text-[14px] font-extrabold num">{t2(rate)}</p>
+            <p className="myage-muted text-[10.5px] font-medium mt-0.5">HNR / hr</p>
           </div>
           <div>
-            <p className="text-[15px] font-bold num">Lv.{ri + 1}</p>
-            <p className="text-[11px] text-white/75 mt-0.5">{RANKS[ri][0]}</p>
+            <p className="text-[14px] font-extrabold num">Lv.{ri + 1}</p>
+            <p className="myage-muted text-[10.5px] font-medium mt-0.5">{RANKS[ri][0]}</p>
           </div>
           <div>
-            <p className="text-[15px] font-bold">Mar 23</p>
-            <p className="text-[11px] text-white/75 mt-0.5">Target TGE</p>
+            <p className="text-[14px] font-extrabold">Mar 23</p>
+            <p className="myage-muted text-[10.5px] font-medium mt-0.5">Target TGE</p>
           </div>
         </div>
       </div>
 
-      {/* Overlapping Clean White Mining Vault Card */}
-      <div className="-mt-7 relative z-10 bg-white rounded-[22px] p-4 shadow-[0_6px_24px_rgba(15,23,42,0.07)] space-y-3">
+      {/* Overlapping Crisp White Mining Vault Card */}
+      <div className="myage-card -mt-8 relative z-10 p-4 space-y-3">
         <div className="flex items-end justify-between">
           <div>
-            <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">
-              {done ? 'Session Complete' : running ? (boosted ? 'Mining · 2x Active' : 'Mining Vault') : '3-Hour Mining Vault'}
+            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">
+              {done ? 'Session Complete' : running ? (boosted ? 'Mining · 2x Boost' : 'Mining Vault') : '3-Hour Mining Vault'}
             </p>
             <p className="text-[24px] font-extrabold text-slate-900 leading-tight mt-0.5 tabular-nums">
               {running ? (
@@ -183,20 +182,19 @@ function HeroCard({ s, ses, hub, rate, open, running, done, prog, hms, onCore, o
               ) : done ? (
                 <>+{t2(claimEst)} <span className="text-xs font-semibold text-slate-400">HNR</span></>
               ) : (
-                <>0 <span className="text-xs font-semibold text-slate-400">of {t2(total)} HNR</span></>
+                <>0 <span className="text-xs font-semibold text-slate-400">/ {t2(total)} HNR</span></>
               )}
             </p>
           </div>
-          <span className="text-[12px] font-bold num text-[#168AFF] bg-[#E8F3FF] px-2.5 py-1 rounded-full">
+          <span className="text-[12px] font-bold num text-[#0A84FF] bg-[#EEF6FF] px-2.5 py-1 rounded-full">
             {running ? hms : done ? '100%' : '03:00:00'}
           </span>
         </div>
 
-        {/* Slim My-Age Vault Progress Bar */}
-        <div className="h-2 rounded-full bg-[#EDF1F7] overflow-hidden">
+        <div className="h-2 rounded-full bg-[#EAF1FA] overflow-hidden">
           <div
-            className={`h-full rounded-full transition-all duration-500 ${done ? 'bg-[#F59E0B]' : 'bg-[#168AFF]'}`}
-            style={{ width: `${pct}%` }}
+            className="h-full rounded-full transition-all duration-500"
+            style={{ width: `${pct}%`, background: done ? '#F59E0B' : '#0A84FF' }}
           />
         </div>
 
@@ -204,11 +202,7 @@ function HeroCard({ s, ses, hub, rate, open, running, done, prog, hms, onCore, o
           type="button"
           disabled={running}
           onClick={onCore}
-          className={`w-full py-3.5 rounded-[16px] text-[15px] font-bold flex items-center justify-center gap-2 transition active:scale-[0.98] ${
-            done ? 'bg-[#168AFF] text-white shadow-[0_6px_16px_rgba(22,138,255,0.28)]'
-            : running ? 'bg-[#E8F3FF] text-[#168AFF]'
-            : 'bg-[#168AFF] text-white shadow-[0_6px_16px_rgba(22,138,255,0.28)]'
-          }`}
+          className="myage-btn-blue w-full py-3.5 text-[15px] flex items-center justify-center gap-2 transition active:scale-[0.98]"
         >
           <Pickaxe size={17} strokeWidth={2.4} />
           {done ? `Claim +${t2(claimEst)} HNR` : running ? `Mining · ${hms}` : 'Start Mining'}
@@ -218,13 +212,13 @@ function HeroCard({ s, ses, hub, rate, open, running, done, prog, hms, onCore, o
           <button
             onClick={onBoost}
             disabled={boosted || boostBusy}
-            className="w-full py-2.5 px-3.5 rounded-[14px] bg-[#F2F6FC] text-[#168AFF] flex items-center justify-between text-[13px] font-bold transition active:scale-[0.98] disabled:opacity-60"
+            className="myage-btn-soft w-full py-2.5 px-3.5 flex items-center justify-between text-[13px] font-bold transition active:scale-[0.98] disabled:opacity-60"
           >
             <span className="flex items-center gap-2">
               <img src="/ui/icon_boost.webp" alt="" className="w-6 h-6 rounded-lg object-cover shrink-0" />
-              {boosted ? <>2x Speed Active · <BoostLeft until={b.until} /></> : boostBusy ? 'Activating…' : '2x Mining Speed (2 Hours)'}
+              {boosted ? <>2x Active · <BoostLeft until={b.until} /></> : boostBusy ? 'Activating…' : '2x Mining Speed (2 Hours)'}
             </span>
-            {!boosted && <span className="px-2.5 py-1 rounded-full bg-white text-[#168AFF] text-[11px] font-bold shadow-sm">Watch ad</span>}
+            {!boosted && <span className="px-2.5 py-1 rounded-full bg-white text-[#0070F3] text-[11px] font-bold shadow-sm">Watch ad</span>}
           </button>
         )}
       </div>
@@ -297,11 +291,11 @@ function StreakStrip({ ck, cash, busy, onClaim }) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between px-1">
-        <h2 className="text-[18px] font-bold text-slate-900">Today</h2>
-        <span className="text-[12px] font-semibold text-slate-400">Day {streak}/7</span>
+        <h2 className="text-[17px] font-extrabold text-slate-900">Today</h2>
+        <span className="text-[12px] font-bold text-slate-400">Day {streak}/7</span>
       </div>
 
-      <div className="bg-white rounded-[22px] p-4 shadow-[0_2px_12px_rgba(15,23,42,0.05)] space-y-4">
+      <div className="myage-card p-4 space-y-3.5">
         <div className="grid grid-cols-7 gap-1.5 text-center">
           {STREAK_REWARDS.map((pts, i) => {
             const day = i + 1;
@@ -309,12 +303,8 @@ function StreakStrip({ ck, cash, busy, onClaim }) {
             const current = !ck.claimed_today && day === next;
             return (
               <div key={day} className="flex flex-col items-center gap-1.5">
-                <span className="text-[10px] font-medium text-slate-400">Day {day}</span>
-                <div className={`w-9 h-9 rounded-full flex items-center justify-center text-[11px] font-bold transition ${
-                  past ? 'bg-white border-2 border-[#168AFF] text-[#168AFF]'
-                  : current ? 'bg-[#168AFF] text-white shadow-[0_4px_10px_rgba(22,138,255,0.3)]'
-                  : 'bg-[#F2F4F7] text-slate-500'
-                }`}>
+                <span className="text-[10px] font-semibold text-slate-400">D{day}</span>
+                <div className={`w-9 h-9 rounded-full flex items-center justify-center text-[11px] font-bold transition ${past ? 'myage-day-done' : current ? 'myage-day-now' : 'myage-day-lock'}`}>
                   {past ? <CheckCircle2 size={16} strokeWidth={2.5} /> : pts}
                 </div>
               </div>
@@ -323,15 +313,15 @@ function StreakStrip({ ck, cash, busy, onClaim }) {
         </div>
 
         {ck.claimed_today ? (
-          <div className="w-full rounded-[14px] bg-[#F2F4F7] py-2.5 px-3.5 flex items-center justify-between text-xs">
-            <span className="inline-flex items-center gap-1.5 text-[#168AFF] font-semibold"><CheckCircle2 size={15} /> Checked in today</span>
+          <div className="w-full rounded-[14px] bg-[#F2F4F8] py-2.5 px-3.5 flex items-center justify-between text-xs">
+            <span className="inline-flex items-center gap-1.5 text-[#0A84FF] font-bold"><CheckCircle2 size={15} /> Checked in today</span>
             <span className="inline-flex items-center gap-1 text-slate-400 num text-[11px]"><Clock size={12} /> {left}</span>
           </div>
         ) : (
           <button
             disabled={busy}
             onClick={onClaim}
-            className="w-full rounded-[16px] py-3.5 text-[14px] font-bold bg-[#168AFF] text-white shadow-[0_6px_16px_rgba(22,138,255,0.25)] transition active:scale-[0.98] disabled:opacity-60"
+            className="myage-btn-blue w-full py-3.5 text-[14px] transition active:scale-[0.98] disabled:opacity-60"
           >
             {busy ? 'Claiming…' : `Claim ${STREAK_REWARDS[(next - 1) % 7]} HNR points`}
           </button>
@@ -572,12 +562,12 @@ export default function MiningHome({ onState, go , onOpenTge }) {
           <Coins size={16} className="text-[#007AFF] shrink-0" />
         </button>
       </div>
-      <button type="button" onClick={onOpenTge} className="w-full rounded-[22px] p-4 bg-gradient-to-r from-[#0074F0] to-[#27A6FF] text-white flex items-center justify-between gap-3 text-left shadow-[0_6px_18px_rgba(0,116,240,0.24)] active:scale-[0.98] transition">
+      <button type="button" onClick={onOpenTge} className="myage-tge-card w-full p-4 flex items-center justify-between gap-3 text-left active:scale-[0.98] transition">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold text-white/80">Target TGE &amp; CEX/DEX Listing</p>
+          <p className="text-[11px] font-semibold opacity-85">Target TGE &amp; CEX/DEX Listing</p>
           <p className="text-[19px] font-extrabold leading-tight mt-0.5">March 23, 2027</p>
         </div>
-        <span className="px-3.5 py-2 rounded-full bg-white text-[#0074F0] text-[12px] font-bold shrink-0">Countdown →</span>
+        <span className="myage-tge-pill px-3.5 py-2 rounded-full text-[12px] font-bold shrink-0">Countdown →</span>
       </button>
 
           </div>

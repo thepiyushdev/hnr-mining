@@ -1,4 +1,3 @@
-import './clean-blue.css';
 import TgeModal from './components/TgeModal.jsx';
 import { Suspense, lazy, useEffect, useState } from 'react';
 import {
@@ -182,12 +181,12 @@ export default function App() {
       <div className="relative z-10 max-w-md mx-auto min-h-screen pb-28">
         {O}
 
-        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-100">
+        <header className={`sticky top-0 z-30 transition-colors ${tab === 'Home' ? 'myage-header-blue' : 'bg-white/95 backdrop-blur border-b border-slate-100'}`}>
           <div className="flex items-center justify-between px-4 py-2.5">
-            <span className="flex items-center gap-2.5">
-              <img src="/ui/logo.webp" alt="HanuraCoin" width="32" height="32" className="w-8 h-8 rounded-full object-cover" />
-              <span className="text-[17px] font-bold tracking-tight text-slate-900">
-                Hanura<span className="text-[#168AFF]">Coin</span>
+            <span className="myage-brand flex items-center gap-2.5">
+              <img src="/ui/logo.webp" alt="HanuraCoin" width="32" height="32" className="w-8 h-8 rounded-full object-cover ring-2 ring-white/40" />
+              <span className="text-[17px] font-extrabold tracking-tight text-slate-900">
+                Hanura<span className={tab === 'Home' ? 'text-white/90' : 'text-[#0A84FF]'}>Coin</span>
               </span>
             </span>
 
@@ -195,17 +194,17 @@ export default function App() {
               <button
                 onClick={toggleAll}
                 aria-label={muted ? 'Unmute' : 'Mute'}
-                className="w-8 h-8 rounded-full bg-[#F2F4F7] text-slate-600 grid place-items-center active:scale-95 transition"
+                className="myage-icon-btn w-8 h-8 rounded-full bg-[#F2F4F8] text-slate-600 grid place-items-center active:scale-95 transition"
               >
-                {muted ? <VolumeX size={15} strokeWidth={2.2} /> : <Volume2 size={15} strokeWidth={2.2} />}
+                {muted ? <VolumeX size={15} strokeWidth={2.3} /> : <Volume2 size={15} strokeWidth={2.3} />}
               </button>
 
               <button
                 onClick={() => setProf(true)}
                 aria-label="Profile"
-                className="w-8 h-8 rounded-full bg-[#E8F3FF] text-[#168AFF] grid place-items-center overflow-hidden active:scale-95 transition"
+                className="myage-icon-btn w-8 h-8 rounded-full bg-[#EEF6FF] text-[#0A84FF] grid place-items-center overflow-hidden active:scale-95 transition"
               >
-                {u?.photo_url ? <img src={u.photo_url} alt="" loading="lazy" className="w-full h-full object-cover" /> : <User size={15} strokeWidth={2.2} />}
+                {u?.photo_url ? <img src={u.photo_url} alt="" loading="lazy" className="w-full h-full object-cover" /> : <User size={15} strokeWidth={2.3} />}
               </button>
             </span>
           </div>
@@ -240,7 +239,7 @@ export default function App() {
 
         <nav
           aria-label="Main"
-          className="fixed bottom-0 inset-x-0 max-w-md mx-auto z-30 grid grid-cols-4 gap-1 px-2 pt-2 pb-[max(env(safe-area-inset-bottom),10px)] bg-white/95 backdrop-blur border-t border-slate-100 shadow-[0_-4px_20px_rgba(15,23,42,0.04)]"
+          className="myage-nav fixed bottom-0 inset-x-0 max-w-md mx-auto z-30 grid grid-cols-4 gap-1 px-2 pt-2 pb-[max(env(safe-area-inset-bottom),10px)]"
         >
           {NAV.map(([n, I]) => {
             const a = navKey === n;
@@ -249,12 +248,10 @@ export default function App() {
                 key={n}
                 onClick={() => openTab(n)}
                 aria-current={a ? 'page' : undefined}
-                className={`min-h-[48px] py-1 rounded-xl flex flex-col items-center justify-center gap-0.5 transition active:scale-95 ${
-                  a ? 'text-[#168AFF]' : 'text-slate-400'
-                }`}
+                className={`min-h-[48px] py-1 rounded-xl flex flex-col items-center justify-center gap-0.5 transition active:scale-95 ${a ? 'myage-nav-active' : 'myage-nav-idle'}`}
               >
                 <I size={21} strokeWidth={a ? 2.4 : 1.9} />
-                <span className="text-[10px] font-semibold">{n === 'Refer' ? 'Friends' : n}</span>
+                <span className="text-[10px] font-bold">{n === 'Refer' ? 'Friends' : n}</span>
               </button>
             );
           })}

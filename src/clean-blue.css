@@ -1,80 +1,175 @@
-
-html, body, #root, .duo-app {
-  background: #F2F4F7 !important;
-  color: #111827 !important;
+/* My-Age Seamless Blue & White Theme (High specificity to beat polish.css) */
+html, body, #root, #root .duo-app {
+  background: #F2F4F8 !important;
+  color: #0F172A !important;
   font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif !important;
 }
 
-.duo-app header::before,
-.duo-app header::after,
-.duo-app .card::before,
-.duo-app .card::after {
+#root .duo-app header::before,
+#root .duo-app header::after,
+#root .duo-app .card::before,
+#root .duo-app .card::after {
   display: none !important;
 }
 
-/* Crisp flat white My-Age cards */
-.duo-app .card,
-.duo-app .duo-card {
-  background: #FFFFFF !important;
-  border: none !important;
-  border-radius: 20px !important;
-  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05) !important;
-  background-image: none !important;
+/* Seamless Blue Header on Home tab */
+#root .duo-app header.myage-header-blue {
+  background: #1B9BFF !important;
+  background-color: #1B9BFF !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+#root .duo-app header.myage-header-blue .myage-brand,
+#root .duo-app header.myage-header-blue .myage-brand span {
+  color: #FFFFFF !important;
+}
+#root .duo-app header.myage-header-blue .myage-icon-btn {
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
 }
 
-/* Clean My-Age blue buttons */
-.duo-app .btn-primary,
-.duo-app .btn-amber,
-.duo-app .btn-sky,
-.duo-app .btn-violet {
-  background: #168AFF !important;
+/* Full-Bleed Blue Top Hero (My Age style) */
+#root .duo-app .myage-hero {
+  margin: -16px -16px 0 -16px !important;
+  padding: 18px 16px 46px 16px !important;
+  background: linear-gradient(180deg, #1B9BFF 0%, #0E84FF 58%, #0066EB 100%) !important;
+  border-radius: 0 0 28px 28px !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  box-shadow: 0 10px 28px rgba(0, 114, 245, 0.24) !important;
+}
+#root .duo-app .myage-hero * {
+  color: #FFFFFF !important;
+}
+#root .duo-app .myage-hero .myage-muted {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+#root .duo-app .myage-ring {
+  width: 204px;
+  height: 204px;
+  margin: 0 auto;
+  border-radius: 9999px;
+  border: 2.5px dashed rgba(255, 255, 255, 0.42) !important;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 70%) !important;
+  box-shadow: inset 0 0 24px rgba(255, 255, 255, 0.12), 0 8px 24px rgba(0, 62, 160, 0.18) !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 14px;
+}
+#root .duo-app .myage-stats {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border-radius: 18px !important;
+  padding: 10px 8px;
+  text-align: center;
+}
+
+/* Crisp Overlapping White Cards */
+#root .duo-app .myage-card,
+#root .duo-app .card,
+#root .duo-app .duo-card {
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
   background-image: none !important;
+  border: 1px solid #EAEFF6 !important;
+  border-bottom: 1px solid #EAEFF6 !important;
+  border-radius: 22px !important;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05) !important;
+}
+
+/* Rich Blue Primary Buttons */
+#root .duo-app .myage-btn-blue,
+#root .duo-app .btn-primary,
+#root .duo-app .btn-amber,
+#root .duo-app .btn-sky,
+#root .duo-app .btn-violet {
+  background: linear-gradient(135deg, #1B9BFF 0%, #006CE6 100%) !important;
   color: #FFFFFF !important;
   border: none !important;
   border-radius: 16px !important;
-  box-shadow: 0 4px 14px rgba(22, 138, 255, 0.25) !important;
+  box-shadow: 0 6px 16px rgba(0, 114, 245, 0.28) !important;
   font-weight: 700 !important;
 }
-.duo-app .btn-primary:disabled,
-.duo-app .btn-amber:disabled,
-.duo-app .btn-sky:disabled,
-.duo-app .btn-violet:disabled {
-  background: #CBD5E1 !important;
+#root .duo-app .myage-btn-blue * {
   color: #FFFFFF !important;
+}
+#root .duo-app .myage-btn-blue:disabled,
+#root .duo-app .btn-primary:disabled {
+  background: #E8F2FF !important;
+  color: #0070F3 !important;
   box-shadow: none !important;
 }
-.duo-app .btn-soft {
-  background: #E8F3FF !important;
-  color: #007AFF !important;
-  border: none !important;
-  border-radius: 14px !important;
-  box-shadow: none !important;
-  font-weight: 700 !important;
+#root .duo-app .myage-btn-blue:disabled * {
+  color: #0070F3 !important;
 }
 
-/* Keep remaining green utility classes unified to My-Age Blue */
-.duo-app .bg-emerald-500,
-.duo-app .bg-emerald-600,
-.duo-app .bg-green-500,
-.duo-app .bg-\[\#58CC02\] {
-  background-color: #168AFF !important;
-  background-image: none !important;
+/* Soft Blue Pill / Secondary Buttons */
+#root .duo-app .myage-btn-soft,
+#root .duo-app .btn-soft {
+  background: #EEF6FF !important;
+  color: #0070F3 !important;
+  border: 1px solid #D6E8FF !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
 }
-.duo-app .text-emerald-600,
-.duo-app .text-emerald-700,
-.duo-app .text-emerald-500,
-.duo-app .text-\[\#46A302\],
-.duo-app .text-\[\#58CC02\] {
-  color: #168AFF !important;
+
+/* Today Check-in Circles */
+#root .duo-app .myage-day-done {
+  background: #FFFFFF !important;
+  border: 2px solid #0A84FF !important;
+  color: #0A84FF !important;
 }
-.duo-app .bg-emerald-50,
-.duo-app .bg-emerald-100,
-.duo-app .bg-\[\#E6F9D5\] {
-  background-color: #E8F3FF !important;
-  border-color: #DBEAFE !important;
+#root .duo-app .myage-day-now {
+  background: #0A84FF !important;
+  border: 2px solid #0A84FF !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px rgba(10, 132, 255, 0.35) !important;
 }
-.duo-app .bg-g-amber,
-.duo-app .bg-g-hero,
-.duo-app .bg-g-emerald {
-  background: linear-gradient(135deg, #1A9BFF 0%, #0072F5 100%) !important;
+#root .duo-app .myage-day-lock {
+  background: #F1F5F9 !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #64748B !important;
+}
+
+/* Blue TGE Card */
+#root .duo-app .myage-tge-card {
+  background: linear-gradient(135deg, #0066EB 0%, #24A0FF 100%) !important;
+  border: none !important;
+  border-radius: 22px !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 20px rgba(0, 114, 245, 0.25) !important;
+}
+#root .duo-app .myage-tge-card * {
+  color: #FFFFFF !important;
+}
+#root .duo-app .myage-tge-card .myage-tge-pill {
+  background: #FFFFFF !important;
+  color: #0066EB !important;
+}
+
+/* Clean Bottom Nav */
+#root .duo-app nav.myage-nav {
+  background: #FFFFFF !important;
+  border-top: 1px solid #EAEFF6 !important;
+  box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.05) !important;
+}
+#root .duo-app nav.myage-nav button {
+  background: transparent !important;
+  border: none !important;
+}
+#root .duo-app nav.myage-nav button.myage-nav-active,
+#root .duo-app nav.myage-nav button.myage-nav-active * {
+  color: #0A84FF !important;
+}
+#root .duo-app nav.myage-nav button.myage-nav-idle,
+#root .duo-app nav.myage-nav button.myage-nav-idle * {
+  color: #94A3B8 !important;
 }
