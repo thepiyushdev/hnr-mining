@@ -150,7 +150,7 @@ function HeroCard({ s, ses, hub, rate, open, running, done, prog, hms, onCore, o
           <p className="text-[11px] font-semibold text-emerald-300/80">HNR balance</p>
           <p className="font-display text-[36px] leading-none font-extrabold mt-1.5 tabular-nums"><BalancePts v={s.points} /></p>
         </div>
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/25 text-[11px] num">
+        <span className="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/25 text-[11px] num">
           <CircleDollarSign size={12} className="text-lime-300" />{f(s.usdt)} USDT
         </span>
       </div>
@@ -522,46 +522,35 @@ export default function MiningHome({ onState, go , onOpenTge }) {
 
       <HeroCard s={s} ses={ses} hub={hub} rate={rate} open={open} running={running} done={done} prog={prog} hms={hms}
         onCore={running ? undefined : done ? claimCore : startCore} onBoost={boost} boostBusy={!!busy.boost} />
-
-      {hub?.starter?.show && <StarterQuest q={hub.starter} onStep={onStep} />}
       {hub?.checkin && <StreakStrip ck={hub.checkin} cash={hub.config?.day7_cash ?? 20} busy={!!busy.streak} onClaim={claimStreak} />}
       
       <></>
 
-      {/* Telemetry & session boosts (unchanged behaviour) */}
-      <div className="grid grid-cols-2 gap-3">
-        <div className="card p-3.5 flex flex-col gap-2.5">
-          <div className="flex justify-between items-start"><span className="w-10 h-10 rounded-xl overflow-hidden shrink-0 border-2 border-[#E5E5E5] bg-white block"><img src="/ui/icon_hashrate.webp" alt="" loading="lazy" decoding="async" className="w-full h-full object-cover scale-[1.08]" /></span><Pill c={running ? 'green' : 'slate'}>{running ? 'Live' : 'Idle'}</Pill></div>
-          <div><p className="lbl">Hash rate</p><p className="num text-xl font-bold mt-0.5">{t2(rate)}<span className="text-[10px] text-slate-400 font-medium"> /hr</span></p></div>
-          <p className="text-[10px] text-slate-400 mt-auto">Base {f(s.rate)} · Machines +{s.machine_boost}%</p>
-        </div>
-        <div className="card p-3.5 flex flex-col gap-2.5">
-          <div className="flex justify-between items-start"><span className="w-10 h-10 rounded-xl overflow-hidden shrink-0 border-2 border-[#E5E5E5] bg-white block"><img src="/ui/icon_coin.webp" alt="" loading="lazy" decoding="async" className="w-full h-full object-cover scale-[1.08]" /></span><Pill c={done ? 'amber' : running ? 'green' : 'slate'}>{done ? 'Ready' : running ? 'Mining' : 'Idle'}</Pill></div>
-          <div><p className="lbl">Session mined</p><LiveMined session={ses} rate={rate} /></div>
-          <button disabled={!done} onClick={claimCore} className="btn-amber w-full !py-2 mt-auto">Claim</button>
-        </div>
-        <div className="card p-3.5 flex flex-col gap-2.5">
-          <div className="flex justify-between items-start"><img src="/ui/icon_boost.webp" alt="" loading="lazy" decoding="async" className="w-9 h-9 rounded-xl object-cover shrink-0 border-2 border-[#E5E5E5]" /><Pill c="sky"><span className="num">{open ? ses.time_boosts : 0}/2</span> used</Pill></div>
-          <div><p className="lbl">Time boost</p><p className="font-display text-[15px] font-bold mt-0.5">−30 minutes</p></div>
-          <button disabled={!running || ses.time_boosts >= 2} onClick={act('time_boost')} className="btn-sky w-full !py-2 mt-auto">Watch ad</button>
-        </div>
-        <div className="card p-3.5 flex flex-col gap-2.5">
-          <div className="flex justify-between items-start"><img src="/ui/icon_boost.webp" alt="" loading="lazy" decoding="async" className="w-9 h-9 rounded-xl object-cover shrink-0 border-2 border-[#E5E5E5]" /><Pill c={open && ses.boost_pct > 0 ? 'green' : 'slate'}>{open && ses.boost_pct > 0 ? 'Active' : 'Off'}</Pill></div>
-          <div><p className="lbl">Coin boost</p><p className="font-display text-[15px] font-bold mt-0.5">+25% rate</p></div>
-          <button disabled={!running || ses.boost_pct > 0} onClick={act('coin_boost')} className="btn-violet w-full !py-2 mt-auto">{running && ses.boost_pct > 0 ? 'Boosted' : 'Watch ad'}</button>
-        </div>
+      <div className="grid grid-cols-2 gap-2.5">
+        <button disabled={!running || ses.time_boosts >= 2} onClick={act('time_boost')} className="card p-3 flex items-center justify-between text-left active:scale-[0.98] transition disabled:opacity-50">
+          <div>
+            <p className="text-[11px] font-semibold text-slate-500">Time Boost ({open ? ses.time_boosts : 0}/2)</p>
+            <p className="text-[13px] font-bold text-slate-900">−30m · Watch Ad</p>
+          </div>
+          <Timer size={16} className="text-[#007AFF] shrink-0" />
+        </button>
+        <button disabled={!running || ses.boost_pct > 0} onClick={act('coin_boost')} className="card p-3 flex items-center justify-between text-left active:scale-[0.98] transition disabled:opacity-50">
+          <div>
+            <p className="text-[11px] font-semibold text-slate-500">Rate Boost</p>
+            <p className="text-[13px] font-bold text-slate-900">{running && ses.boost_pct > 0 ? '+25% Active' : '+25% · Watch Ad'}</p>
+          </div>
+          <Coins size={16} className="text-[#007AFF] shrink-0" />
+        </button>
       </div>
-
-      <EligibilityStrip go={go} refreshKey={s.points} />
       <button type="button" onClick={onOpenTge} className="w-full card p-3.5 flex items-center justify-between gap-3 text-left active:scale-[0.99] transition">
         <div className="flex items-center gap-3 min-w-0">
-          <span className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 grid place-items-center shrink-0"><Trophy size={18} /></span>
+          <span className="w-10 h-10 rounded-xl bg-[#EFF6FF] border border-[#DBEAFE] text-[#007AFF] grid place-items-center shrink-0"><Trophy size={18} /></span>
           <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Target TGE &amp; Listing</p>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#007AFF]">Target TGE &amp; Listing</p>
             <p className="text-sm font-extrabold text-slate-900 truncate">March 23, 2027 · CEX &amp; DEX</p>
           </div>
         </div>
-        <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold shrink-0">Countdown →</span>
+        <span className="px-2.5 py-1 rounded-full bg-[#EFF6FF] text-[#007AFF] text-[11px] font-bold shrink-0">Countdown →</span>
       </button>
 
           </div>

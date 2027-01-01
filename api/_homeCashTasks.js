@@ -81,7 +81,7 @@ export async function handleHomeCashTasks({ action, body, tgId, db, res }) {
         completed_count: completedSlots.length,
         completed_slots: completedSlots,
         done_fingerprints: doneFingerprints,
-        offer_points: Number(uRow.offer_points || 0),
+        offer_points: Number(uRow.points || 0),
       });
     }
 
@@ -331,7 +331,7 @@ export async function handleHomeCashTasks({ action, body, tgId, db, res }) {
         return res.status(400).json({ ok: false, already: true, error: 'Already credited!' });
       }
 
-      const reward = Number(row.reward || REWARD_CASH);
+      const reward = REWARD_CASH;
       const txId = `home_task_${today}_s${slot}_${tgId}`;
       const nextBal = await creditCashCoins(db, tgId, uRow.id, Number(uRow.offer_points || 0), reward, txId);
 

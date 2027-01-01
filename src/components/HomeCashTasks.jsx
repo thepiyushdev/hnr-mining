@@ -14,7 +14,7 @@ import {
 import { toast } from './ui.jsx';
 
 const DAILY_LIMIT = 10;
-const REWARD_CASH = 10;
+const REWARD_CASH = 300;
 const MIN_STAY_SEC = 30;
 const ADSGRAM_TASK_BLOCK_ID = 'task-64355';
 
@@ -204,7 +204,7 @@ export default function HomeCashTasks({ onGoCash }) {
         setDuplicateAdVisible(true);
         const msg = 'You already completed this Tads task before! Tap Reload or Switch to AdsGram.';
         setStatusMsg({ type: 'warn', text: msg });
-        toast('warn', 'Already Done Before', 'Load a different task for +10 HNR.');
+        toast('warn', 'Already Done Before', 'Load a different task for +300 HNR.');
         return;
       }
 
@@ -287,16 +287,16 @@ export default function HomeCashTasks({ onGoCash }) {
           setDuplicateAdVisible(false);
           setStatusMsg({
             type: 'ok',
-            text: `Task #${slot} verified! +${REWARD_CASH} HNR added to Wallet Wallet.`,
+            text: `Task #${slot} verified! +${REWARD_CASH} HNR added to HNR Balance.`,
           });
-          toast('success', `+${REWARD_CASH} HNR!`, `Cash Wallet: ${j.offer_points ?? ''} Coins`);
+          toast('success', `+${REWARD_CASH} HNR!`, `HNR Balance: ${j.offer_points ?? ''} HNR`);
           resetTadsAttempt();
           remountWidget();
         } else if (j?.too_early) {
           const rem = Number(j.remaining || Math.max(1, MIN_STAY_SEC - elapsedSec));
           a.completing = false;
           setTadsTimer({ slot, remaining: rem, ready: false });
-          setStatusMsg({ type: 'info', text: j.error || `Wait ${rem}s more, then tap Claim +10.` });
+          setStatusMsg({ type: 'info', text: j.error || `Wait ${rem}s more, then tap Claim +300.` });
         } else {
           setStatusMsg({ type: 'warn', text: j?.error || 'Task not verified. Open a new task and stay 30s.' });
           if (j?.duplicate && a.fp) {
@@ -309,7 +309,7 @@ export default function HomeCashTasks({ onGoCash }) {
         }
       } catch {
         a.completing = false;
-        setStatusMsg({ type: 'warn', text: 'Network error — tap Claim +10 again.' });
+        setStatusMsg({ type: 'warn', text: 'Network error — tap Claim +300 again.' });
       } finally {
         setCrediting(false);
       }
@@ -336,9 +336,9 @@ export default function HomeCashTasks({ onGoCash }) {
           if (typeof j.offer_points === 'number') setCashBal(j.offer_points);
           setStatusMsg({
             type: 'ok',
-            text: `Task #${slot} verified! +${REWARD_CASH} HNR added to Wallet Wallet.`,
+            text: `Task #${slot} verified! +${REWARD_CASH} HNR added to HNR Balance.`,
           });
-          toast('success', `+${REWARD_CASH} HNR!`, `Cash Wallet: ${j.offer_points ?? ''} Coins`);
+          toast('success', `+${REWARD_CASH} HNR!`, `HNR Balance: ${j.offer_points ?? ''} HNR`);
           remountWidget();
         } else {
           setStatusMsg({ type: 'warn', text: j?.error || 'Could not credit task. Try again.' });
@@ -540,16 +540,16 @@ export default function HomeCashTasks({ onGoCash }) {
         <div className="flex items-center justify-between gap-2">
           <div>
             <p className="flex items-center gap-1.5 text-[13px] font-black text-[#2B2B2B]">
-              <Zap size={15} className="text-[#58CC02]" /> Daily Partner Tasks
-              <span className="px-2 py-0.5 rounded-full bg-[#E6F9D5] border border-[#BCEE8E] text-[10.5px] font-black text-[#46A302] num">
+              <Zap size={15} className="text-[#007AFF]" /> Daily Partner Tasks
+              <span className="px-2 py-0.5 rounded-full bg-[#EFF6FF] border border-[#DBEAFE] text-[10.5px] font-black text-[#0062CC] num">
                 {doneCount}/{DAILY_LIMIT}
               </span>
             </p>
             <p className="text-[11px] font-bold text-[#666666] mt-0.5">
-              Today: <b className="text-[#46A302] num">+{earnedToday}</b>
+              Today: <b className="text-[#0062CC] num">+{earnedToday}</b>
               {cashBal !== null && (
                 <>
-                  {' '}· Cash Wallet: <b className="text-[#1CB0F6] num">{cashBal} Coins</b>
+                  {' '}· HNR Balance: <b className="text-[#007AFF] num">{cashBal} HNR</b>
                 </>
               )}
             </p>
@@ -558,7 +558,7 @@ export default function HomeCashTasks({ onGoCash }) {
             <button
               type="button"
               onClick={onGoCash}
-              className="px-2.5 py-1.5 rounded-xl bg-[#F3FCEE] border border-[#CBEFA9] text-[#46A302] text-[11px] font-black inline-flex items-center gap-1 shrink-0 active:scale-95 transition"
+              className="px-2.5 py-1.5 rounded-xl bg-[#F3FCEE] border border-[#CBEFA9] text-[#0062CC] text-[11px] font-black inline-flex items-center gap-1 shrink-0 active:scale-95 transition"
             >
               Vault <ArrowRight size={12} />
             </button>
@@ -566,7 +566,7 @@ export default function HomeCashTasks({ onGoCash }) {
         </div>
 
         {/* 10-Slot Progress Strip */}
-        <div className="grid grid-cols-10 gap-1">
+        <div className="hidden">
           {Array.from({ length: DAILY_LIMIT }, (_, i) => {
             const slot = i + 1;
             const done = doneSet.has(slot);
@@ -576,7 +576,7 @@ export default function HomeCashTasks({ onGoCash }) {
                 key={slot}
                 className={`h-6 rounded-lg grid place-items-center text-[10px] font-black num border transition ${
                   done
-                    ? 'bg-[#58CC02] border-[#46A302] text-white'
+                    ? 'bg-[#007AFF] border-[#0062CC] text-white'
                     : active
                     ? 'bg-[#FFF3D6] border-[#FF9600] text-[#B86800]'
                     : 'bg-[#F5F5F5] border-[#E5E5E5] text-[#999999]'
@@ -594,11 +594,11 @@ export default function HomeCashTasks({ onGoCash }) {
           <p className="text-[11px] font-bold text-[#6B4E16] leading-snug">
             {activeProvider === 'adsgram' ? (
               <>
-                Tap <b>Open</b> on the task below, complete it, then return &amp; tap <b>Claim</b> for instant <b>+10 HNR</b> in your Wallet Wallet.
+                Tap <b>Open</b> on the task below, complete it, then return &amp; tap <b>Claim</b> for instant <b>+300 HNR</b> in your HNR Balance.
               </>
             ) : (
               <>
-                Open a <b>new Tads task</b>, stay <b>30 seconds</b>, then return to auto-credit <b>+10 HNR</b> into your Wallet Wallet.
+                Open a <b>new Tads task</b>, stay <b>30 seconds</b>, then return to auto-credit <b>+300 HNR</b> into your HNR Balance.
               </>
             )}
           </p>
@@ -606,7 +606,7 @@ export default function HomeCashTasks({ onGoCash }) {
 
         {/* Active Timer ONLY for verified Tads clicks */}
         {tadsTimer && activeProvider === 'tads' && !allDone && (
-          <div className="rounded-xl bg-[#EEF9E5] border-2 border-[#58CC02] p-3 flex items-center justify-between gap-2">
+          <div className="rounded-xl bg-[#EEF9E5] border-2 border-[#007AFF] p-3 flex items-center justify-between gap-2">
             <div className="min-w-0">
               <p className="text-[12px] font-black text-[#2B5E00]">
                 {tadsTimer.ready
@@ -615,7 +615,7 @@ export default function HomeCashTasks({ onGoCash }) {
               </p>
               <p className="text-[10.5px] font-bold text-[#4B6B2E]">
                 {tadsTimer.ready
-                  ? 'Tap Claim to add +10 HNR to Cash Wallet'
+                  ? 'Tap Claim to add +300 HNR to HNR Balance'
                   : 'Keep the opened task open until 0s'}
               </p>
             </div>
@@ -625,11 +625,11 @@ export default function HomeCashTasks({ onGoCash }) {
               onClick={() => completeTadsAttempt(tadsTimer.slot)}
               className="px-3 py-2 rounded-xl text-[11.5px] font-black shrink-0 transition"
               style={{
-                background: tadsTimer.ready ? '#58CC02' : '#D1D5DB',
+                background: tadsTimer.ready ? '#007AFF' : '#D1D5DB',
                 color: tadsTimer.ready ? '#FFFFFF' : '#4B5563',
               }}
             >
-              {crediting ? 'Adding…' : tadsTimer.ready ? 'Claim +10' : `${tadsTimer.remaining}s`}
+              {crediting ? 'Adding…' : tadsTimer.ready ? 'Claim +300' : `${tadsTimer.remaining}s`}
             </button>
           </div>
         )}
@@ -657,7 +657,7 @@ export default function HomeCashTasks({ onGoCash }) {
               statusMsg.type === 'warn'
                 ? 'bg-[#FFF2F2] border-[#FECACA] text-[#B91C1C]'
                 : statusMsg.type === 'ok'
-                ? 'bg-[#E6F9D5] border-[#BCEE8E] text-[#357A00]'
+                ? 'bg-[#EFF6FF] border-[#DBEAFE] text-[#357A00]'
                 : 'bg-[#EEF8FF] border-[#BAE6FD] text-[#0369A1]'
             }`}
           >
@@ -678,12 +678,12 @@ export default function HomeCashTasks({ onGoCash }) {
             Loading daily tasks…
           </div>
         ) : allDone ? (
-          <div className="rounded-2xl bg-[#F3FCEE] border border-[#BCEE8E] p-4 text-center space-y-1">
-            <p className="text-[14px] font-black text-[#46A302]">
+          <div className="rounded-2xl bg-[#F3FCEE] border border-[#DBEAFE] p-4 text-center space-y-1">
+            <p className="text-[14px] font-black text-[#0062CC]">
               All 10/10 Daily Tasks Completed!
             </p>
             <p className="text-[11.5px] font-bold text-[#555555]">
-              +100 HNR credited to your Wallet Wallet today. Come back after 12:00 AM IST!
+              +100 HNR credited to your HNR Balance today. Come back after 12:00 AM IST!
             </p>
           </div>
         ) : (
@@ -705,7 +705,7 @@ export default function HomeCashTasks({ onGoCash }) {
                   type="button"
                   disabled={crediting || reloading}
                   onClick={handleSwitch}
-                  className="text-[10.5px] font-black text-[#1CB0F6] whitespace-nowrap"
+                  className="text-[10.5px] font-black text-[#007AFF] whitespace-nowrap"
                 >
                   {activeProvider === 'tads' ? 'Use AdsGram' : 'Use Tads'}
                 </button>
@@ -714,7 +714,7 @@ export default function HomeCashTasks({ onGoCash }) {
 
             {reloading ? (
               <div className="py-5 flex items-center justify-center gap-2 text-[12px] font-bold text-[#777777]">
-                <Loader2 size={15} className="animate-spin text-[#58CC02]" /> Loading fresh task…
+                <Loader2 size={15} className="animate-spin text-[#007AFF]" /> Loading fresh task…
               </div>
             ) : activeProvider === 'tads' ? (
               tadsFailed ? (
@@ -743,7 +743,7 @@ export default function HomeCashTasks({ onGoCash }) {
                 <div className="min-h-[72px] relative">
                   {tadsLoading && (
                     <div className="py-4 flex items-center justify-center gap-2 text-[11.5px] font-bold text-[#888888]">
-                      <Loader2 size={14} className="animate-spin text-[#58CC02]" /> Loading Tads ad…
+                      <Loader2 size={14} className="animate-spin text-[#007AFF]" /> Loading Tads ad…
                     </div>
                   )}
                   <div id="tads-container-13904" />
@@ -787,12 +787,12 @@ export default function HomeCashTasks({ onGoCash }) {
                   data-block-id={ADSGRAM_TASK_BLOCK_ID}
                   class="block w-full text-[#2B2B2B]"
                 >
-                  <span slot="reward" className="text-[11px] font-black text-[#46A302]">
+                  <span slot="reward" className="text-[11px] font-black text-[#0062CC]">
                     +{REWARD_CASH} HNR
                   </span>
                   <div
                     slot="button"
-                    className="px-3 py-1.5 rounded-xl bg-[#58CC02] text-white text-[11.5px] font-black text-center"
+                    className="px-3 py-1.5 rounded-xl bg-[#007AFF] text-white text-[11.5px] font-black text-center"
                   >
                     Open
                   </div>
@@ -804,7 +804,7 @@ export default function HomeCashTasks({ onGoCash }) {
                   </div>
                   <div
                     slot="done"
-                    className="px-3 py-1.5 rounded-xl bg-[#E6F9D5] text-[#46A302] text-[11.5px] font-black text-center"
+                    className="px-3 py-1.5 rounded-xl bg-[#EFF6FF] text-[#0062CC] text-[11.5px] font-black text-center"
                   >
                     Done
                   </div>

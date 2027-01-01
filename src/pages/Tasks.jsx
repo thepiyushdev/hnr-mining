@@ -304,7 +304,7 @@ export default function Tasks({ goTab }) {
             <circle cx="28" cy="28" r={CR} stroke="#E8EDEC" strokeWidth="5" />
             <circle cx="28" cy="28" r={CR} stroke="url(#qg)" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${(CC * pct) / 100} ${CC}`} style={{ transition: 'stroke-dasharray .6s ease' }} />
           </svg>
-          <img src="/ui/icon_trophy.webp" alt="" className="absolute inset-0 m-auto w-7 h-7 rounded-lg object-cover scale-[1.08]" />
+          1
         </div>
         <div className="flex-1 min-w-0">
           <p className="lbl">Quests completed</p>
@@ -319,7 +319,7 @@ export default function Tasks({ goTab }) {
       </div>
 
       {/* 7-day check-in */}
-      <div className="card p-4 space-y-4">
+      <div className="hidden card p-4 space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <img src="/ui/icon_streak.webp" alt="" className="w-10 h-10 rounded-xl object-cover border-2 border-[#E5E5E5] shrink-0" />
@@ -421,7 +421,7 @@ export default function Tasks({ goTab }) {
               <div key={u.rank} className={`relative px-3.5 py-3 flex items-center gap-3 ${u.is_me ? 'bg-emerald-50/70' : ''}`}>
                 {u.is_me && <span className="absolute inset-y-0 left-0 w-1 bg-emerald-500" />}
                 <span className={`w-8 h-8 rounded-xl grid place-items-center num text-xs font-bold shrink-0 ${u.rank <= 3 ? 'hnr-rank-glow ' : ''}${u.rank === 1 ? 'bg-g-amber text-white shadow-glow-amber' : u.rank === 2 ? 'bg-gradient-to-br from-slate-300 to-slate-500 text-white' : u.rank === 3 ? 'bg-gradient-to-br from-orange-300 to-amber-700 text-white' : 'bg-slate-100 text-slate-500'}`}>
-                  {u.rank === 1 ? <img src="/ui/icon_trophy.webp" alt="#1" className="w-full h-full rounded-xl object-cover scale-[1.08]" /> : u.rank}
+                  {u.rank === 1 ? 1 : u.rank}
                 </span>
                 <div className="flex-1 min-w-0">
                   <p className="text-[13px] font-semibold truncate">

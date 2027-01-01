@@ -1,3 +1,4 @@
+import './clean-blue.css';
 import TgeModal from './components/TgeModal.jsx';
 import { Suspense, lazy, useEffect, useState } from 'react';
 import {
@@ -181,44 +182,34 @@ export default function App() {
       <div className="relative z-10 max-w-md mx-auto min-h-screen pb-28">
         {O}
 
-        <header className="sticky top-0 z-30 bg-white border-b-2 border-[#E5E5E5]">
+        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80">
           <div className="flex items-center justify-between px-4 py-2.5">
             <span className="flex items-center gap-2.5">
-              <img
-                src="/ui/logo.webp"
-                alt="HanuraCoin"
-                width="36"
-                height="36"
-                fetchPriority="high"
-                className="w-9 h-9 rounded-xl object-cover border-2 border-[#E5E5E5] bg-white"
-              />
-              <span className="text-[19px] font-black tracking-tight text-[#2B2B2B]">
-                Hanura<span className="text-[#58CC02]">Coin</span>
+              <span className="w-8 h-8 rounded-xl bg-[#007AFF] text-white font-black text-sm grid place-items-center shadow-sm">H</span>
+              <span className="text-[17px] font-extrabold tracking-tight text-slate-900">
+                Hanura<span className="text-[#007AFF]">Coin</span>
               </span>
             </span>
 
             <span className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-xl bg-[#FFF3D6] border-2 border-[#FFD984] px-2 py-0.5 text-[12px] font-black text-[#C47100]">
-                <img src="/ui/icon_streak.webp" alt="" width="20" height="20" className="w-5 h-5 rounded-md object-cover" />
-                S<span className="num">{st?.stage ?? 0}</span>
+              <span className="inline-flex items-center rounded-full bg-[#EFF6FF] border border-[#DBEAFE] px-2.5 py-1 text-[11px] font-bold text-[#007AFF]">
+                Stage <span className="num ml-1">{st?.stage ?? 0}</span>
               </span>
 
               <button
                 onClick={toggleAll}
                 aria-label={muted ? 'Unmute' : 'Mute'}
-                className={`w-9 h-9 rounded-xl border-2 grid place-items-center active:translate-y-[2px] transition ${
-                  muted ? 'bg-[#F7F7F7] border-[#E5E5E5] text-[#8E8E8E]' : 'bg-[#E6F9D5] border-[#BCEE8E] text-[#46A302]'
-                }`}
+                className="w-8 h-8 rounded-full bg-slate-100 text-slate-600 grid place-items-center active:scale-95 transition"
               >
-                {muted ? <VolumeX size={16} strokeWidth={2.6} /> : <Volume2 size={16} strokeWidth={2.6} />}
+                {muted ? <VolumeX size={15} strokeWidth={2.3} /> : <Volume2 size={15} strokeWidth={2.3} />}
               </button>
 
               <button
                 onClick={() => setProf(true)}
                 aria-label="Profile"
-                className="w-9 h-9 rounded-full bg-[#E6F9D5] border-2 border-[#58CC02] text-[#46A302] grid place-items-center overflow-hidden active:scale-95 transition"
+                className="w-8 h-8 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#007AFF] grid place-items-center overflow-hidden active:scale-95 transition"
               >
-                {u?.photo_url ? <img src={u.photo_url} alt="" loading="lazy" className="w-full h-full object-cover" /> : <User size={16} strokeWidth={2.6} />}
+                {u?.photo_url ? <img src={u.photo_url} alt="" loading="lazy" className="w-full h-full object-cover" /> : <User size={15} strokeWidth={2.3} />}
               </button>
             </span>
           </div>
@@ -253,7 +244,7 @@ export default function App() {
 
         <nav
           aria-label="Main"
-          className="fixed bottom-0 inset-x-0 max-w-md mx-auto z-30 grid grid-cols-4 gap-1 px-2 pt-2 pb-[max(env(safe-area-inset-bottom),10px)] bg-white border-t-2 border-[#E5E5E5]"
+          className="fixed bottom-0 inset-x-0 max-w-md mx-auto z-30 grid grid-cols-4 gap-1 px-2 pt-2 pb-[max(env(safe-area-inset-bottom),10px)] bg-white/95 backdrop-blur border-t border-slate-200/80"
         >
           {NAV.map(([n, I]) => {
             const a = navKey === n;
@@ -262,12 +253,12 @@ export default function App() {
                 key={n}
                 onClick={() => openTab(n)}
                 aria-current={a ? 'page' : undefined}
-                className={`min-h-[52px] py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 transition active:scale-95 border-2 ${
-                  a ? 'bg-[#E6F9D5] border-[#58CC02] text-[#46A302]' : 'bg-transparent border-transparent text-[#8E8E8E]'
+                className={`min-h-[48px] py-1 rounded-xl flex flex-col items-center justify-center gap-0.5 transition active:scale-95 ${
+                  a ? 'text-[#007AFF]' : 'text-slate-400'
                 }`}
               >
-                <I size={21} strokeWidth={a ? 2.8 : 2.3} />
-                <span className="text-[10px] font-black uppercase tracking-wide">{n === 'Refer' ? 'Friends' : n}</span>
+                <I size={21} strokeWidth={a ? 2.5 : 2} />
+                <span className="text-[10px] font-bold tracking-wide">{n === 'Refer' ? 'Friends' : n}</span>
               </button>
             );
           })}
