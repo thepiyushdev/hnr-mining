@@ -1,49 +1,39 @@
 
-/* Clean Minimal Blue & White Theme (My Age inspired) */
 html, body, #root, .duo-app {
-  background: #F4F6FA !important;
-  color: #0F172A !important;
+  background: #F2F4F7 !important;
+  color: #111827 !important;
   font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif !important;
 }
 
-/* Remove cartoon /ui/*.webp images & decorative bars */
-.duo-app img[src^="/ui/"] {
-  display: none !important;
-}
 .duo-app header::before,
-.duo-app header::after {
-  display: none !important;
-}
-
-/* Flat crisp white cards */
-.duo-app .card,
-.duo-app .duo-card {
-  background: #FFFFFF !important;
-  border: 1px solid #E5EAF2 !important;
-  border-bottom: 1px solid #E5EAF2 !important;
-  border-radius: 18px !important;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
-  background-image: none !important;
-}
+.duo-app header::after,
 .duo-app .card::before,
 .duo-app .card::after {
   display: none !important;
 }
 
-/* Unified vibrant blue primary buttons */
+/* Crisp flat white My-Age cards */
+.duo-app .card,
+.duo-app .duo-card {
+  background: #FFFFFF !important;
+  border: none !important;
+  border-radius: 20px !important;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05) !important;
+  background-image: none !important;
+}
+
+/* Clean My-Age blue buttons */
 .duo-app .btn-primary,
 .duo-app .btn-amber,
 .duo-app .btn-sky,
 .duo-app .btn-violet {
-  background: #007AFF !important;
+  background: #168AFF !important;
   background-image: none !important;
   color: #FFFFFF !important;
   border: none !important;
-  border-bottom: none !important;
-  border-radius: 14px !important;
-  box-shadow: 0 4px 12px rgba(0, 122, 255, 0.22) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 4px 14px rgba(22, 138, 255, 0.25) !important;
   font-weight: 700 !important;
-  letter-spacing: 0.01em !important;
 }
 .duo-app .btn-primary:disabled,
 .duo-app .btn-amber:disabled,
@@ -52,55 +42,39 @@ html, body, #root, .duo-app {
   background: #CBD5E1 !important;
   color: #FFFFFF !important;
   box-shadow: none !important;
-  opacity: 0.85 !important;
 }
 .duo-app .btn-soft {
-  background: #EFF6FF !important;
+  background: #E8F3FF !important;
   color: #007AFF !important;
-  border: 1px solid #DBEAFE !important;
-  border-radius: 12px !important;
+  border: none !important;
+  border-radius: 14px !important;
   box-shadow: none !important;
+  font-weight: 700 !important;
 }
 
-/* Override Duolingo green utility colors cleanly to Blue */
-.duo-app [class*="58CC02"],
-.duo-app [class*="46A302"],
+/* Keep remaining green utility classes unified to My-Age Blue */
 .duo-app .bg-emerald-500,
 .duo-app .bg-emerald-600,
 .duo-app .bg-green-500,
-.duo-app .bg-lime-500 {
-  border-color: #007AFF !important;
-}
-.duo-app .bg-\[\#58CC02\],
-.duo-app .bg-emerald-500,
-.duo-app .bg-emerald-600,
-.duo-app .bg-green-500 {
-  background-color: #007AFF !important;
+.duo-app .bg-\[\#58CC02\] {
+  background-color: #168AFF !important;
   background-image: none !important;
 }
-.duo-app .bg-\[\#E6F9D5\],
-.duo-app .bg-emerald-50,
-.duo-app .bg-emerald-100,
-.duo-app .bg-green-50 {
-  background-color: #EFF6FF !important;
-  border-color: #DBEAFE !important;
-}
-.duo-app .text-\[\#58CC02\],
-.duo-app .text-\[\#46A302\],
-.duo-app .text-emerald-500,
 .duo-app .text-emerald-600,
 .duo-app .text-emerald-700,
-.duo-app .text-green-600 {
-  color: #007AFF !important;
+.duo-app .text-emerald-500,
+.duo-app .text-\[\#46A302\],
+.duo-app .text-\[\#58CC02\] {
+  color: #168AFF !important;
 }
-.duo-app .border-\[\#BCEE8E\],
-.duo-app .border-\[\#D7F5B8\],
-.duo-app .border-emerald-200,
-.duo-app .border-emerald-300 {
+.duo-app .bg-emerald-50,
+.duo-app .bg-emerald-100,
+.duo-app .bg-\[\#E6F9D5\] {
+  background-color: #E8F3FF !important;
   border-color: #DBEAFE !important;
 }
 .duo-app .bg-g-amber,
 .duo-app .bg-g-hero,
 .duo-app .bg-g-emerald {
-  background: linear-gradient(135deg, #007AFF 0%, #2563EB 100%) !important;
+  background: linear-gradient(135deg, #1A9BFF 0%, #0072F5 100%) !important;
 }

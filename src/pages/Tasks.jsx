@@ -293,98 +293,11 @@ export default function Tasks({ goTab }) {
   };
 
   return (
-    <div className="p-4 space-y-5 pb-24">
+    <div className="p-4 space-y-4 pb-24">
       {AdModal}
       <HomeCashTasks onGoCash={() => goTab?.('Wallet')} />
 
-      {/* Quest summary */}
-      <div className="card p-4 flex items-center gap-4">
-        <div className="relative w-14 h-14 shrink-0">
-          <svg viewBox="0 0 56 56" className="w-full h-full -rotate-90" fill="none"><defs><linearGradient id="qg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#10B981"/><stop offset="1" stopColor="#8B5CF6"/></linearGradient></defs>
-            <circle cx="28" cy="28" r={CR} stroke="#E8EDEC" strokeWidth="5" />
-            <circle cx="28" cy="28" r={CR} stroke="url(#qg)" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${(CC * pct) / 100} ${CC}`} style={{ transition: 'stroke-dasharray .6s ease' }} />
-          </svg>
-          1
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="lbl">Quests completed</p>
-          <p className="num text-2xl font-bold leading-tight mt-0.5">{nDone}<span className="text-sm font-medium text-slate-400"> / {tasks.length}</span></p>
-          <p className="text-[10px] text-slate-400 mt-0.5">{pct}% · resets 00:00 UTC</p>
-        </div>
-        <div className="text-right">
-          <p className="lbl">Unclaimed pool</p>
-          <p className="num text-xl font-bold text-emerald-600 mt-0.5">+{f(avail)}</p>
-          <p className="text-[10px] font-semibold text-slate-400">HNR</p>
-        </div>
-      </div>
-
-      {/* 7-day check-in */}
-      <div className="hidden card p-4 space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <img src="/ui/icon_streak.webp" alt="" className="w-10 h-10 rounded-xl object-cover border-2 border-[#E5E5E5] shrink-0" />
-            <div>
-              <h2 className="text-sm leading-none">7-Day Check-in</h2>
-              <p className="text-[11px] text-slate-500 mt-1">Earn up to <span className="num font-semibold">{f(weekly)}</span> HNR weekly</p>
-            </div>
-          </div>
-          <Pill c="amber"><span className="num">Day {checkin.streak}/7</span></Pill>
-        </div>
-
-        <div className="grid grid-cols-7 gap-1.5">
-          {STREAK_REWARDS.map((pts, idx) => {
-            const day = idx + 1;
-            const past = day <= checkin.streak && (checkin.claimed_today || day < checkin.next_day);
-            const current = !checkin.claimed_today && day === checkin.next_day;
-            const isFinal = day === 7;
-            return (
-              <div key={day} className={`relative rounded-xl pt-2 pb-2.5 text-center border transition ${
-                past ? 'bg-g-emerald border-emerald-500 text-white shadow-glow-emerald'
-                : current ? 'bg-white border-violet-500 text-violet-700 ring-4 ring-violet-500/[0.15] -translate-y-1 shadow-glow-violet animate-bump'
-                : isFinal ? 'bg-amber-50 border-amber-300 text-amber-700'
-                : 'bg-slate-50 border-slate-200 text-slate-500'}`}>
-                {isFinal && <Crown size={9} className="absolute top-1 right-1 opacity-70" />}
-                <p className="text-[9px] uppercase font-semibold tracking-wider opacity-75">D{day}</p>
-                <div className="h-4 grid place-items-center mt-1">
-                  {past ? <Check size={13} strokeWidth={2.5} /> : <span className="num text-[11px] font-bold">{pts}</span>}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {checkin.claimed_today ? (
-          <div className="inset w-full py-2.5 px-3.5 flex items-center justify-between text-xs">
-            <span className="inline-flex items-center gap-1.5 text-emerald-700 font-semibold"><CheckCircle2 size={14} /> Checked in today</span>
-            <span className="inline-flex items-center gap-1.5 text-slate-500 num text-[11px] font-medium"><Clock size={12} /> Next in {utcLeft}</span>
-          </div>
-        ) : (
-          <button disabled={claimingStreak} onClick={claimStreak} className="btn-amber w-full !py-3">
-            {claimingStreak ? 'Claiming…' : `Claim Day ${checkin.next_day} bonus (+${STREAK_REWARDS[(checkin.next_day - 1) % 7]} HNR)`}
-          </button>
-        )}
-      </div>
-
       <ProfileTasks onDone={load} />
-      <CreatorTasks onDone={load} />
-      <AdChest ad={triggerRewardedAd} onDone={load} />
-      <LuckySpin ad={triggerRewardedAd} onDone={load} />
-
-      {/* Earn Hub Shortcut */}
-      <div className="duo-banner rounded-[22px] p-4 text-white" style={{ backgroundColor: '#58CC02', border: '2px solid #58A700', boxShadow: '0 5px 0 #58A700' }}>
-        <div className="flex items-center gap-3">
-          <span className="w-12 h-12 rounded-2xl overflow-hidden border-2 border-white/60 bg-white shrink-0 block">
-            <img src="/ui/icon_usdt.webp" alt="USDT" loading="lazy" decoding="async" className="w-full h-full object-cover scale-[1.08]" />
-          </span>
-          <div className="flex-1 min-w-0">
-            <p className="text-[14.5px] font-black leading-tight text-white">Earn Real BEP-20 USDT</p>
-            <p className="text-[11.5px] font-bold duo-banner-sub mt-0.5">Offerwalls + Surveys · 2,000 HNR = $1</p>
-          </div>
-          <button type="button" onClick={() => goTab?.('Earn')} className="duo-banner-cta-white shrink-0 px-3.5 py-2 rounded-xl text-[12px] font-black active:translate-y-[2px] transition">
-            Open Hub
-          </button>
-        </div>
-      </div>
 
       {/* AdsGram sponsored partner tasks (4 blocks: 62926 - 62929) */}
       {hasVisibleSponsor && (

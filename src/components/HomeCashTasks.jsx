@@ -540,7 +540,7 @@ export default function HomeCashTasks({ onGoCash }) {
         <div className="flex items-center justify-between gap-2">
           <div>
             <p className="flex items-center gap-1.5 text-[13px] font-black text-[#2B2B2B]">
-              <Zap size={15} className="text-[#007AFF]" /> Daily Partner Tasks
+              <Zap size={15} className="text-[#168AFF]" /> Daily Partner Tasks
               <span className="px-2 py-0.5 rounded-full bg-[#EFF6FF] border border-[#DBEAFE] text-[10.5px] font-black text-[#0062CC] num">
                 {doneCount}/{DAILY_LIMIT}
               </span>
@@ -549,7 +549,7 @@ export default function HomeCashTasks({ onGoCash }) {
               Today: <b className="text-[#0062CC] num">+{earnedToday}</b>
               {cashBal !== null && (
                 <>
-                  {' '}· HNR Balance: <b className="text-[#007AFF] num">{cashBal} HNR</b>
+                  {' '}· HNR Balance: <b className="text-[#168AFF] num">{cashBal} HNR</b>
                 </>
               )}
             </p>
@@ -576,7 +576,7 @@ export default function HomeCashTasks({ onGoCash }) {
                 key={slot}
                 className={`h-6 rounded-lg grid place-items-center text-[10px] font-black num border transition ${
                   done
-                    ? 'bg-[#007AFF] border-[#0062CC] text-white'
+                    ? 'bg-[#168AFF] border-[#0062CC] text-white'
                     : active
                     ? 'bg-[#FFF3D6] border-[#FF9600] text-[#B86800]'
                     : 'bg-[#F5F5F5] border-[#E5E5E5] text-[#999999]'
@@ -606,7 +606,7 @@ export default function HomeCashTasks({ onGoCash }) {
 
         {/* Active Timer ONLY for verified Tads clicks */}
         {tadsTimer && activeProvider === 'tads' && !allDone && (
-          <div className="rounded-xl bg-[#EEF9E5] border-2 border-[#007AFF] p-3 flex items-center justify-between gap-2">
+          <div className="rounded-xl bg-[#EEF9E5] border-2 border-[#168AFF] p-3 flex items-center justify-between gap-2">
             <div className="min-w-0">
               <p className="text-[12px] font-black text-[#2B5E00]">
                 {tadsTimer.ready
@@ -625,7 +625,7 @@ export default function HomeCashTasks({ onGoCash }) {
               onClick={() => completeTadsAttempt(tadsTimer.slot)}
               className="px-3 py-2 rounded-xl text-[11.5px] font-black shrink-0 transition"
               style={{
-                background: tadsTimer.ready ? '#007AFF' : '#D1D5DB',
+                background: tadsTimer.ready ? '#168AFF' : '#D1D5DB',
                 color: tadsTimer.ready ? '#FFFFFF' : '#4B5563',
               }}
             >
@@ -705,7 +705,7 @@ export default function HomeCashTasks({ onGoCash }) {
                   type="button"
                   disabled={crediting || reloading}
                   onClick={handleSwitch}
-                  className="text-[10.5px] font-black text-[#007AFF] whitespace-nowrap"
+                  className="text-[10.5px] font-black text-[#168AFF] whitespace-nowrap"
                 >
                   {activeProvider === 'tads' ? 'Use AdsGram' : 'Use Tads'}
                 </button>
@@ -714,7 +714,7 @@ export default function HomeCashTasks({ onGoCash }) {
 
             {reloading ? (
               <div className="py-5 flex items-center justify-center gap-2 text-[12px] font-bold text-[#777777]">
-                <Loader2 size={15} className="animate-spin text-[#007AFF]" /> Loading fresh task…
+                <Loader2 size={15} className="animate-spin text-[#168AFF]" /> Loading fresh task…
               </div>
             ) : activeProvider === 'tads' ? (
               tadsFailed ? (
@@ -743,7 +743,7 @@ export default function HomeCashTasks({ onGoCash }) {
                 <div className="min-h-[72px] relative">
                   {tadsLoading && (
                     <div className="py-4 flex items-center justify-center gap-2 text-[11.5px] font-bold text-[#888888]">
-                      <Loader2 size={14} className="animate-spin text-[#007AFF]" /> Loading Tads ad…
+                      <Loader2 size={14} className="animate-spin text-[#168AFF]" /> Loading Tads ad…
                     </div>
                   )}
                   <div id="tads-container-13904" />
@@ -792,7 +792,7 @@ export default function HomeCashTasks({ onGoCash }) {
                   </span>
                   <div
                     slot="button"
-                    className="px-3 py-1.5 rounded-xl bg-[#007AFF] text-white text-[11.5px] font-black text-center"
+                    className="px-3 py-1.5 rounded-xl bg-[#168AFF] text-white text-[11.5px] font-black text-center"
                   >
                     Open
                   </div>
