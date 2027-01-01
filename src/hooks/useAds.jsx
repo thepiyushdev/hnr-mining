@@ -87,7 +87,7 @@ export function useAds() {
     <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm grid place-items-center">
       <div className="card p-8 text-center space-y-2 max-w-xs mx-4 shadow-pop">
         <p className="lbl">Sponsored</p>
-        <p className="num text-4xl font-bold text-emerald-600">{modal}s</p>
+        <p className="num text-4xl font-bold text-blue-600">{modal}s</p>
         <p className="text-xs text-slate-500">Reward unlocks after the ad...</p>
       </div>
     </div>

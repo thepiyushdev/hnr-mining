@@ -1,5 +1,5 @@
-import {useEffect,useState} from 'react';import '../engage.css';import {tg} from '../lib/tg';import {sfx} from '../lib/sound.js';
-const subs=new Set(),COL=['#10B981','#8B5CF6','#0EA5E9','#F59E0B','#F43F5E','#14B8A6','#F97316'];
+import {useEffect,useState} from 'react';import {tg} from '../lib/tg';import {sfx} from '../lib/sound.js';
+const subs=new Set(),COL=['#0066EB','#D6E8FF','#0EA5E9','#007AFF','#F43F5E','#0066EB','#007AFF'];
 export const confettiBurst=()=>{subs.forEach(s=>s(Date.now()));try{tg?.HapticFeedback?.notificationOccurred('success')}catch{}sfx.win()};
 export function ConfettiLayer(){
   const [k,setK]=useState(0);

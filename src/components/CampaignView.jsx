@@ -52,7 +52,7 @@ export default function CampaignView({ onGoMega }) {
   return (
     <div className="space-y-3.5 pb-6">
       {/* Main ₹10,000 Pool Card with 3D Trophy Banner */}
-      <div className="duo-card overflow-hidden bg-white border-2 border-[#FFD28A]">
+      <div className="duo-card overflow-hidden bg-white border-2 border-[#D6E8FF]">
         <div className="relative h-44">
           <img
             src="/ui/banner_bday_giveaway.webp"
@@ -62,7 +62,7 @@ export default function CampaignView({ onGoMega }) {
           />
           <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-transparent p-4 flex flex-col justify-between">
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FF9600] text-white text-[10px] font-black uppercase tracking-wider shadow">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#007AFF] text-white text-[10px] font-extrabold uppercase tracking-wider shadow">
                 <Trophy size={11} /> 3-Day Birthday Special
               </span>
               <button
@@ -75,13 +75,13 @@ export default function CampaignView({ onGoMega }) {
             </div>
 
             <div>
-              <h2 className="text-[30px] font-black text-white leading-none drop-shadow num">
-                ₹10,000 <span className="text-[15px] font-black text-[#FFE500]">prize pool</span>
+              <h2 className="text-[30px] font-extrabold text-white leading-none drop-shadow num">
+                ₹10,000 <span className="text-[15px] font-extrabold text-[#007AFF]">prize pool</span>
               </h2>
               <p className="text-[11.5px] font-extrabold text-white/90 mt-1">
                 Every qualified user wins · {minQ}+ Mega Offers
               </p>
-              <div className="inline-flex items-center gap-1.5 mt-2 px-2.5 py-1 rounded-lg bg-black/70 border border-white/15 text-[#FFE500] text-[11.5px] font-black num">
+              <div className="inline-flex items-center gap-1.5 mt-2 px-2.5 py-1 rounded-lg bg-black/70 border border-white/15 text-[#007AFF] text-[11.5px] font-extrabold num">
                 <Clock size={12} /> {timer.expired ? 'Campaign Ended' : `Ends in ${timer.text}`}
               </div>
             </div>
@@ -91,10 +91,10 @@ export default function CampaignView({ onGoMega }) {
         <div className="p-3.5 space-y-3">
           {/* Distribution Rules */}
           <div className="flex flex-wrap gap-1.5">
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E6F9D5] border border-[#BCEE8E] text-[11px] font-black text-[#46A302]">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EEF6FF] border border-[#D6E8FF] text-[11px] font-extrabold text-[#0066EB]">
               <CheckCircle2 size={11} /> All Qualified Users Win
             </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFF3D6] border border-[#FFD28A] text-[11px] font-black text-[#B86800]">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EEF6FF] border border-[#D6E8FF] text-[11px] font-extrabold text-[#0066EB]">
               <Sparkles size={11} /> More Offers = Bigger Share
             </span>
           </div>
@@ -104,26 +104,26 @@ export default function CampaignView({ onGoMega }) {
       {/* Your Progress Card */}
       <div className="duo-card p-4 bg-white space-y-2.5">
         <div className="flex items-center justify-between">
-          <p className="flex items-center gap-1.5 text-[13px] font-black text-[#2B2B2B]">
-            <Crown size={15} className="text-[#58CC02]" /> Your Progress
+          <p className="flex items-center gap-1.5 text-[13px] font-extrabold text-[#0F172A]">
+            <Crown size={15} className="text-[#0066EB]" /> Your Progress
           </p>
-          <span className="px-2.5 py-0.5 rounded-full bg-[#E6F9D5] text-[#46A302] text-[11px] font-black num">
+          <span className="px-2.5 py-0.5 rounded-full bg-[#EEF6FF] text-[#0066EB] text-[11px] font-extrabold num">
             {data?.my_rank ? `Rank #${data.my_rank}` : 'Not ranked yet'}
           </span>
         </div>
 
         <div className="flex items-baseline justify-between">
-          <p className="text-[20px] font-black text-[#2B2B2B] num">
-            {myOffers} <span className="text-[13px] font-bold text-[#777777]">/ {minQ} Mega Offers</span>
+          <p className="text-[20px] font-extrabold text-[#0F172A] num">
+            {myOffers} <span className="text-[13px] font-bold text-[#64748B]">/ {minQ} Mega Offers</span>
           </p>
-          <span className="text-[11.5px] font-extrabold text-[#46A302]">
+          <span className="text-[11.5px] font-extrabold text-[#0066EB]">
             {myQual ? 'Qualified! Keep going' : `${rem} more to qualify`}
           </span>
         </div>
 
         <div className="h-2.5 rounded-full bg-[#EDEDED] overflow-hidden">
           <div
-            className="h-full rounded-full bg-[#58CC02] transition-all duration-500"
+            className="h-full rounded-full bg-[#0066EB] transition-all duration-500"
             style={{ width: `${pct}%` }}
           />
         </div>
@@ -142,7 +142,7 @@ export default function CampaignView({ onGoMega }) {
       {/* Live Standings */}
       <div className="duo-card p-4 bg-white space-y-2.5">
         <div className="flex items-center justify-between">
-          <p className="text-[12px] font-black uppercase tracking-wider text-[#555555]">
+          <p className="text-[12px] font-extrabold uppercase tracking-wider text-[#64748B]">
             Live Standings (Fresh Start)
           </p>
           <span className="text-[10.5px] font-bold text-[#888888]">Auto-updates</span>
@@ -150,24 +150,24 @@ export default function CampaignView({ onGoMega }) {
 
         {lb.length === 0 ? (
           <div className="py-6 text-center space-y-1">
-            <p className="text-[13px] font-black text-[#2B2B2B]">Fresh campaign just started!</p>
-            <p className="text-[11.5px] font-bold text-[#777777]">
+            <p className="text-[13px] font-extrabold text-[#0F172A]">Fresh campaign just started!</p>
+            <p className="text-[11.5px] font-bold text-[#64748B]">
               Complete your first Mega Offer to take Rank #1.
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-[#F0F0F0]">
+          <div className="divide-y divide-[#F1F5F9]">
             {lb.map((r) => (
-              <div key={r.telegram_id} className={`py-2.5 flex items-center gap-2.5 ${r.is_me ? 'bg-[#F3FCEE] -mx-2 px-2 rounded-xl' : ''}`}>
-                <span className={`w-7 h-7 rounded-lg grid place-items-center text-[11.5px] font-black num ${r.rank <= 3 ? 'bg-[#FFF3D6] text-[#B86800]' : 'bg-[#F3F4F6] text-[#555555]'}`}>
+              <div key={r.telegram_id} className={`py-2.5 flex items-center gap-2.5 ${r.is_me ? 'bg-[#EEF6FF] -mx-2 px-2 rounded-xl' : ''}`}>
+                <span className={`w-7 h-7 rounded-lg grid place-items-center text-[11.5px] font-extrabold num ${r.rank <= 3 ? 'bg-[#EEF6FF] text-[#0066EB]' : 'bg-[#F3F4F6] text-[#64748B]'}`}>
                   #{r.rank}
                 </span>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[13px] font-black text-[#2B2B2B] truncate">
+                  <p className="text-[13px] font-extrabold text-[#0F172A] truncate">
                     {r.name} {r.is_me ? '(You)' : ''}
                   </p>
                 </div>
-                <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-black num ${r.qualified ? 'bg-[#E6F9D5] text-[#46A302]' : 'bg-[#F3F4F6] text-[#555555]'}`}>
+                <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold num ${r.qualified ? 'bg-[#EEF6FF] text-[#0066EB]' : 'bg-[#F3F4F6] text-[#64748B]'}`}>
                   {r.offers} offers{r.qualified ? ' ✓' : ''}
                 </span>
               </div>

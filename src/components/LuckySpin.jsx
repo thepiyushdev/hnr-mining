@@ -1,13 +1,13 @@
-import {useEffect,useRef,useState,useCallback} from 'react';import {Disc3,X,Play,ChevronRight} from 'lucide-react';import '../engage.css';
+import {useEffect,useRef,useState,useCallback} from 'react';import {Disc3,X,Play,ChevronRight} from 'lucide-react';
 import {sb} from '../lib/supabase';import {Sk,Pill,toast,celebrate} from './ui.jsx';import {sfx} from '../lib/sound.js';import {missingRpc,buzz} from '../lib/engage.js';
 /* Segment order MUST match PRIZES in spin_wheel() (engagement_rpcs.sql). */
-const PRIZES=[25,50,75,100,150,200,300,500],COLORS=['#10B981','#8B5CF6','#0EA5E9','#F59E0B','#F43F5E','#14B8A6','#6366F1','#F97316'];
+const PRIZES=[25,50,75,100,150,200,300,500],COLORS=['#0066EB','#D6E8FF','#0EA5E9','#007AFF','#F43F5E','#0066EB','#6366F1','#007AFF'];
 const CONIC=`conic-gradient(from 0deg,${COLORS.map((c,i)=>`${c} ${i*45}deg ${(i+1)*45}deg`).join(',')})`;
 const Wheel=({rot,spinning,size=256})=><div className="relative mx-auto" style={{width:size,height:size}}>
   <div className="absolute inset-0 rounded-full border-[6px] border-white shadow-pop overflow-hidden" style={{background:CONIC,transform:`rotate(${rot}deg)`,transition:spinning?'transform 4.4s cubic-bezier(.12,.72,.08,1)':'none'}}>
     {PRIZES.map((p,i)=><span key={i} className="absolute num font-bold text-white text-[14px]" style={{left:'50%',top:'50%',width:44,height:20,marginLeft:-22,marginTop:-10,textAlign:'center',textShadow:'0 1px 2px rgba(0,0,0,.35)',transform:`rotate(${i*45+22.5}deg) translateY(-${size*.36}px)`}}>{p}</span>)}</div>
-  <div className="absolute left-1/2 top-1/2 -mt-6 -ml-6 w-12 h-12 rounded-full bg-white shadow-card grid place-items-center border border-slate-200"><Disc3 size={20} className="text-violet-500"/></div>
-  <div className="absolute left-1/2 -top-2 -ml-3 w-6 h-7 bg-slate-900 [clip-path:polygon(50%_100%,0_0,100%_0)] drop-shadow"/></div>;
+  <div className="absolute left-1/2 top-1/2 -mt-6 -ml-6 w-12 h-12 rounded-full bg-white shadow-card grid place-items-center border border-slate-200"><Disc3 size={20} className="text-blue-500"/></div>
+  <div className="absolute left-1/2 -top-2 -ml-3 w-6 h-7 bg-[#007AFF] [clip-path:polygon(50%_100%,0_0,100%_0)] drop-shadow"/></div>;
 export default function LuckySpin({ad,onDone}){
   const [st,setSt]=useState(null),[hide,setHide]=useState(false),[open,setOpen]=useState(false),[rot,setRot]=useState(0),[spinning,setSpinning]=useState(false);
   const timers=useRef([]);useEffect(()=>()=>timers.current.forEach(clearTimeout),[]);
@@ -29,7 +29,7 @@ export default function LuckySpin({ad,onDone}){
   return <>
     <button onClick={()=>setOpen(true)} className="card w-full p-4 flex items-center gap-3.5 text-left active:scale-[.98] transition overflow-hidden">
       <span className="w-11 h-11 rounded-full border-2 border-white shadow-card animate-orbit-slow shrink-0" style={{background:CONIC}}/>
-      <div className="flex-1 min-w-0"><p className="font-semibold text-sm leading-tight">Daily Lucky Spin</p><p className="text-[11px] text-slate-500 mt-0.5">Win up to <b className="num text-orange-500">500 HNR</b> · {st.max} spins a day</p></div>
+      <div className="flex-1 min-w-0"><p className="font-semibold text-sm leading-tight">Daily Lucky Spin</p><p className="text-[11px] text-slate-500 mt-0.5">Win up to <b className="num text-blue-500">500 HNR</b> · {st.max} spins a day</p></div>
       <Pill c={left>0?'violet':'slate'}><span className="num">{left}/{st.max}</span> left</Pill><ChevronRight size={16} className="text-slate-300"/></button>
     {open&&<div className="fixed inset-0 z-[65] bg-slate-900/50 backdrop-blur-sm grid place-items-center p-5 animate-fade" onClick={()=>!spinning&&setOpen(false)}>
       <div className="hnr-sheet card w-full max-w-sm p-5 pt-6 space-y-5 shadow-pop" onClick={e=>e.stopPropagation()}>

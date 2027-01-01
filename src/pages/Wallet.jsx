@@ -17,24 +17,24 @@ export default function Wallet(){
   return <div className="p-4 space-y-3.5">
     {/* Balance summary */}
     <div className="duo-card overflow-hidden bg-white">
-      <div className="w-full aspect-[16/9] bg-[#F7F7F7] overflow-hidden">
+      <div className="w-full aspect-[16/9] bg-[#F3F6FA] overflow-hidden">
         <img src="/ui/vault_card.webp" alt="Vault" className="w-full h-full object-cover" />
       </div>
       <div className="grid grid-cols-2 gap-3 p-3.5">
-        <div className="rounded-2xl bg-[#F7F7F7] p-3 border-2 border-[#E5E5E5]">
-          <p className="flex items-center gap-1 text-[11px] font-black uppercase text-[#46A302]"><Coins size={13}/>HNR</p>
-          <p className="num text-[22px] leading-none font-black text-[#2B2B2B] mt-1.5">{f(p.points)}</p>
+        <div className="rounded-2xl bg-[#F3F6FA] p-3 border border-[#E6ECF5]">
+          <p className="flex items-center gap-1 text-[11px] font-extrabold uppercase text-[#0066EB]"><Coins size={13}/>HNR</p>
+          <p className="num text-[22px] leading-none font-extrabold text-[#0F172A] mt-1.5">{f(p.points)}</p>
         </div>
-        <div className="rounded-2xl bg-[#F7F7F7] p-3 border-2 border-[#E5E5E5]">
-          <p className="flex items-center gap-1 text-[11px] font-black uppercase text-[#C47100]"><CircleDollarSign size={13}/>USDT</p>
-          <p className="num text-[22px] leading-none font-black text-[#2B2B2B] mt-1.5">{f(p.usdt)}</p>
+        <div className="rounded-2xl bg-[#F3F6FA] p-3 border border-[#E6ECF5]">
+          <p className="flex items-center gap-1 text-[11px] font-extrabold uppercase text-[#0066EB]"><CircleDollarSign size={13}/>USDT</p>
+          <p className="num text-[22px] leading-none font-extrabold text-[#0F172A] mt-1.5">{f(p.usdt)}</p>
         </div>
       </div>
     </div>
     {/* Eligibility */}
     <div className="card p-4 space-y-3.5"><div className="flex items-center gap-3"><Ico i={Trophy} c="amber"/><div className="flex-1"><p className="font-semibold text-sm leading-tight">Top 20,000 eligibility</p><p className="text-[11px] text-slate-500 mt-0.5">Reward pool: 500,000 HNR</p></div>
         <Pill c={p.eligible?'green':'slate'}>{p.eligible?'Eligible':'In progress'}</Pill></div>
-      {fast&&<div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 flex items-center gap-2 text-xs font-semibold text-emerald-700"><Zap size={14}/>Fast-Track unlocked — machine owned</div>}
+      {fast&&<div className="rounded-xl bg-blue-50 border border-blue-200 p-3 flex items-center gap-2 text-xs font-semibold text-blue-700"><Zap size={14}/>Fast-Track unlocked — machine owned</div>}
       <div><div className="flex justify-between text-xs font-medium mb-1.5"><span>Mining sessions</span><span className="num font-semibold">{Math.min(p.sessions_done,30)}/30</span></div><Bar v={p.sessions_done/30}/></div>
       <div><div className="flex justify-between text-xs font-medium mb-1.5"><span>Verified referrals</span><span className="num font-semibold">{Math.min(p.verified_refs,3)}/3</span></div><Bar v={p.verified_refs/3} c="violet"/></div>
       {!fast&&<p className="text-[11px] text-slate-400 text-center">…or buy any machine ($1+) for instant Fast-Track</p>}</div>
@@ -43,7 +43,7 @@ export default function Wallet(){
       <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100">{[['deposit','Deposit',ArrowDownToLine],['withdraw','Withdraw',ArrowUpFromLine]].map(([k,l,I])=><button key={k} onClick={()=>setSeg(k)} className={`flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold transition ${seg===k?'bg-white text-ink shadow-sm':'text-slate-500'}`}><I size={14}/>{l}</button>)}</div>
       {seg==='deposit'?<>
         <div className="flex items-center justify-between"><p className="font-semibold text-sm">Deposit USDT</p><Pill c="slate">BEP20 · BSC</Pill></div>
-        <div className="inset p-3 flex items-center gap-2"><p className="num text-[11px] break-all flex-1 text-emerald-700">{addr}</p>
+        <div className="inset p-3 flex items-center gap-2"><p className="num text-[11px] break-all flex-1 text-blue-700">{addr}</p>
           <button onClick={()=>copyText(addr,'Address copied')} aria-label="Copy address" className="btn-soft !p-2"><Copy size={14}/></button></div>
         <div className="rounded-xl bg-slate-50 border border-slate-200 p-2.5 flex gap-2 text-[11px] font-medium text-slate-600"><Info size={14} className="shrink-0 mt-px text-slate-400"/>Send ONLY USDT on the BEP20 network. Other tokens or networks cannot be recovered.</div>
         <input className="input" placeholder="Your sending wallet (0x…)" value={dep.from} onChange={e=>setDep({...dep,from:e.target.value})}/>
@@ -55,7 +55,7 @@ export default function Wallet(){
         <input disabled={!WITHDRAWALS_OPEN} className="input num disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed" type="number" placeholder="Points" value={wd.pts} onChange={e=>setWd({...wd,pts:e.target.value})}/>
         <input disabled={!WITHDRAWALS_OPEN} className="input num disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed" placeholder="BEP20 wallet (0x…)" value={wd.wallet} onChange={e=>setWd({...wd,wallet:e.target.value})}/>
         <button disabled={!WITHDRAWALS_OPEN||!p.eligible} onClick={withdraw} className="btn-violet w-full !py-3">{WITHDRAWALS_OPEN?'Request withdrawal':<><Lock size={14}/>Withdrawals open in Q1 2027</>}</button>
-        <div className="rounded-xl bg-amber-50 border border-amber-200 p-2.5 flex gap-2 text-[11px] font-medium text-amber-800"><Info size={14} className="shrink-0 mt-px text-amber-600"/><span>{WITHDRAWALS_OPEN?'Withdrawals unlock once you meet eligibility requirements.':'HNR withdrawals are currently locked and will open in Q1 2027 after the official token launch. Keep mining and stay eligible for the airdrop.'}</span></div></>}
+        <div className="rounded-xl bg-blue-50 border border-blue-200 p-2.5 flex gap-2 text-[11px] font-medium text-blue-800"><Info size={14} className="shrink-0 mt-px text-blue-600"/><span>{WITHDRAWALS_OPEN?'Withdrawals unlock once you meet eligibility requirements.':'HNR withdrawals are currently locked and will open in Q1 2027 after the official token launch. Keep mining and stay eligible for the airdrop.'}</span></div></>}
     </div>
     {/* History */}
     <div className="card divide-y divide-slate-100 overflow-hidden"><p className="p-3.5 font-semibold text-sm">Transaction history</p>

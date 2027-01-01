@@ -65,11 +65,11 @@ export default function Boost({ go }) {
         <div className="grid grid-cols-2 gap-4">
           <div>
             <p className="lbl">Permanent boost</p>
-            <p className="num text-[28px] leading-none font-black text-[#46A302] mt-1.5">+{mb}%</p>
+            <p className="num text-[28px] leading-none font-extrabold text-[#0066EB] mt-1.5">+{mb}%</p>
           </div>
           <div className="text-right">
             <p className="lbl">USDT balance</p>
-            <p className="num text-[28px] leading-none font-black text-[#2B2B2B] mt-1.5">{f(p?.usdt)}</p>
+            <p className="num text-[28px] leading-none font-extrabold text-[#0F172A] mt-1.5">{f(p?.usdt)}</p>
           </div>
         </div>
         <button type="button" onClick={() => go?.('Wallet')} className="btn-soft w-full">
@@ -80,8 +80,8 @@ export default function Boost({ go }) {
       {ms.length === 0 && (
         <div className="duo-card p-8 text-center space-y-3 bg-white">
           <Cpu className="mx-auto text-[#AFAFAF]" size={34} />
-          <p className="font-black text-[#2B2B2B]">{err ? 'Could not load machines' : 'No machines available yet'}</p>
-          <p className="text-xs font-bold text-[#555555]">{err || 'Check back soon.'}</p>
+          <p className="font-extrabold text-[#0F172A]">{err ? 'Could not load machines' : 'No machines available yet'}</p>
+          <p className="text-xs font-bold text-[#64748B]">{err || 'Check back soon.'}</p>
           <button type="button" onClick={load} className="btn-soft mx-auto"><RefreshCw size={13} /> Retry</button>
         </div>
       )}
@@ -96,10 +96,10 @@ export default function Boost({ go }) {
 
         return (
           <div key={m.id} className="duo-card overflow-hidden bg-white">
-            <div className="h-1.5" style={{ backgroundColor: isWhale ? '#FF9600' : '#58CC02' }} />
+            <div className="h-1.5" style={{ backgroundColor: isWhale ? '#007AFF' : '#0066EB' }} />
             <div className="p-4 space-y-3.5">
               <div className="flex items-center gap-3.5">
-                <span className="w-14 h-14 rounded-2xl overflow-hidden shrink-0 border-2 border-[#E5E5E5] bg-white block">
+                <span className="w-14 h-14 rounded-2xl overflow-hidden shrink-0 border border-[#E6ECF5] bg-white block">
                   <img
                     src={ico.src}
                     alt={m.name}
@@ -111,22 +111,22 @@ export default function Boost({ go }) {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span
-                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wide ${
-                        isWhale ? 'bg-[#FFF3D6] text-[#C47100] border border-[#FFD984]' : 'bg-[#E6F9D5] text-[#46A302] border border-[#BCEE8E]'
+                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${
+                        isWhale ? 'bg-[#EEF6FF] text-[#0066EB] border border-[#D6E8FF]' : 'bg-[#EEF6FF] text-[#0066EB] border border-[#D6E8FF]'
                       }`}
                     >
                       {tier}
                     </span>
                     {n > 0 && (
-                      <span className="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-black bg-[#E6F9D5] text-[#46A302] border border-[#BCEE8E]">
+                      <span className="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-extrabold bg-[#EEF6FF] text-[#0066EB] border border-[#D6E8FF]">
                         <Check size={10} strokeWidth={3} /> Owned ×{n}
                       </span>
                     )}
                   </div>
-                  <p className="font-black text-[15.5px] text-[#2B2B2B] truncate mt-1">{m.name}</p>
+                  <p className="font-extrabold text-[15.5px] text-[#0F172A] truncate mt-1">{m.name}</p>
                 </div>
                 <div className="text-right shrink-0">
-                  <p className="num text-[22px] leading-none font-black text-[#2B2B2B]">${m.price_usdt}</p>
+                  <p className="num text-[22px] leading-none font-extrabold text-[#0F172A]">${m.price_usdt}</p>
                   <p className="lbl mt-1">USDT</p>
                 </div>
               </div>
@@ -139,7 +139,7 @@ export default function Boost({ go }) {
                 ].map(([l, v, hi]) => (
                   <div key={l} className="inset p-2.5">
                     <p className="lbl">{l}</p>
-                    <p className={`num text-[14.5px] font-black mt-1 ${hi ? (isWhale ? 'text-[#C47100]' : 'text-[#46A302]') : 'text-[#2B2B2B]'}`}>{v}</p>
+                    <p className={`num text-[14.5px] font-extrabold mt-1 ${hi ? (isWhale ? 'text-[#0066EB]' : 'text-[#0066EB]') : 'text-[#0F172A]'}`}>{v}</p>
                   </div>
                 ))}
               </div>
@@ -153,7 +153,7 @@ export default function Boost({ go }) {
       })}
 
       {ms.length > 0 && (
-        <p className="flex items-center justify-center gap-1.5 text-[11px] font-bold text-[#777777] pt-1">
+        <p className="flex items-center justify-center gap-1.5 text-[11px] font-bold text-[#64748B] pt-1">
           <Layers size={12} /> Machine boosts stack permanently
         </p>
       )}

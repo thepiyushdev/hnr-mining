@@ -5,11 +5,11 @@ const fmt = (n) => Number(n || 0).toLocaleString('en-IN', { maximumFractionDigit
 
 function UpiBadge() {
   return (
-    <span className="w-11 h-11 rounded-2xl bg-[#E6F9D5] border-2 border-[#BCEE8E] grid place-items-center shrink-0">
+    <span className="w-11 h-11 rounded-2xl bg-[#EEF6FF] border-2 border-[#D6E8FF] grid place-items-center shrink-0">
       <svg viewBox="0 0 32 32" className="w-7 h-7" fill="none">
-        <path d="M18.5 5L11 27h4.2l7.5-22h-4.2z" fill="#58CC02" />
-        <path d="M23.5 5L16 27h4.2L27.7 5h-4.2z" fill="#FF9600" />
-        <path d="M9.5 11.5L5 20.5h4.2l4.5-9H9.5z" fill="#2B2B2B" />
+        <path d="M18.5 5L11 27h4.2l7.5-22h-4.2z" fill="#0066EB" />
+        <path d="M23.5 5L16 27h4.2L27.7 5h-4.2z" fill="#007AFF" />
+        <path d="M9.5 11.5L5 20.5h4.2l4.5-9H9.5z" fill="#0F172A" />
       </svg>
     </span>
   );
@@ -17,12 +17,12 @@ function UpiBadge() {
 
 function PlayBadge() {
   return (
-    <span className="w-11 h-11 rounded-2xl bg-[#FFF3D6] border-2 border-[#FFD984] grid place-items-center shrink-0">
+    <span className="w-11 h-11 rounded-2xl bg-[#EEF6FF] border-2 border-[#D6E8FF] grid place-items-center shrink-0">
       <svg viewBox="0 0 32 32" className="w-6 h-6" fill="none">
         <path d="M7 5.5v21l12-10.5L7 5.5z" fill="#1CB0F6" />
-        <path d="M7 5.5l12 10.5 4.2-3.7L9.5 4.6C8.3 3.9 7 4.4 7 5.5z" fill="#58CC02" />
+        <path d="M7 5.5l12 10.5 4.2-3.7L9.5 4.6C8.3 3.9 7 4.4 7 5.5z" fill="#0066EB" />
         <path d="M7 26.5l12-10.5 4.2 3.7-13.7 7.7c-1.2.7-2.5.2-2.5-.9z" fill="#FF4B4B" />
-        <path d="M23.2 12.3L19 16l4.2 3.7 3.6-2c1.2-.7 1.2-2.7 0-3.4l-3.6-2z" fill="#FFC800" />
+        <path d="M23.2 12.3L19 16l4.2 3.7 3.6-2c1.2-.7 1.2-2.7 0-3.4l-3.6-2z" fill="#007AFF" />
       </svg>
     </span>
   );
@@ -30,7 +30,7 @@ function PlayBadge() {
 
 function UsdtBadge() {
   return (
-    <span className="w-11 h-11 rounded-2xl overflow-hidden border-2 border-[#E5E5E5] bg-white shrink-0 block">
+    <span className="w-11 h-11 rounded-2xl overflow-hidden border border-[#E6ECF5] bg-white shrink-0 block">
       <img src="/ui/icon_usdt.webp" alt="USDT" className="w-full h-full object-cover scale-[1.08]" />
     </span>
   );
@@ -154,15 +154,15 @@ export default function CashWithdrawFlow({
         <div className="duo-card p-4 space-y-4 bg-white">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <p className="text-[11px] font-black uppercase tracking-wider text-[#555555]">Available Cash Balance</p>
-              <p className="num text-[30px] leading-none font-black text-[#2B2B2B] mt-1.5">
-                {fmt(offerBal)} <span className="text-sm font-extrabold text-[#46A302]">Coins</span>
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#64748B]">Available Cash Balance</p>
+              <p className="num text-[30px] leading-none font-extrabold text-[#0F172A] mt-1.5">
+                {fmt(offerBal)} <span className="text-sm font-extrabold text-[#0066EB]">Coins</span>
               </p>
-              <p className="text-[12px] font-bold text-[#555555] mt-1">
+              <p className="text-[12px] font-bold text-[#64748B] mt-1">
                 ≈ ₹{inrBal} INR · ${usdtBal} USDT
               </p>
             </div>
-            <span className="w-14 h-14 rounded-2xl overflow-hidden border-2 border-[#E5E5E5] bg-white shrink-0">
+            <span className="w-14 h-14 rounded-2xl overflow-hidden border border-[#E6ECF5] bg-white shrink-0">
               <img src="/ui/cash_card.webp" alt="Cash" className="w-full h-full object-cover" />
             </span>
           </div>
@@ -175,17 +175,17 @@ export default function CashWithdrawFlow({
             Withdraw Now <ArrowRight size={16} strokeWidth={3} />
           </button>
 
-          <p className="text-[11px] font-bold text-[#777777] text-center flex items-center justify-center gap-1.5">
-            <ShieldCheck size={14} className="text-[#58CC02]" /> UPI · Google Play · USDT BEP-20 · Paid in 24h
+          <p className="text-[11px] font-bold text-[#64748B] text-center flex items-center justify-center gap-1.5">
+            <ShieldCheck size={14} className="text-[#0066EB]" /> UPI · Google Play · USDT BEP-20 · Paid in 24h
           </p>
         </div>
 
         <div className="duo-card p-4 space-y-3 bg-white">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[13px] font-black uppercase tracking-wide text-[#2B2B2B] flex items-center gap-1.5">
-              <Coins size={15} className="text-[#58CC02]" /> History
+            <p className="text-[13px] font-extrabold uppercase tracking-wide text-[#0F172A] flex items-center gap-1.5">
+              <Coins size={15} className="text-[#0066EB]" /> History
             </p>
-            <div className="inline-flex rounded-xl bg-[#F7F7F7] border-2 border-[#E5E5E5] p-0.5">
+            <div className="inline-flex rounded-xl bg-[#F3F6FA] border border-[#E6ECF5] p-0.5">
               {[
                 ['all', 'All'],
                 ['credits', 'Credits'],
@@ -195,8 +195,8 @@ export default function CashWithdrawFlow({
                   key={k}
                   type="button"
                   onClick={() => setFilter(k)}
-                  className={`px-2.5 py-1 rounded-lg text-[10.5px] font-black transition ${
-                    filter === k ? 'duo-solid bg-[#58CC02] text-white' : 'text-[#555555]'
+                  className={`px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold transition ${
+                    filter === k ? 'duo-solid bg-[#0066EB] text-white' : 'text-[#64748B]'
                   }`}
                 >
                   {lbl}
@@ -206,35 +206,35 @@ export default function CashWithdrawFlow({
           </div>
 
           {txList.length === 0 ? (
-            <p className="text-xs font-bold text-[#777777] text-center py-5">No transactions yet.</p>
+            <p className="text-xs font-bold text-[#64748B] text-center py-5">No transactions yet.</p>
           ) : (
-            <div className="divide-y-2 divide-[#F0F0F0]">
+            <div className="divide-y-2 divide-[#F1F5F9]">
               {txList.map((tx) => (
                 <div key={tx.key} className="py-3 flex items-center gap-3">
                   <span
                     className={`w-9 h-9 rounded-xl grid place-items-center shrink-0 border-2 ${
                       tx.kind === 'credit'
-                        ? 'bg-[#E6F9D5] border-[#BCEE8E] text-[#46A302]'
-                        : 'bg-[#FFF3D6] border-[#FFD984] text-[#C47100]'
+                        ? 'bg-[#EEF6FF] border-[#D6E8FF] text-[#0066EB]'
+                        : 'bg-[#EEF6FF] border-[#D6E8FF] text-[#0066EB]'
                     }`}
                   >
                     {tx.kind === 'credit' ? <ArrowDownLeft size={16} strokeWidth={2.8} /> : <ArrowUpRight size={16} strokeWidth={2.8} />}
                   </span>
                   <div className="flex-1 min-w-0">
-                    <p className="text-[13px] font-black text-[#2B2B2B] truncate">{tx.title}</p>
-                    <p className="text-[10.5px] font-bold text-[#777777] truncate">{tx.sub}</p>
+                    <p className="text-[13px] font-extrabold text-[#0F172A] truncate">{tx.title}</p>
+                    <p className="text-[10.5px] font-bold text-[#64748B] truncate">{tx.sub}</p>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className={`num text-[13px] font-black ${tx.kind === 'credit' ? 'text-[#46A302]' : 'text-[#2B2B2B]'}`}>
+                    <p className={`num text-[13px] font-extrabold ${tx.kind === 'credit' ? 'text-[#0066EB]' : 'text-[#0F172A]'}`}>
                       {tx.amount}
                     </p>
                     <span
-                      className={`inline-block mt-0.5 px-2 py-0.5 rounded-full text-[9.5px] font-black uppercase ${
+                      className={`inline-block mt-0.5 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold uppercase ${
                         tx.status === 'approved'
-                          ? 'bg-[#E6F9D5] text-[#46A302]'
+                          ? 'bg-[#EEF6FF] text-[#0066EB]'
                           : tx.status === 'rejected'
                           ? 'bg-[#FFE5E5] text-[#D92626]'
-                          : 'bg-[#FFF3D6] text-[#C47100]'
+                          : 'bg-[#EEF6FF] text-[#0066EB]'
                       }`}
                     >
                       {tx.status === 'approved' ? (tx.kind === 'credit' ? 'Credited' : 'Paid') : tx.status === 'rejected' ? 'Refunded' : 'Pending'}
@@ -258,8 +258,8 @@ export default function CashWithdrawFlow({
             <ArrowLeft size={17} strokeWidth={3} />
           </button>
           <div>
-            <h2 className="text-[18px] font-black text-[#2B2B2B] leading-tight">Withdraw</h2>
-            <p className="text-[11.5px] font-bold text-[#555555]">Choose payout method</p>
+            <h2 className="text-[18px] font-extrabold text-[#0F172A] leading-tight">Withdraw</h2>
+            <p className="text-[11.5px] font-bold text-[#64748B]">Choose payout method</p>
           </div>
         </div>
 
@@ -272,18 +272,18 @@ export default function CashWithdrawFlow({
                 key={m.id}
                 type="button"
                 onClick={() => handleSelectMethod(m)}
-                className={`w-full text-left rounded-2xl p-3.5 border-2 border-b-4 flex items-center gap-3.5 transition active:translate-y-[2px] ${
-                  active ? 'bg-[#E6F9D5] border-[#58CC02]' : 'bg-white border-[#E5E5E5]'
+                className={`w-full text-left rounded-2xl p-3.5 border-2  flex items-center gap-3.5 transition active:translate-y-[2px] ${
+                  active ? 'bg-[#EEF6FF] border-[#0066EB]' : 'bg-white border-[#E6ECF5]'
                 }`}
               >
                 <Badge />
                 <div className="flex-1 min-w-0">
-                  <p className="text-[14.5px] font-black text-[#2B2B2B] leading-tight">{m.title}</p>
-                  <p className="text-[11.5px] font-bold text-[#555555] mt-0.5">{m.sub}</p>
+                  <p className="text-[14.5px] font-extrabold text-[#0F172A] leading-tight">{m.title}</p>
+                  <p className="text-[11.5px] font-bold text-[#64748B] mt-0.5">{m.sub}</p>
                 </div>
                 <span
                   className={`w-6 h-6 rounded-full grid place-items-center shrink-0 border-2 ${
-                    active ? 'duo-solid bg-[#58CC02] border-[#58A700] text-white' : 'bg-white border-[#D0D0D0]'
+                    active ? 'duo-solid bg-[#0066EB] border-[#0066EB] text-white' : 'bg-white border-[#D0D0D0]'
                   }`}
                 >
                   {active && <Check size={14} strokeWidth={3.2} />}
@@ -313,25 +313,25 @@ export default function CashWithdrawFlow({
           <ArrowLeft size={17} strokeWidth={3} />
         </button>
         <div className="flex-1 min-w-0">
-          <h2 className="text-[18px] font-black text-[#2B2B2B] leading-tight">Withdraw Amount</h2>
-          <p className="text-[11.5px] font-bold text-[#555555]">{meta.title}</p>
+          <h2 className="text-[18px] font-extrabold text-[#0F172A] leading-tight">Withdraw Amount</h2>
+          <p className="text-[11.5px] font-bold text-[#64748B]">{meta.title}</p>
         </div>
         <Badge />
       </div>
 
       <div className="duo-card p-4 space-y-4 bg-white">
-        <div className="rounded-2xl bg-[#F7F7F7] border-2 border-[#E5E5E5] px-3.5 py-2.5 flex items-center justify-between">
-          <span className="text-[11.5px] font-extrabold text-[#555555]">Available</span>
-          <span className="num text-[13px] font-black text-[#2B2B2B]">
+        <div className="rounded-2xl bg-[#F3F6FA] border border-[#E6ECF5] px-3.5 py-2.5 flex items-center justify-between">
+          <span className="text-[11.5px] font-extrabold text-[#64748B]">Available</span>
+          <span className="num text-[13px] font-extrabold text-[#0F172A]">
             {fmt(offerBal)} Coins ({method === 'bep20' ? `$${usdtBal}` : `₹${inrBal}`})
           </span>
         </div>
 
         {/* Amount Input with inline MAX */}
         <div className="space-y-2">
-          <div className="flex items-center justify-between text-[11.5px] font-black">
-            <span className="text-[#2B2B2B]">Coins to Withdraw</span>
-            <span className="num text-[#46A302]">
+          <div className="flex items-center justify-between text-[11.5px] font-extrabold">
+            <span className="text-[#0F172A]">Coins to Withdraw</span>
+            <span className="num text-[#0066EB]">
               {method === 'bep20'
                 ? `Receive: $${(parsedHnr / rate).toFixed(2)} USDT`
                 : `Receive: ₹${Math.floor((parsedHnr / rate) * 100)} INR`}
@@ -345,14 +345,14 @@ export default function CashWithdrawFlow({
               step={100}
               value={hnrInput}
               onChange={(e) => setHnrInput(e.target.value)}
-              className="input num !pr-20 !text-[18px] !font-black"
+              className="input num !pr-20 !text-[18px] !font-extrabold"
               placeholder={String(minHnr)}
             />
             <button
               type="button"
               onClick={handleMax}
-              className="duo-solid absolute right-2 top-1/2 -translate-y-1/2 rounded-xl bg-[#58CC02] text-white px-3 py-1.5 text-[11px] font-black uppercase tracking-wider active:scale-95"
-              style={{ boxShadow: '0 2px 0 #58A700' }}
+              className="duo-solid absolute right-2 top-1/2 -translate-y-1/2 rounded-xl bg-[#0066EB] text-white px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider active:scale-95"
+              style={{ boxShadow: '0 2px 0 #0066EB' }}
             >
               MAX
             </button>
@@ -366,8 +366,8 @@ export default function CashWithdrawFlow({
                   key={val}
                   type="button"
                   onClick={() => setHnrInput(val)}
-                  className={`py-2 rounded-xl text-[12px] font-black border-2 transition ${
-                    sel ? 'duo-solid bg-[#58CC02] border-[#58A700] text-white' : 'bg-[#F7F7F7] border-[#E5E5E5] text-[#2B2B2B]'
+                  className={`py-2 rounded-xl text-[12px] font-extrabold border-2 transition ${
+                    sel ? 'duo-solid bg-[#0066EB] border-[#0066EB] text-white' : 'bg-[#F3F6FA] border-[#E6ECF5] text-[#0F172A]'
                   }`}
                 >
                   {tag}
@@ -385,7 +385,7 @@ export default function CashWithdrawFlow({
 
         {/* Payout Destination */}
         <div className="space-y-1.5">
-          <label className="text-[11.5px] font-black text-[#2B2B2B] block">{meta.destLabel}</label>
+          <label className="text-[11.5px] font-extrabold text-[#0F172A] block">{meta.destLabel}</label>
           <input
             value={dest}
             onChange={(e) => setDest(e.target.value)}
@@ -406,7 +406,7 @@ export default function CashWithdrawFlow({
           {submittingW ? 'Processing…' : 'Confirm Withdraw'}
         </button>
 
-        <p className="text-[11px] font-bold text-[#777777] text-center">
+        <p className="text-[11px] font-bold text-[#64748B] text-center">
           Admin verifies &amp; sends payout within 24 hours
         </p>
       </div>

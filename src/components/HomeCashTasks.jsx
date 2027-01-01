@@ -535,17 +535,17 @@ export default function HomeCashTasks({ onGoCash }) {
 
   return (
     <div className="px-4 pb-5">
-      <div className="duo-card bg-white border-2 border-[#D4F0BC] p-3.5 space-y-3">
+      <div className="duo-card bg-white border-2 border-[#D6E8FF] p-3.5 space-y-3">
         {/* Header */}
         <div className="flex items-center justify-between gap-2">
           <div>
-            <p className="flex items-center gap-1.5 text-[13px] font-black text-[#2B2B2B]">
+            <p className="flex items-center gap-1.5 text-[13px] font-extrabold text-[#0F172A]">
               <Zap size={15} className="text-[#168AFF]" /> Daily Partner Tasks
-              <span className="px-2 py-0.5 rounded-full bg-[#EFF6FF] border border-[#DBEAFE] text-[10.5px] font-black text-[#0062CC] num">
+              <span className="px-2 py-0.5 rounded-full bg-[#EFF6FF] border border-[#DBEAFE] text-[10.5px] font-extrabold text-[#0062CC] num">
                 {doneCount}/{DAILY_LIMIT}
               </span>
             </p>
-            <p className="text-[11px] font-bold text-[#666666] mt-0.5">
+            <p className="text-[11px] font-bold text-[#64748B] mt-0.5">
               Today: <b className="text-[#0062CC] num">+{earnedToday}</b>
               {cashBal !== null && (
                 <>
@@ -558,7 +558,7 @@ export default function HomeCashTasks({ onGoCash }) {
             <button
               type="button"
               onClick={onGoCash}
-              className="px-2.5 py-1.5 rounded-xl bg-[#F3FCEE] border border-[#CBEFA9] text-[#0062CC] text-[11px] font-black inline-flex items-center gap-1 shrink-0 active:scale-95 transition"
+              className="px-2.5 py-1.5 rounded-xl bg-[#EEF6FF] border border-[#D6E8FF] text-[#0062CC] text-[11px] font-extrabold inline-flex items-center gap-1 shrink-0 active:scale-95 transition"
             >
               Vault <ArrowRight size={12} />
             </button>
@@ -574,12 +574,12 @@ export default function HomeCashTasks({ onGoCash }) {
             return (
               <div
                 key={slot}
-                className={`h-6 rounded-lg grid place-items-center text-[10px] font-black num border transition ${
+                className={`h-6 rounded-lg grid place-items-center text-[10px] font-extrabold num border transition ${
                   done
                     ? 'bg-[#168AFF] border-[#0062CC] text-white'
                     : active
-                    ? 'bg-[#FFF3D6] border-[#FF9600] text-[#B86800]'
-                    : 'bg-[#F5F5F5] border-[#E5E5E5] text-[#999999]'
+                    ? 'bg-[#EEF6FF] border-[#007AFF] text-[#0066EB]'
+                    : 'bg-[#F5F5F5] border-[#E6ECF5] text-[#999999]'
                 }`}
               >
                 {done ? <Check size={11} strokeWidth={3} /> : slot}
@@ -589,9 +589,9 @@ export default function HomeCashTasks({ onGoCash }) {
         </div>
 
         {/* Provider-Accurate Rule Pill */}
-        <div className="rounded-xl bg-[#FFFBF2] border border-[#FFE1A8] px-3 py-2 flex items-start gap-2">
-          <Clock size={14} className="text-[#FF9600] shrink-0 mt-0.5" />
-          <p className="text-[11px] font-bold text-[#6B4E16] leading-snug">
+        <div className="rounded-xl bg-[#EEF6FF] border border-[#D6E8FF] px-3 py-2 flex items-start gap-2">
+          <Clock size={14} className="text-[#007AFF] shrink-0 mt-0.5" />
+          <p className="text-[11px] font-bold text-[#0066EB] leading-snug">
             {activeProvider === 'adsgram' ? (
               <>
                 Tap <b>Open</b> on the task below, complete it, then return &amp; tap <b>Claim</b> for instant <b>+300 HNR</b> in your HNR Balance.
@@ -606,14 +606,14 @@ export default function HomeCashTasks({ onGoCash }) {
 
         {/* Active Timer ONLY for verified Tads clicks */}
         {tadsTimer && activeProvider === 'tads' && !allDone && (
-          <div className="rounded-xl bg-[#EEF9E5] border-2 border-[#168AFF] p-3 flex items-center justify-between gap-2">
+          <div className="rounded-xl bg-[#EEF6FF] border-2 border-[#168AFF] p-3 flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-[12px] font-black text-[#2B5E00]">
+              <p className="text-[12px] font-extrabold text-[#0F172A]">
                 {tadsTimer.ready
                   ? `Task #${tadsTimer.slot} Verified!`
                   : `Verifying Task #${tadsTimer.slot}… ${tadsTimer.remaining}s`}
               </p>
-              <p className="text-[10.5px] font-bold text-[#4B6B2E]">
+              <p className="text-[10.5px] font-bold text-[#0066EB]">
                 {tadsTimer.ready
                   ? 'Tap Claim to add +300 HNR to HNR Balance'
                   : 'Keep the opened task open until 0s'}
@@ -623,7 +623,7 @@ export default function HomeCashTasks({ onGoCash }) {
               type="button"
               disabled={!tadsTimer.ready || crediting}
               onClick={() => completeTadsAttempt(tadsTimer.slot)}
-              className="px-3 py-2 rounded-xl text-[11.5px] font-black shrink-0 transition"
+              className="px-3 py-2 rounded-xl text-[11.5px] font-extrabold shrink-0 transition"
               style={{
                 background: tadsTimer.ready ? '#168AFF' : '#D1D5DB',
                 color: tadsTimer.ready ? '#FFFFFF' : '#4B5563',
@@ -636,14 +636,14 @@ export default function HomeCashTasks({ onGoCash }) {
 
         {/* Tads Duplicate Pre-Warning */}
         {duplicateAdVisible && activeProvider === 'tads' && !allDone && (
-          <div className="rounded-xl bg-[#FFF5E6] border border-[#FFD08A] px-3 py-2 flex items-center justify-between gap-2">
-            <p className="text-[11px] font-extrabold text-[#9A5500] flex items-center gap-1.5">
+          <div className="rounded-xl bg-[#EEF6FF] border border-[#D6E8FF] px-3 py-2 flex items-center justify-between gap-2">
+            <p className="text-[11px] font-extrabold text-[#0066EB] flex items-center gap-1.5">
               <ShieldAlert size={14} className="shrink-0" /> Already completed before — load a fresh task.
             </p>
             <button
               type="button"
               onClick={handleReload}
-              className="px-2.5 py-1 rounded-lg bg-[#FF9600] text-white text-[10.5px] font-black shrink-0"
+              className="px-2.5 py-1 rounded-lg bg-[#007AFF] text-white text-[10.5px] font-extrabold shrink-0"
             >
               Next Ad
             </button>
@@ -657,7 +657,7 @@ export default function HomeCashTasks({ onGoCash }) {
               statusMsg.type === 'warn'
                 ? 'bg-[#FFF2F2] border-[#FECACA] text-[#B91C1C]'
                 : statusMsg.type === 'ok'
-                ? 'bg-[#EFF6FF] border-[#DBEAFE] text-[#357A00]'
+                ? 'bg-[#EFF6FF] border-[#DBEAFE] text-[#0066EB]'
                 : 'bg-[#EEF8FF] border-[#BAE6FD] text-[#0369A1]'
             }`}
           >
@@ -678,18 +678,18 @@ export default function HomeCashTasks({ onGoCash }) {
             Loading daily tasks…
           </div>
         ) : allDone ? (
-          <div className="rounded-2xl bg-[#F3FCEE] border border-[#DBEAFE] p-4 text-center space-y-1">
-            <p className="text-[14px] font-black text-[#0062CC]">
+          <div className="rounded-2xl bg-[#EEF6FF] border border-[#DBEAFE] p-4 text-center space-y-1">
+            <p className="text-[14px] font-extrabold text-[#0062CC]">
               All 10/10 Daily Tasks Completed!
             </p>
-            <p className="text-[11.5px] font-bold text-[#555555]">
+            <p className="text-[11.5px] font-bold text-[#64748B]">
               +100 HNR credited to your HNR Balance today. Come back after 12:00 AM IST!
             </p>
           </div>
         ) : (
           <div className="rounded-2xl bg-[#FAFAFA] border-2 border-[#EAEAEA] p-3 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[10.5px] font-black uppercase tracking-wide text-[#555555] whitespace-nowrap">
+              <span className="text-[10.5px] font-extrabold uppercase tracking-wide text-[#64748B] whitespace-nowrap">
                 Task #{currentSlot}/{DAILY_LIMIT} · {activeProvider === 'tads' ? 'Tads' : 'AdsGram'}
               </span>
               <div className="flex items-center gap-2.5 shrink-0">
@@ -697,7 +697,7 @@ export default function HomeCashTasks({ onGoCash }) {
                   type="button"
                   disabled={crediting || reloading}
                   onClick={handleReload}
-                  className="text-[10.5px] font-black text-[#666666] inline-flex items-center gap-1 whitespace-nowrap"
+                  className="text-[10.5px] font-extrabold text-[#64748B] inline-flex items-center gap-1 whitespace-nowrap"
                 >
                   <RefreshCw size={11} className={reloading ? 'animate-spin' : ''} /> Reload
                 </button>
@@ -705,7 +705,7 @@ export default function HomeCashTasks({ onGoCash }) {
                   type="button"
                   disabled={crediting || reloading}
                   onClick={handleSwitch}
-                  className="text-[10.5px] font-black text-[#168AFF] whitespace-nowrap"
+                  className="text-[10.5px] font-extrabold text-[#168AFF] whitespace-nowrap"
                 >
                   {activeProvider === 'tads' ? 'Use AdsGram' : 'Use Tads'}
                 </button>
@@ -713,13 +713,13 @@ export default function HomeCashTasks({ onGoCash }) {
             </div>
 
             {reloading ? (
-              <div className="py-5 flex items-center justify-center gap-2 text-[12px] font-bold text-[#777777]">
+              <div className="py-5 flex items-center justify-center gap-2 text-[12px] font-bold text-[#64748B]">
                 <Loader2 size={15} className="animate-spin text-[#168AFF]" /> Loading fresh task…
               </div>
             ) : activeProvider === 'tads' ? (
               tadsFailed ? (
                 <div className="py-4 text-center space-y-2">
-                  <p className="text-[12px] font-bold text-[#666666]">
+                  <p className="text-[12px] font-bold text-[#64748B]">
                     No Tads task available for your region right now.
                   </p>
                   <div className="flex items-center justify-center gap-2">
@@ -751,7 +751,7 @@ export default function HomeCashTasks({ onGoCash }) {
               )
             ) : adsgramFailed ? (
               <div className="py-4 text-center space-y-2">
-                <p className="text-[12px] font-bold text-[#666666]">
+                <p className="text-[12px] font-bold text-[#64748B]">
                   No AdsGram tasks available right now. Check back later or try Tads.
                 </p>
                 <div className="flex items-center justify-center gap-2">
@@ -785,26 +785,26 @@ export default function HomeCashTasks({ onGoCash }) {
                   key={`ag-${currentSlot}-${retryKey}`}
                   ref={taskRef}
                   data-block-id={ADSGRAM_TASK_BLOCK_ID}
-                  class="block w-full text-[#2B2B2B]"
+                  class="block w-full text-[#0F172A]"
                 >
-                  <span slot="reward" className="text-[11px] font-black text-[#0062CC]">
+                  <span slot="reward" className="text-[11px] font-extrabold text-[#0062CC]">
                     +{REWARD_CASH} HNR
                   </span>
                   <div
                     slot="button"
-                    className="px-3 py-1.5 rounded-xl bg-[#168AFF] text-white text-[11.5px] font-black text-center"
+                    className="px-3 py-1.5 rounded-xl bg-[#168AFF] text-white text-[11.5px] font-extrabold text-center"
                   >
                     Open
                   </div>
                   <div
                     slot="claim"
-                    className="px-3 py-1.5 rounded-xl bg-[#FF9600] text-white text-[11.5px] font-black text-center"
+                    className="px-3 py-1.5 rounded-xl bg-[#007AFF] text-white text-[11.5px] font-extrabold text-center"
                   >
                     Claim
                   </div>
                   <div
                     slot="done"
-                    className="px-3 py-1.5 rounded-xl bg-[#EFF6FF] text-[#0062CC] text-[11.5px] font-black text-center"
+                    className="px-3 py-1.5 rounded-xl bg-[#EFF6FF] text-[#0062CC] text-[11.5px] font-extrabold text-center"
                   >
                     Done
                   </div>

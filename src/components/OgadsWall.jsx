@@ -88,17 +88,17 @@ export default function OgadsWall() {
 
   return (
     <div className="space-y-3">
-      <div className="rounded-2xl p-3 bg-[#091810] border border-emerald-500/30 flex items-center justify-between gap-2">
+      <div className="rounded-2xl p-3 bg-[#0F172A] border border-blue-500/30 flex items-center justify-between gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-lime-400/15 border border-lime-400/30 text-[10px] font-extrabold text-lime-300">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-400/15 border border-blue-400/30 text-[10px] font-extrabold text-blue-300">
               <Clock size={10} /> AUTO-VERIFIES IN 3–24H
             </span>
-            <span className="text-[11px] font-bold text-emerald-300/80">
+            <span className="text-[11px] font-bold text-blue-300/80">
               {loading ? 'Loading...' : `${offers.length} Live Offers`}
             </span>
           </div>
-          <p className="text-[11px] text-emerald-100/75 mt-1 leading-snug">
+          <p className="text-[11px] text-blue-100/75 mt-1 leading-snug">
             Finish all required steps on the offer page (not a 30s stay) with VPN OFF. Once verified by the advertiser, Cash Coins credit automatically within 3–24 hours.
           </p>
         </div>
@@ -106,7 +106,7 @@ export default function OgadsWall() {
           type="button"
           onClick={loadOffers}
           disabled={loading}
-          className="shrink-0 p-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 disabled:opacity-50"
+          className="shrink-0 p-2 rounded-xl bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/30 text-blue-300 disabled:opacity-50"
           title="Refresh offers"
         >
           <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
@@ -116,33 +116,33 @@ export default function OgadsWall() {
       {loading ? (
         <div className="space-y-2.5">
           {[1, 2, 3].map((k) => (
-            <div key={k} className="rounded-2xl p-3.5 bg-[#091810] border border-emerald-500/20 animate-pulse flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-emerald-900/50 shrink-0" />
+            <div key={k} className="rounded-2xl p-3.5 bg-[#0F172A] border border-blue-500/20 animate-pulse flex items-center gap-3">
+              <div className="w-12 h-12 rounded-xl bg-blue-900/50 shrink-0" />
               <div className="flex-1 space-y-2">
-                <div className="h-3.5 w-2/3 rounded bg-emerald-900/50" />
-                <div className="h-2.5 w-full rounded bg-emerald-900/40" />
+                <div className="h-3.5 w-2/3 rounded bg-blue-900/50" />
+                <div className="h-2.5 w-full rounded bg-blue-900/40" />
               </div>
-              <div className="w-16 h-8 rounded-xl bg-emerald-900/50 shrink-0" />
+              <div className="w-16 h-8 rounded-xl bg-blue-900/50 shrink-0" />
             </div>
           ))}
         </div>
       ) : err ? (
-        <div className="rounded-2xl p-5 bg-[#091810] border border-amber-500/30 text-center space-y-2">
-          <AlertCircle size={22} className="mx-auto text-amber-400" />
+        <div className="rounded-2xl p-5 bg-[#0F172A] border border-blue-500/30 text-center space-y-2">
+          <AlertCircle size={22} className="mx-auto text-blue-400" />
           <p className="text-xs font-bold text-white">{err}</p>
           <button
             type="button"
             onClick={loadOffers}
-            className="px-4 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-xs font-bold text-emerald-200"
+            className="px-4 py-1.5 rounded-xl bg-blue-500/20 border border-blue-400/30 text-xs font-bold text-blue-200"
           >
             Try Again
           </button>
         </div>
       ) : offers.length === 0 ? (
-        <div className="rounded-2xl p-5 bg-[#091810] border border-emerald-500/30 text-center space-y-1.5">
-          <Smartphone size={22} className="mx-auto text-emerald-400/60" />
+        <div className="rounded-2xl p-5 bg-[#0F172A] border border-blue-500/30 text-center space-y-1.5">
+          <Smartphone size={22} className="mx-auto text-blue-400/60" />
           <p className="text-xs font-bold text-white">No Live Offers for Your Device/Region</p>
-          <p className="text-[11px] text-emerald-300/70">Turn off VPN/proxy if active, or check Mega Offer &amp; Walls.</p>
+          <p className="text-[11px] text-blue-300/70">Turn off VPN/proxy if active, or check Mega Offer &amp; Walls.</p>
         </div>
       ) : (
         <div className="space-y-2.5">
@@ -152,7 +152,7 @@ export default function OgadsWall() {
             return (
               <div
                 key={o.id}
-                className="rounded-2xl p-3.5 bg-[#091810] border border-emerald-500/30 hover:border-lime-400/50 transition space-y-2.5"
+                className="rounded-2xl p-3.5 bg-[#0F172A] border border-blue-500/30 hover:border-blue-400/50 transition space-y-2.5"
               >
                 <div className="flex items-start gap-3">
                   {o.picture ? (
@@ -160,11 +160,11 @@ export default function OgadsWall() {
                       src={o.picture}
                       alt={o.title}
                       loading="lazy"
-                      className="w-12 h-12 rounded-xl object-cover bg-emerald-950 border border-white/10 shrink-0"
+                      className="w-12 h-12 rounded-xl object-cover bg-[#007AFF] border border-white/10 shrink-0"
                     />
                   ) : (
-                    <div className="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center shrink-0">
-                      <Smartphone size={20} className="text-emerald-300" />
+                    <div className="w-12 h-12 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center shrink-0">
+                      <Smartphone size={20} className="text-blue-300" />
                     </div>
                   )}
 
@@ -173,18 +173,18 @@ export default function OgadsWall() {
                       <h3 className="text-[13px] font-extrabold text-white leading-snug line-clamp-2">
                         {o.title}
                       </h3>
-                      <span className="shrink-0 px-2 py-0.5 rounded-lg bg-lime-400/15 border border-lime-400/40 text-[11px] font-black text-lime-300">
+                      <span className="shrink-0 px-2 py-0.5 rounded-lg bg-blue-400/15 border border-blue-400/40 text-[11px] font-extrabold text-blue-300">
                         +{o.reward} Coins
                       </span>
                     </div>
-                    <p className="text-[11px] text-emerald-100/75 mt-1 leading-relaxed">
+                    <p className="text-[11px] text-blue-100/75 mt-1 leading-relaxed">
                       {o.description}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between gap-2 pt-0.5">
-                  <span className="text-[10px] font-semibold text-emerald-400/80">
+                  <span className="text-[10px] font-semibold text-blue-400/80">
                     {done
                       ? '✓ Verified & Credited'
                       : pending
@@ -194,7 +194,7 @@ export default function OgadsWall() {
                   <button
                     type="button"
                     onClick={() => startOffer(o)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-lime-400 to-emerald-400 hover:brightness-110 active:scale-[0.98] text-slate-950 font-black text-xs shadow shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-blue-400 to-blue-400 hover:brightness-110 active:scale-[0.98] text-slate-950 font-extrabold text-xs shadow shrink-0"
                   >
                     {pending ? 'Open Again' : 'Start Task'} <ExternalLink size={12} />
                   </button>
@@ -206,15 +206,15 @@ export default function OgadsWall() {
       )}
 
       {completed.length > 0 && (
-        <div className="rounded-2xl p-3 bg-[#091810] border border-emerald-500/25 space-y-2">
-          <p className="text-[11px] font-extrabold text-lime-300 flex items-center gap-1.5">
+        <div className="rounded-2xl p-3 bg-[#0F172A] border border-blue-500/25 space-y-2">
+          <p className="text-[11px] font-extrabold text-blue-300 flex items-center gap-1.5">
             <CheckCircle2 size={13} /> Verified Super Offers ({completed.length})
           </p>
           <div className="space-y-1.5 max-h-40 overflow-y-auto">
             {completed.map((c) => (
               <div key={c.id} className="flex items-center justify-between gap-2 rounded-xl bg-black/35 px-2.5 py-1.5 border border-white/5 text-[11px]">
                 <span className="text-white/90 truncate">{c.offer_name || `Offer #${c.offer_id}`}</span>
-                <span className="font-extrabold text-lime-300 shrink-0">+{c.reward_coins} Coins</span>
+                <span className="font-extrabold text-blue-300 shrink-0">+{c.reward_coins} Coins</span>
               </div>
             ))}
           </div>

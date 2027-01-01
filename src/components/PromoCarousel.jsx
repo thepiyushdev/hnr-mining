@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react';import {Disc3,Package,Users,Trophy,ArrowRight} from 'lucide-react';import '../maximal.css';
+import {useEffect,useRef,useState} from 'react';import {Disc3,Package,Users,Trophy,ArrowRight} from 'lucide-react';
 import {sb} from '../lib/supabase';import {missingRpc} from '../lib/engage.js';
 /* Auto-sliding promo banners. Spin/Chest slides only appear once their RPCs exist (probed once), so it never advertises a hidden feature. */
 const ALL=[
@@ -27,6 +27,6 @@ export default function PromoCarousel({go}){
         <p className="relative text-[12px] text-white/90 mt-1">{s.d}</p>
         <span className="relative inline-flex items-center gap-1 mt-3 px-3 py-1.5 rounded-full bg-white text-[11px] font-bold text-slate-800">{s.c}<ArrowRight size={12}/></span></button>})}
     </div>
-    {slides.length>1&&<div className="flex justify-center gap-1.5">{slides.map((s,i)=><span key={s.k} className={`h-1.5 rounded-full transition-all duration-300 ${i===idx?'w-5 bg-violet-500':'w-1.5 bg-slate-300'}`}/>)}</div>}
+    {slides.length>1&&<div className="flex justify-center gap-1.5">{slides.map((s,i)=><span key={s.k} className={`h-1.5 rounded-full transition-all duration-300 ${i===idx?'w-5 bg-blue-500':'w-1.5 bg-slate-300'}`}/>)}</div>}
   </div>;
 }

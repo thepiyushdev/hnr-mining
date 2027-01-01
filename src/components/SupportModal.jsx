@@ -72,7 +72,7 @@ export default function SupportModal({ onClose }) {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-4 py-3 bg-gradient-to-r from-violet-600 via-fuchsia-600 to-emerald-500 text-white flex items-center justify-between shrink-0">
+        <div className="px-4 py-3 bg-gradient-to-r from-blue-600 via-blue-600 to-blue-500 text-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-sm grid place-items-center">
               <Headphones size={18} />
@@ -80,7 +80,7 @@ export default function SupportModal({ onClose }) {
             <div>
               <p className="text-sm font-extrabold leading-tight">HanuraCoin Support</p>
               <p className="text-[10px] text-white/85 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" /> Live Admin Desk · Replies via App &amp; Bot
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-300 animate-pulse" /> Live Admin Desk · Replies via App &amp; Bot
               </p>
             </div>
           </div>
@@ -91,8 +91,8 @@ export default function SupportModal({ onClose }) {
 
         {/* Messages */}
         <div className="flex-1 overflow-y-auto p-4 space-y-2.5 bg-slate-50">
-          <div className="rounded-2xl p-3 bg-violet-50 border border-violet-100 flex gap-2 text-[11px] text-violet-800">
-            <ShieldCheck size={15} className="shrink-0 mt-0.5 text-violet-600" />
+          <div className="rounded-2xl p-3 bg-blue-50 border border-blue-100 flex gap-2 text-[11px] text-blue-800">
+            <ShieldCheck size={15} className="shrink-0 mt-0.5 text-blue-600" />
             <span>Need help with deposits, Offerwall rewards, or BEP-20 USDT withdrawals? Message us below — our team replies directly here and on Telegram.</span>
           </div>
 
@@ -108,11 +108,11 @@ export default function SupportModal({ onClose }) {
                 <div
                   className={`max-w-[80%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed shadow-sm ${
                     isUser
-                      ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white rounded-br-sm'
+                      ? 'bg-gradient-to-r from-blue-600 to-blue-600 text-white rounded-br-sm'
                       : 'bg-white border border-slate-200 text-ink rounded-bl-sm'
                   }`}
                 >
-                  {!isUser && <p className="text-[9px] font-extrabold uppercase tracking-wider text-emerald-600 mb-0.5">Support Team</p>}
+                  {!isUser && <p className="text-[9px] font-extrabold uppercase tracking-wider text-blue-600 mb-0.5">Support Team</p>}
                   <p className="whitespace-pre-wrap break-words">{m.message}</p>
                   <p className={`text-[9px] mt-1 text-right ${isUser ? 'text-white/70' : 'text-slate-400'}`}>
                     {new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}

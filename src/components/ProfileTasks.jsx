@@ -98,10 +98,10 @@ export default function ProfileTasks({ onDone }) {
   return (
     <div className="space-y-2.5">
       <div className="flex items-center justify-between px-1">
-        <h2 className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.11em] text-[#555555]">
-          <ShieldCheck size={14} className="text-[#58CC02]" /> Daily Profile Quests
+        <h2 className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.11em] text-[#64748B]">
+          <ShieldCheck size={14} className="text-[#0066EB]" /> Daily Profile Quests
         </h2>
-        <span className="text-[10.5px] font-black text-[#46A302] num">
+        <span className="text-[10.5px] font-extrabold text-[#0066EB] num">
           {doneCount}/3 · +1,300 HNR/day
         </span>
       </div>
@@ -113,11 +113,11 @@ export default function ProfileTasks({ onDone }) {
           return (
             <div
               key={item.key}
-              className={`duo-card p-3.5 transition ${isDone ? 'bg-[#F7F7F7]' : 'bg-white'}`}
+              className={`duo-card p-3.5 transition ${isDone ? 'bg-[#F3F6FA]' : 'bg-white'}`}
             >
               <div className="flex items-center gap-3">
                 <div className="relative w-12 h-12 shrink-0">
-                  <span className="w-12 h-12 rounded-2xl overflow-hidden border-2 border-[#E5E5E5] bg-white block">
+                  <span className="w-12 h-12 rounded-2xl overflow-hidden border border-[#E6ECF5] bg-white block">
                     <img
                       src={item.icon}
                       alt={item.title}
@@ -127,21 +127,21 @@ export default function ProfileTasks({ onDone }) {
                     />
                   </span>
                   {isDone && (
-                    <span className="duo-solid absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#58CC02] border-2 border-white grid place-items-center text-white">
+                    <span className="duo-solid absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#0066EB] border-2 border-white grid place-items-center text-white">
                       <Check size={11} strokeWidth={3.2} />
                     </span>
                   )}
                 </div>
 
                 <div className="flex-1 min-w-0">
-                  <p className={`text-[13.5px] font-black leading-tight ${isDone ? 'text-[#777777]' : 'text-[#2B2B2B]'}`}>
+                  <p className={`text-[13.5px] font-extrabold leading-tight ${isDone ? 'text-[#64748B]' : 'text-[#0F172A]'}`}>
                     {item.title}
                   </p>
-                  <p className="text-[11px] font-bold text-[#666666] mt-0.5 leading-snug">
+                  <p className="text-[11px] font-bold text-[#64748B] mt-0.5 leading-snug">
                     {item.desc}
                   </p>
                   <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#E6F9D5] border border-[#BCEE8E] text-[11px] font-black num text-[#46A302]">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#EEF6FF] border border-[#D6E8FF] text-[11px] font-extrabold num text-[#0066EB]">
                       <Zap size={10} /> +{item.reward} HNR
                     </span>
                     <span className="text-[10px] font-bold text-[#888888]">Daily · Live check</span>
@@ -149,7 +149,7 @@ export default function ProfileTasks({ onDone }) {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 mt-3 pt-2.5 border-t border-[#F0F0F0]">
+              <div className="flex items-center gap-2 mt-3 pt-2.5 border-t border-[#F1F5F9]">
                 <button
                   type="button"
                   onClick={() => doHelper(item.key)}

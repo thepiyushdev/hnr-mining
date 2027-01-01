@@ -1,8 +1,5 @@
 import HomeCashTasks from '../components/HomeCashTasks.jsx';
 import ProfileTasks from '../components/ProfileTasks.jsx';
-import AdChest from '../components/AdChest.jsx';
-import CreatorTasks from '../components/CreatorTasks.jsx';
-import LuckySpin from '../components/LuckySpin.jsx';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import {
   Trophy, CalendarCheck, Globe, Play, CheckCircle2, Clock,
@@ -82,7 +79,7 @@ function AdsgramTaskRow({ blockId, onRewarded, onEmpty }) {
 
   return (
     <div className="card p-3.5 relative overflow-hidden">
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-emerald-500" />
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-blue-500" />
       <div className="pl-1.5">
         <adsgram-task
           key={reloadKey}
@@ -92,13 +89,13 @@ function AdsgramTaskRow({ blockId, onRewarded, onEmpty }) {
         >
           <span
             slot="reward"
-            className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] font-bold num text-emerald-700"
+            className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[11px] font-bold num text-blue-700"
           >
             +200 HNR
           </span>
           <div
             slot="button"
-            className="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 transition text-white text-xs font-semibold text-center cursor-pointer shadow-glow-emerald"
+            className="py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 transition text-white text-xs font-semibold text-center cursor-pointer shadow-glow-emerald"
           >
             Start
           </div>
@@ -110,7 +107,7 @@ function AdsgramTaskRow({ blockId, onRewarded, onEmpty }) {
           </div>
           <div
             slot="done"
-            className="py-1.5 px-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-semibold text-center"
+            className="py-1.5 px-2.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 text-[11px] font-semibold text-center"
           >
             Done
           </div>
@@ -255,11 +252,11 @@ export default function Tasks({ goTab }) {
             return (
               <div key={t.id} className={`relative overflow-hidden rounded-2xl p-3.5 border flex items-center gap-3.5 transition ${locked ? 'bg-slate-50 border-slate-200/70' : 'bg-white border-slate-200 shadow-card'}`}>
                 <div className="relative w-12 h-12 shrink-0">
-                  <span className="w-12 h-12 rounded-2xl overflow-hidden border-2 border-[#E5E5E5] bg-white block">
+                  <span className="w-12 h-12 rounded-2xl overflow-hidden border border-[#E6ECF5] bg-white block">
                     <img src={task3dIcon(t)} alt="" loading="lazy" decoding="async" className={`w-full h-full object-cover scale-[1.08] ${locked ? 'opacity-65' : ''}`} />
                   </span>
                   {locked && (
-                    <span className="duo-solid absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#58CC02] border-2 border-white grid place-items-center text-white">
+                    <span className="duo-solid absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#0066EB] border-2 border-white grid place-items-center text-white">
                       <Check size={11} strokeWidth={3.2} />
                     </span>
                   )}
@@ -268,7 +265,7 @@ export default function Tasks({ goTab }) {
                   <p className={`text-[13px] font-semibold truncate ${locked ? 'text-slate-500' : 'text-ink'}`}>{t.title}</p>
                   {t.description && <p className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">{t.description}</p>}
                   <div className="flex items-center gap-2 mt-1.5">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-100 text-[11px] font-bold num text-emerald-700"><Zap size={10} />+{f(t.reward)} HNR</span>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 border border-blue-100 text-[11px] font-bold num text-blue-700"><Zap size={10} />+{f(t.reward)} HNR</span>
                     {t.type === 'ad' && <span className="text-[10px] font-medium text-slate-400">1h cooldown</span>}
                     {t.type === 'daily' && <span className="text-[10px] font-medium text-slate-400">24h reset</span>}
                   </div>
@@ -277,13 +274,13 @@ export default function Tasks({ goTab }) {
                   <Pill c="green"><CheckCircle2 size={11} />Done</Pill>
                 ) : t.url && !isReady ? (
                   <button disabled={!!secs} onClick={() => go(t)}
-                    className={`shrink-0 min-w-[74px] px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition active:scale-95 ${secs ? 'bg-emerald-50 border border-emerald-200 text-emerald-700 num' : 'bg-g-violet text-white shadow-glow-violet hover:brightness-105'}`}>
+                    className={`shrink-0 min-w-[74px] px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition active:scale-95 ${secs ? 'bg-blue-50 border border-blue-200 text-blue-700 num' : 'bg-g-violet text-white shadow-glow-violet hover:brightness-105'}`}>
                     {secs ? <><Clock size={12} />{secs}s</> : <>Open <ExternalLink size={12} /></>}
                   </button>
                 ) : (
                   <button onClick={() => claim(t)} className="btn-primary shrink-0 !px-4 !py-2 !text-xs">Claim</button>
                 )}
-                {!!secs && <span className="absolute bottom-0 left-0 h-0.5 bg-emerald-500 transition-all duration-1000 ease-linear" style={{ width: `${((15 - secs) / 15) * 100}%` }} />}
+                {!!secs && <span className="absolute bottom-0 left-0 h-0.5 bg-blue-500 transition-all duration-1000 ease-linear" style={{ width: `${((15 - secs) / 15) * 100}%` }} />}
               </div>
             );
           })}
@@ -323,23 +320,23 @@ export default function Tasks({ goTab }) {
       {/* Live top 10 */}
       <div className="space-y-2.5 pt-1">
         <div className="flex items-center justify-between px-1">
-          <h2 className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.11em] text-slate-500"><Crown size={13} className="text-amber-500" /> Top 10 Miners</h2>
-          <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-emerald-700"><Dot on /> LIVE</span>
+          <h2 className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.11em] text-slate-500"><Crown size={13} className="text-blue-500" /> Top 10 Miners</h2>
+          <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-blue-700"><Dot on /> LIVE</span>
         </div>
         <div className="card divide-y divide-slate-100 overflow-hidden">
           {leaders.length === 0 && <p className="p-5 text-center text-xs text-slate-400">Loading live rankings…</p>}
           {leaders.map((u) => {
             const top3 = u.rank <= 3;
             return (
-              <div key={u.rank} className={`relative px-3.5 py-3 flex items-center gap-3 ${u.is_me ? 'bg-emerald-50/70' : ''}`}>
-                {u.is_me && <span className="absolute inset-y-0 left-0 w-1 bg-emerald-500" />}
-                <span className={`w-8 h-8 rounded-xl grid place-items-center num text-xs font-bold shrink-0 ${u.rank <= 3 ? 'hnr-rank-glow ' : ''}${u.rank === 1 ? 'bg-g-amber text-white shadow-glow-amber' : u.rank === 2 ? 'bg-gradient-to-br from-slate-300 to-slate-500 text-white' : u.rank === 3 ? 'bg-gradient-to-br from-orange-300 to-amber-700 text-white' : 'bg-slate-100 text-slate-500'}`}>
+              <div key={u.rank} className={`relative px-3.5 py-3 flex items-center gap-3 ${u.is_me ? 'bg-blue-50/70' : ''}`}>
+                {u.is_me && <span className="absolute inset-y-0 left-0 w-1 bg-blue-500" />}
+                <span className={`w-8 h-8 rounded-xl grid place-items-center num text-xs font-bold shrink-0 ${u.rank <= 3 ? 'hnr-rank-glow ' : ''}${u.rank === 1 ? 'bg-g-amber text-white shadow-glow-amber' : u.rank === 2 ? 'bg-gradient-to-br from-slate-300 to-slate-500 text-white' : u.rank === 3 ? 'bg-gradient-to-br from-blue-300 to-blue-700 text-white' : 'bg-slate-100 text-slate-500'}`}>
                   {u.rank === 1 ? 1 : u.rank}
                 </span>
                 <div className="flex-1 min-w-0">
                   <p className="text-[13px] font-semibold truncate">
                     {u.name}
-                    {u.is_me && <span className="ml-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 align-middle">YOU</span>}
+                    {u.is_me && <span className="ml-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 align-middle">YOU</span>}
                   </p>
                   <p className="text-[10px] text-slate-500 mt-0.5">{u.verified_refs || 0} verified referrals</p>
                 </div>

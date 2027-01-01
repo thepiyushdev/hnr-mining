@@ -188,13 +188,13 @@ function AdsgramTaskQueue({ doneCount, onStepDone, onFallbackOpen, busy }) {
               key={i}
               className={`rounded-xl px-2 py-2 border text-center transition ${
                 isDone
-                  ? 'bg-emerald-500/20 border-lime-400/60 text-lime-300'
+                  ? 'bg-blue-500/20 border-blue-400/60 text-blue-300'
                   : isCurrent
-                  ? 'bg-[#07150E] border-emerald-400 text-white shadow-[0_0_12px_rgba(52,211,153,0.25)]'
-                  : 'bg-black/45 border-emerald-500/20 text-emerald-500/50'
+                  ? 'bg-[#0F172A] border-blue-400 text-white shadow-[0_0_12px_rgba(0,122,255,0.25)]'
+                  : 'bg-black/45 border-blue-500/20 text-blue-500/50'
               }`}
             >
-              <p className="text-[10px] font-black uppercase">Task #{i + 1}</p>
+              <p className="text-[10px] font-extrabold uppercase">Task #{i + 1}</p>
               <p className="text-[9px] font-bold mt-0.5">
                 {isDone ? 'Done ✓' : isCurrent ? 'Active' : 'Waiting'}
               </p>
@@ -204,15 +204,15 @@ function AdsgramTaskQueue({ doneCount, onStepDone, onFallbackOpen, busy }) {
       </div>
 
       {allDone ? (
-        <div className="rounded-xl px-3.5 py-3.5 bg-emerald-500/15 border border-lime-400/60 flex items-center justify-between gap-2">
+        <div className="rounded-xl px-3.5 py-3.5 bg-blue-500/15 border border-blue-400/60 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <CheckCircle2 size={20} className="text-lime-400 shrink-0" />
+            <CheckCircle2 size={20} className="text-blue-400 shrink-0" />
             <div className="min-w-0">
-              <p className="text-xs font-black text-lime-300">All 3 Tasks Completed!</p>
-              <p className="text-[10px] text-emerald-200/80">Upload all 3 join screenshots below to claim +60 Coins</p>
+              <p className="text-xs font-extrabold text-blue-300">All 3 Tasks Completed!</p>
+              <p className="text-[10px] text-blue-200/80">Upload all 3 join screenshots below to claim +60 Coins</p>
             </div>
           </div>
-          <span className="px-2.5 py-1 rounded-lg bg-lime-400 text-[#050A07] text-[10px] font-black uppercase shrink-0">
+          <span className="px-2.5 py-1 rounded-lg bg-blue-400 text-[#0F172A] text-[10px] font-extrabold uppercase shrink-0">
             3/3 ✓
           </span>
         </div>
@@ -221,41 +221,41 @@ function AdsgramTaskQueue({ doneCount, onStepDone, onFallbackOpen, busy }) {
           <button
             disabled={busy}
             onClick={onFallbackOpen}
-            className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-400 text-[#050A07] font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95"
+            className="w-full py-3 rounded-xl bg-gradient-to-r from-blue-500 to-blue-400 text-[#0F172A] font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95"
           >
             <Zap size={14} /> {busy ? 'Opening Task…' : `Open Sponsor Task #${doneCount + 1} of 3`}
           </button>
         ) : (
           <div className="space-y-2">
-            <div className="flex items-center justify-between px-1 text-[10px] font-bold text-emerald-300/80">
+            <div className="flex items-center justify-between px-1 text-[10px] font-bold text-blue-300/80">
               <span>Now Completing: Task #{doneCount + 1} of 3</span>
               <button
                 type="button"
                 onClick={() => { setTadsFailed(false); setRetryKey((k) => k + 1); }}
-                className="text-lime-300 inline-flex items-center gap-1"
+                className="text-blue-300 inline-flex items-center gap-1"
               >
                 <RefreshCw size={10} /> Reload
               </button>
             </div>
-            <div className="rounded-xl p-3 bg-[#07150E] border border-emerald-400/50 text-emerald-50 min-h-[72px]">
+            <div className="rounded-xl p-3 bg-[#0F172A] border border-blue-400/50 text-blue-50 min-h-[72px]">
               <div id="tads-container-13904" />
             </div>
           </div>
         )
       ) : (
         <div className="space-y-2">
-          <div className="flex items-center justify-between px-1 text-[10px] font-bold text-emerald-300/80">
+          <div className="flex items-center justify-between px-1 text-[10px] font-bold text-blue-300/80">
             <span>Now Completing: Task #{doneCount + 1} of 3</span>
             <button
               type="button"
               onClick={() => setForceTads(true)}
-              className="text-amber-300 underline"
+              className="text-blue-300 underline"
             >
               Same task? Switch
             </button>
           </div>
           <div
-            className="rounded-xl p-3 bg-[#07150E] border border-emerald-400/50 text-emerald-50"
+            className="rounded-xl p-3 bg-[#0F172A] border border-blue-400/50 text-blue-50"
             style={{
               '--adsgram-task-font-size': '13px',
               '--adsgram-task-icon-size': '40px',
@@ -265,22 +265,22 @@ function AdsgramTaskQueue({ doneCount, onStepDone, onFallbackOpen, busy }) {
             }}
           >
             <adsgram-task key={retryKey} ref={taskRef} data-block-id={ADSGRAM_TASK_BLOCK_ID} class="block w-full text-white">
-              <span slot="reward" className="text-[11px] font-black text-lime-300">Sponsor Task</span>
+              <span slot="reward" className="text-[11px] font-extrabold text-blue-300">Sponsor Task</span>
               <span
                 slot="button"
-                className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-lime-400 text-[#050A07] text-xs font-black uppercase"
+                className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-gradient-to-r from-blue-500 to-blue-400 text-[#0F172A] text-xs font-extrabold uppercase"
               >
                 Start
               </span>
               <span
                 slot="claim"
-                className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-lime-400 text-[#050A07] text-xs font-black uppercase"
+                className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-blue-400 text-[#0F172A] text-xs font-extrabold uppercase"
               >
                 Claim
               </span>
               <span
                 slot="done"
-                className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-emerald-950 border border-emerald-500/40 text-emerald-300 text-xs font-black uppercase"
+                className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-[#007AFF] border border-blue-500/40 text-blue-300 text-xs font-extrabold uppercase"
               >
                 Done ✓
               </span>
@@ -355,21 +355,21 @@ function SwipeWithdraw({ disabled, busy, label, sub, onConfirm }) {
         style={{ touchAction: 'none' }}
         className={`relative h-[58px] rounded-2xl p-1 select-none overflow-hidden border transition ${
           disabled
-            ? 'bg-[#0B140F] border-emerald-950 opacity-60 cursor-not-allowed'
-            : 'bg-[#07150E] border-emerald-400/60 shadow-[0_0_24px_rgba(16,185,129,0.28)] cursor-grab'
+            ? 'bg-[#0F172A] border-blue-900 opacity-60 cursor-not-allowed'
+            : 'bg-[#0F172A] border-blue-400/60 shadow-[0_0_24px_rgba(0,122,255,0.28)] cursor-grab'
         }`}
       >
-        <div ref={fillRef} style={{ width: 56 }} className="pointer-events-none absolute inset-y-1 left-1 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-400 opacity-90" />
+        <div ref={fillRef} style={{ width: 56 }} className="pointer-events-none absolute inset-y-1 left-1 rounded-xl bg-gradient-to-r from-blue-500 to-blue-400 opacity-90" />
         <div ref={textRef} className="pointer-events-none absolute inset-0 flex items-center justify-center pl-12 pr-4">
-          <span className={`text-xs font-extrabold tracking-wide ${disabled ? 'text-emerald-700' : 'text-emerald-50'}`}>
+          <span className={`text-xs font-extrabold tracking-wide ${disabled ? 'text-blue-700' : 'text-blue-50'}`}>
             {busy ? 'Submitting…' : label}
           </span>
         </div>
-        <div ref={thumbRef} style={{ transform: 'translate3d(0,0,0)' }} className={`relative z-10 w-[50px] h-[46px] rounded-xl grid place-items-center shadow-lg ${disabled ? 'bg-emerald-950 text-emerald-700' : 'bg-white text-emerald-400 border border-emerald-400/60'}`}>
+        <div ref={thumbRef} style={{ transform: 'translate3d(0,0,0)' }} className={`relative z-10 w-[50px] h-[46px] rounded-xl grid place-items-center shadow-lg ${disabled ? 'bg-[#007AFF] text-blue-700' : 'bg-white text-blue-400 border border-blue-400/60'}`}>
           {busy || done ? <Check size={19} strokeWidth={3} /> : disabled ? <Lock size={16} /> : <ArrowRight size={19} strokeWidth={2.75} />}
         </div>
       </div>
-      {sub && <p className="text-[10px] text-center text-emerald-300/60">{sub}</p>}
+      {sub && <p className="text-[10px] text-center text-blue-300/60">{sub}</p>}
     </div>
   );
 }
@@ -640,49 +640,49 @@ export default function Earn({ onExit }) {
 
   return (
     <div
-      className="min-h-screen max-w-md mx-auto pb-24 text-emerald-50 relative overflow-x-hidden"
+      className="min-h-screen max-w-md mx-auto pb-24 text-blue-50 relative overflow-x-hidden"
       style={{
-        backgroundColor: '#050A07',
-        backgroundImage: 'radial-gradient(circle at 15% 0%, rgba(16,185,129,0.22), transparent 45%), radial-gradient(circle at 90% 25%, rgba(132,204,22,0.14), transparent 40%), linear-gradient(rgba(16,185,129,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(16,185,129,0.04) 1px, transparent 1px)',
+        backgroundColor: '#0F172A',
+        backgroundImage: 'radial-gradient(circle at 15% 0%, rgba(0,122,255,0.22), transparent 45%), radial-gradient(circle at 90% 25%, rgba(0,122,255,0.14), transparent 40%), linear-gradient(rgba(0,122,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0,122,255,0.04) 1px, transparent 1px)',
         backgroundSize: '100% 100%, 100% 100%, 24px 24px, 24px 24px',
       }}
     >
       {/* Top Cash Mode Header */}
-      <header className="sticky top-0 z-30 bg-white/95  border-b border-emerald-500/25 px-3.5 py-2.5 flex items-center justify-between gap-2">
-        <button onClick={onExit} className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-950/80 border border-emerald-500/35 text-[11px] font-bold text-emerald-300 active:scale-95">
+      <header className="sticky top-0 z-30 bg-white/95  border-b border-blue-500/25 px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <button onClick={onExit} className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-blue-900/80 border border-blue-500/35 text-[11px] font-bold text-blue-300 active:scale-95">
           <ArrowLeft size={13} /> Mining
         </button>
         <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#34d399]" />
-          <span className="font-display text-sm font-black tracking-wider uppercase text-emerald-300">CASH<span className="text-lime-400">MODE</span></span>
+          <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse shadow-[0_0_8px_#007AFF]" />
+          <span className="font-display text-sm font-extrabold tracking-wider uppercase text-blue-300">CASH<span className="text-blue-400">MODE</span></span>
         </div>
-        <button onClick={() => load(true)} className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-[11px] font-extrabold text-emerald-200 num active:scale-95">
-          <Coins size={12} className="text-lime-400" /> {f(offerBal)}
+        <button onClick={() => load(true)} className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-blue-500/15 border border-blue-400/40 text-[11px] font-extrabold text-blue-200 num active:scale-95">
+          <Coins size={12} className="text-blue-400" /> {f(offerBal)}
           <RefreshCw size={10} className={refreshing ? 'animate-spin ml-0.5' : 'ml-0.5 opacity-70'} />
         </button>
       </header>
 
       <div className="p-3.5 space-y-3.5">
         {/* Maximalist Vault Strip */}
-        <div className="relative overflow-hidden rounded-2xl p-4 bg-gradient-to-br from-[#0B2216] via-[#07150E] to-[#040B07] border-2 border-emerald-500/40 shadow-[0_0_28px_rgba(16,185,129,0.18)]">
+        <div className="relative overflow-hidden rounded-2xl p-4 bg-gradient-to-br from-[#0F172A] via-[#0F172A] to-[#0F172A] border-2 border-blue-500/40 shadow-[0_0_28px_rgba(0,122,255,0.18)]">
           <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-[10px] font-black uppercase tracking-wider text-emerald-300">
-              <Flame size={11} className="text-lime-400" /> Instant Cash Vault
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-500/20 border border-blue-400/40 text-[10px] font-extrabold uppercase tracking-wider text-blue-300">
+              <Flame size={11} className="text-blue-400" /> Instant Cash Vault
             </span>
-            <span className="text-[10px] font-bold text-emerald-300/80 num">2,000 = $1 / ₹100</span>
+            <span className="text-[10px] font-bold text-blue-300/80 num">2,000 = $1 / ₹100</span>
           </div>
           <div className="mt-3 grid grid-cols-3 gap-2">
-            <div className="rounded-xl bg-black/50 border border-emerald-500/25 p-2.5">
-              <p className="text-[9px] uppercase font-bold text-emerald-400/70">Cash Coins</p>
-              <p className="num text-lg font-black text-white mt-0.5">{f(offerBal)}</p>
+            <div className="rounded-xl bg-black/50 border border-blue-500/25 p-2.5">
+              <p className="text-[9px] uppercase font-bold text-blue-400/70">Cash Coins</p>
+              <p className="num text-lg font-extrabold text-white mt-0.5">{f(offerBal)}</p>
             </div>
-            <div className="rounded-xl bg-black/50 border border-emerald-500/25 p-2.5">
-              <p className="text-[9px] uppercase font-bold text-emerald-400/70">INR Value</p>
-              <p className="num text-lg font-black text-lime-400 mt-0.5">₹{inrVal}</p>
+            <div className="rounded-xl bg-black/50 border border-blue-500/25 p-2.5">
+              <p className="text-[9px] uppercase font-bold text-blue-400/70">INR Value</p>
+              <p className="num text-lg font-extrabold text-blue-400 mt-0.5">₹{inrVal}</p>
             </div>
-            <div className="rounded-xl bg-black/50 border border-emerald-500/25 p-2.5">
-              <p className="text-[9px] uppercase font-bold text-emerald-400/70">BEP-20</p>
-              <p className="num text-lg font-black text-emerald-300 mt-0.5">${usdtVal}</p>
+            <div className="rounded-xl bg-black/50 border border-blue-500/25 p-2.5">
+              <p className="text-[9px] uppercase font-bold text-blue-400/70">BEP-20</p>
+              <p className="num text-lg font-extrabold text-blue-300 mt-0.5">${usdtVal}</p>
             </div>
           </div>
         </div>
@@ -692,7 +692,7 @@ export default function Earn({ onExit }) {
           <button
             type="button"
             onClick={() => setSub('campaign')}
-            className="w-full text-left relative h-24 rounded-2xl overflow-hidden border-2 border-[#FF9600] shadow-[0_4px_0_#D97706] active:translate-y-[2px] transition"
+            className="w-full text-left relative h-24 rounded-2xl overflow-hidden border-2 border-[#007AFF] active:translate-y-[2px] transition"
           >
             <img
               src="/ui/banner_bday_giveaway.webp"
@@ -701,13 +701,13 @@ export default function Earn({ onExit }) {
             />
             <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-transparent px-3.5 py-2.5 flex items-center justify-between">
               <div>
-                <span className="inline-block px-2 py-0.5 rounded-full bg-[#FF9600] text-white text-[9px] font-black uppercase tracking-wider">
+                <span className="inline-block px-2 py-0.5 rounded-full bg-[#007AFF] text-white text-[9px] font-extrabold uppercase tracking-wider">
                   3-Day Birthday Event
                 </span>
-                <span className="block text-[16px] font-black text-white leading-tight mt-0.5 drop-shadow">
+                <span className="block text-[16px] font-extrabold text-white leading-tight mt-0.5 drop-shadow">
                   ₹10,000 Prize Pool
                 </span>
-                <span className="block text-[11px] font-bold text-[#FFE500]">
+                <span className="block text-[11px] font-bold text-[#007AFF]">
                   30+ Mega Offers · Every qualified user wins →
                 </span>
               </div>
@@ -728,17 +728,17 @@ export default function Earn({ onExit }) {
             <div className="duo-card p-4 bg-white space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-11 h-11 rounded-2xl overflow-hidden border-2 border-[#E5E5E5] bg-white shrink-0 block"><img src="/ui/icon_trophy.webp" alt="" className="w-full h-full object-cover scale-[1.08]" /></span>
+                  <span className="w-11 h-11 rounded-2xl overflow-hidden border border-[#E6ECF5] bg-white shrink-0 block"><img src="/ui/icon_trophy.webp" alt="" className="w-full h-full object-cover scale-[1.08]" /></span>
                   <div>
-                    <h2 className="text-sm font-black uppercase tracking-wide text-white">Super Offers Wall</h2>
-                    <p className="text-[11px] text-emerald-200/75">Direct high-paying tasks · Zero ads · Paid on verification</p>
+                    <h2 className="text-sm font-extrabold uppercase tracking-wide text-white">Super Offers Wall</h2>
+                    <p className="text-[11px] text-blue-200/75">Direct high-paying tasks · Zero ads · Paid on verification</p>
                   </div>
                 </div>
-                <span className="px-2 py-1 rounded-lg bg-lime-400/20 border border-lime-400/50 text-[10px] font-black text-lime-300 num shrink-0">
+                <span className="px-2 py-1 rounded-lg bg-blue-400/20 border border-blue-400/50 text-[10px] font-extrabold text-blue-300 num shrink-0">
                   Auto Credit
                 </span>
               </div>
-              <p className="text-[11px] text-amber-200/85 bg-amber-500/10 border border-amber-400/30 rounded-xl px-3 py-2 leading-relaxed">
+              <p className="text-[11px] text-blue-200/85 bg-blue-500/10 border border-blue-400/30 rounded-xl px-3 py-2 leading-relaxed">
                 Complete any offer genuinely using the <b>Start Offer</b> button below &amp; upload proof. Rewards credit directly after partner verification.
               </p>
             </div>
@@ -763,36 +763,36 @@ export default function Earn({ onExit }) {
                       key={o.id}
                       className={`rounded-2xl p-4 bg-white border-2 space-y-3 transition ${
                         isApproved
-                          ? 'border-lime-400/60'
+                          ? 'border-blue-400/60'
                           : isPending
-                          ? 'border-amber-400/50'
+                          ? 'border-blue-400/50'
                           : isOpen
-                          ? 'border-lime-400/70 shadow-[0_0_20px_rgba(163,230,53,0.16)]'
-                          : 'border-emerald-500/35'
+                          ? 'border-blue-400/70 shadow-[0_0_20px_rgba(0,122,255,0.16)]'
+                          : 'border-blue-500/35'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2.5">
                         <div className="min-w-0">
-                          <h3 className="text-sm font-black text-white leading-snug">{o.title}</h3>
+                          <h3 className="text-sm font-extrabold text-white leading-snug">{o.title}</h3>
                           <div className="flex items-center gap-1.5 flex-wrap mt-1">
-                            <span className="px-2 py-0.5 rounded-md bg-lime-400 text-[#050A07] num text-[11px] font-black">
+                            <span className="px-2 py-0.5 rounded-md bg-blue-400 text-[#0F172A] num text-[11px] font-extrabold">
                               +{f(o.reward_hnr)} Coins
                             </span>
-                            <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/40 num text-[11px] font-black text-lime-300">
+                            <span className="px-2 py-0.5 rounded-md bg-blue-500/20 border border-blue-400/40 num text-[11px] font-extrabold text-blue-300">
                               ₹{inrReward}
                             </span>
                             {isApproved && (
-                              <span className="px-2 py-0.5 rounded-md bg-emerald-500/25 text-lime-300 text-[10px] font-black uppercase">
+                              <span className="px-2 py-0.5 rounded-md bg-blue-500/25 text-blue-300 text-[10px] font-extrabold uppercase">
                                 Verified ✓
                               </span>
                             )}
                             {isPending && (
-                              <span className="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[10px] font-black uppercase">
+                              <span className="px-2 py-0.5 rounded-md bg-blue-500/20 text-blue-300 text-[10px] font-extrabold uppercase">
                                 Pending Review
                               </span>
                             )}
                             {isRejected && (
-                              <span className="px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 text-[10px] font-black uppercase">
+                              <span className="px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 text-[10px] font-extrabold uppercase">
                                 Rejected · Retry
                               </span>
                             )}
@@ -803,10 +803,10 @@ export default function Earn({ onExit }) {
                           <button
                             type="button"
                             onClick={() => setExpandedOffer(isOpen ? null : o.id)}
-                            className={`px-3 py-2 rounded-xl text-[11px] font-black uppercase shrink-0 active:scale-95 transition ${
+                            className={`px-3 py-2 rounded-xl text-[11px] font-extrabold uppercase shrink-0 active:scale-95 transition ${
                               isOpen
-                                ? 'bg-emerald-950 border border-emerald-500/40 text-emerald-300'
-                                : 'bg-gradient-to-r from-emerald-500 to-lime-400 text-[#050A07]'
+                                ? 'bg-[#007AFF] border border-blue-500/40 text-blue-300'
+                                : 'bg-gradient-to-r from-blue-500 to-blue-400 text-[#0F172A]'
                             }`}
                           >
                             {isOpen ? 'Close' : 'Earn →'}
@@ -821,10 +821,10 @@ export default function Earn({ onExit }) {
                       )}
 
                       {isOpen && !isLocked && (
-                        <div className="pt-2 border-t border-emerald-500/20 space-y-3">
-                          <div className="rounded-xl p-3 bg-black/55 border border-emerald-500/25 space-y-1">
-                            <p className="text-[10px] font-black uppercase tracking-wider text-emerald-400">How to Complete</p>
-                            <p className="text-xs text-emerald-100/90 whitespace-pre-line leading-relaxed">{o.steps}</p>
+                        <div className="pt-2 border-t border-blue-500/20 space-y-3">
+                          <div className="rounded-xl p-3 bg-black/55 border border-blue-500/25 space-y-1">
+                            <p className="text-[10px] font-extrabold uppercase tracking-wider text-blue-400">How to Complete</p>
+                            <p className="text-xs text-blue-100/90 whitespace-pre-line leading-relaxed">{o.steps}</p>
                           </div>
 
                           <button
@@ -833,23 +833,23 @@ export default function Earn({ onExit }) {
                               if (!tgId) return toast('warn', 'Telegram Required', 'Open inside Telegram.');
                               openLink(buildTrackingUrl(o.tracking_url, tgId));
                             }}
-                            className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-400 text-[#050A07] font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95 shadow-[0_0_16px_rgba(52,211,153,0.35)]"
+                            className="w-full py-3 rounded-xl bg-gradient-to-r from-blue-500 to-blue-400 text-[#0F172A] font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95 shadow-[0_0_16px_rgba(0,122,255,0.35)]"
                           >
                             Start Offer <ExternalLink size={14} />
                           </button>
 
-                          <div className="rounded-xl p-3 bg-black/55 border border-emerald-500/30 space-y-2.5">
-                            <p className="text-[11px] font-black uppercase tracking-wider text-emerald-300">
+                          <div className="rounded-xl p-3 bg-black/55 border border-blue-500/30 space-y-2.5">
+                            <p className="text-[11px] font-extrabold uppercase tracking-wider text-blue-300">
                               Upload Completion Screenshot
                             </p>
-                            <label className="block w-full py-3 px-3 rounded-xl border-2 border-dashed border-emerald-400/50 bg-[#07150E]/80 text-center cursor-pointer hover:border-lime-400 transition">
+                            <label className="block w-full py-3 px-3 rounded-xl border-2 border-dashed border-blue-400/50 bg-[#0F172A]/80 text-center cursor-pointer hover:border-blue-400 transition">
                               <input
                                 type="file"
                                 accept="image/*"
                                 onChange={(e) => onSuperFilePick(o.id, e)}
                                 className="hidden"
                               />
-                              <span className="inline-flex items-center gap-2 text-xs font-bold text-emerald-200">
+                              <span className="inline-flex items-center gap-2 text-xs font-bold text-blue-200">
                                 <Upload size={14} /> {previewImg ? 'Change Screenshot' : 'Select Proof Screenshot'}
                               </span>
                             </label>
@@ -858,7 +858,7 @@ export default function Earn({ onExit }) {
                               <img
                                 src={previewImg}
                                 alt="Offer proof"
-                                className="w-full max-h-44 object-contain rounded-lg border border-emerald-500/40 bg-black"
+                                className="w-full max-h-44 object-contain rounded-lg border border-blue-500/40 bg-black"
                               />
                             )}
 
@@ -866,10 +866,10 @@ export default function Earn({ onExit }) {
                               type="button"
                               disabled={!previewImg || submittingSuperId === o.id}
                               onClick={() => submitSuperProof(o)}
-                              className={`w-full py-3 rounded-xl font-black text-xs uppercase tracking-wider transition ${
+                              className={`w-full py-3 rounded-xl font-extrabold text-xs uppercase tracking-wider transition ${
                                 previewImg && submittingSuperId !== o.id
-                                  ? 'bg-lime-400 text-[#050A07] active:scale-95'
-                                  : 'bg-emerald-950 text-emerald-500/60 border border-emerald-800 cursor-not-allowed'
+                                  ? 'bg-blue-400 text-[#0F172A] active:scale-95'
+                                  : 'bg-[#007AFF] text-blue-500/60 border border-blue-800 cursor-not-allowed'
                               }`}
                             >
                               {submittingSuperId === o.id
@@ -887,23 +887,23 @@ export default function Earn({ onExit }) {
 
             {/* Super Offer Submission History */}
             {superSubs.length > 0 && (
-              <div className="rounded-2xl p-4 bg-white border border-emerald-500/30 space-y-2">
-                <p className="text-xs font-black uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
-                  <ShieldCheck size={14} className="text-lime-400" /> Your Super Offer Proofs
+              <div className="rounded-2xl p-4 bg-white border border-blue-500/30 space-y-2">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-blue-300 flex items-center gap-1.5">
+                  <ShieldCheck size={14} className="text-blue-400" /> Your Super Offer Proofs
                 </p>
-                <div className="divide-y divide-emerald-500/15">
+                <div className="divide-y divide-blue-500/15">
                   {superSubs.map((s) => (
                     <div key={s.id} className="py-2.5 flex items-center justify-between gap-2 text-xs">
                       <div className="min-w-0">
                         <p className="font-bold text-white truncate">{s.offer_title}</p>
-                        <p className="text-[10px] text-emerald-400/65 num">
+                        <p className="text-[10px] text-blue-400/65 num">
                           +{f(s.reward_hnr)} Coins (₹{(Number(s.reward_hnr || 0) / 20).toFixed(2)}) · {new Date(s.created_at).toLocaleDateString()}
                         </p>
                       </div>
-                      <span className={`px-2 py-0.5 rounded-lg text-[10px] font-black uppercase shrink-0 ${
-                        s.status === 'approved' ? 'bg-emerald-500/20 text-lime-300 border border-emerald-400/40' :
+                      <span className={`px-2 py-0.5 rounded-lg text-[10px] font-extrabold uppercase shrink-0 ${
+                        s.status === 'approved' ? 'bg-blue-500/20 text-blue-300 border border-blue-400/40' :
                         s.status === 'rejected' ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' :
-                        'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                        'bg-blue-500/20 text-blue-300 border border-blue-500/40'
                       }`}>{s.status}</span>
                     </div>
                   ))}
@@ -916,38 +916,38 @@ export default function Earn({ onExit }) {
         {/* TAB 1: MEGA OFFER */}
         {sub === 'mega' && (
           <div className="space-y-3.5">
-            <div className="rounded-2xl p-4 bg-white border-2 border-emerald-500/40 space-y-3">
+            <div className="rounded-2xl p-4 bg-white border-2 border-blue-500/40 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-lime-400 text-[#050A07] grid place-items-center shadow-[0_0_16px_rgba(16,185,129,0.5)]">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-400 text-[#0F172A] grid place-items-center shadow-[0_0_16px_rgba(0,122,255,0.5)]">
                     <Gem size={20} strokeWidth={2.5} />
                   </div>
                   <div>
-                    <h2 className="text-sm font-black uppercase tracking-wide text-white">Mega Offer Quest</h2>
-                    <p className="text-[11px] text-emerald-300/75">Collect {target} Gems → 3 Tasks (+{MEGA_REWARD_HNR} Coins / $0.03)</p>
+                    <h2 className="text-sm font-extrabold uppercase tracking-wide text-white">Mega Offer Quest</h2>
+                    <p className="text-[11px] text-blue-300/75">Collect {target} Gems → 3 Tasks (+{MEGA_REWARD_HNR} Coins / $0.03)</p>
                   </div>
                 </div>
-                <span className="px-2.5 py-1 rounded-xl bg-emerald-500/20 border border-emerald-400/50 num text-xs font-black text-lime-300">
+                <span className="px-2.5 py-1 rounded-xl bg-blue-500/20 border border-blue-400/50 num text-xs font-extrabold text-blue-300">
                   {Math.min(gems, target)}/{target} 💎
                 </span>
               </div>
 
-              <div className="h-2.5 rounded-full bg-black/70 border border-emerald-500/30 overflow-hidden p-0.5">
+              <div className="h-2.5 rounded-full bg-black/70 border border-blue-500/30 overflow-hidden p-0.5">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-lime-400 to-emerald-300 transition-all duration-300"
+                  className="h-full rounded-full bg-gradient-to-r from-blue-500 via-blue-400 to-blue-300 transition-all duration-300"
                   style={{ width: `${Math.min(100, (gems / target) * 100)}%` }}
                 />
               </div>
 
               {!taskUnlocked ? (
-                <div className="rounded-2xl p-4 bg-black/60 border border-emerald-500/30 space-y-3.5">
+                <div className="rounded-2xl p-4 bg-black/60 border border-blue-500/30 space-y-3.5">
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="font-bold text-emerald-400 flex items-center gap-1"><Calculator size={13} /> Solve to Claim Gem</span>
-                    <span className="num text-emerald-300/70">Quiz #{gems + 1} of {target}</span>
+                    <span className="font-bold text-blue-400 flex items-center gap-1"><Calculator size={13} /> Solve to Claim Gem</span>
+                    <span className="num text-blue-300/70">Quiz #{gems + 1} of {target}</span>
                   </div>
 
-                  <div className="py-4 rounded-xl bg-[#07150E] border border-emerald-400/30 text-center">
-                    <p className="num text-3xl font-black tracking-wider text-lime-300">{quiz.text}</p>
+                  <div className="py-4 rounded-xl bg-[#0F172A] border border-blue-400/30 text-center">
+                    <p className="num text-3xl font-extrabold tracking-wider text-blue-300">{quiz.text}</p>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2.5">
@@ -958,12 +958,12 @@ export default function Earn({ onExit }) {
                         <button
                           key={opt}
                           onClick={() => pickOption(opt)}
-                          className={`py-3 rounded-xl num text-lg font-black border-2 transition active:scale-95 ${
+                          className={`py-3 rounded-xl num text-lg font-extrabold border-2 transition active:scale-95 ${
                             isCorrect
-                              ? 'bg-emerald-500 text-[#050A07] border-lime-300 shadow-[0_0_16px_rgba(16,185,129,0.6)]'
+                              ? 'bg-blue-500 text-[#0F172A] border-blue-300 shadow-[0_0_16px_rgba(0,122,255,0.6)]'
                               : isWrong
                               ? 'bg-rose-950/80 text-rose-300 border-rose-500'
-                              : 'bg-[#0C1F15] text-emerald-100 border-emerald-500/35 hover:border-emerald-400'
+                              : 'bg-[#0F172A] text-blue-100 border-blue-500/35 hover:border-blue-400'
                           }`}
                         >
                           {opt}
@@ -976,21 +976,21 @@ export default function Earn({ onExit }) {
                     <button
                       disabled={adBusy}
                       onClick={claimGem}
-                      className="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 via-lime-400 to-emerald-400 text-[#050A07] font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(52,211,153,0.45)] active:scale-95"
+                      className="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-500 via-blue-400 to-blue-400 text-[#0F172A] font-extrabold text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(0,122,255,0.45)] active:scale-95"
                     >
                       <Gem size={16} /> {adBusy ? 'Loading Ad…' : 'Claim +1 Gem (Watch Ad)'}
                     </button>
                   )}
                 </div>
               ) : (
-                <div className="rounded-2xl p-4 bg-gradient-to-b from-emerald-950/90 to-black border-2 border-lime-400/60 space-y-3.5">
+                <div className="rounded-2xl p-4 bg-gradient-to-b from-blue-900/90 to-black border-2 border-blue-400/60 space-y-3.5">
                   <div className="flex items-center justify-between flex-wrap gap-1.5">
-                    <span className="px-2.5 py-0.5 rounded-full bg-lime-400 text-[#050A07] text-[10px] font-black uppercase">
+                    <span className="px-2.5 py-0.5 rounded-full bg-blue-400 text-[#0F172A] text-[10px] font-extrabold uppercase">
                       3 Tasks ({doneTaskCount}/3 Done)
                     </span>
-                    <span className="num text-xs font-black text-lime-300">+{MEGA_REWARD_HNR} Cash HNR ($0.03 / ₹3)</span>
+                    <span className="num text-xs font-extrabold text-blue-300">+{MEGA_REWARD_HNR} Cash HNR ($0.03 / ₹3)</span>
                   </div>
-                  <p className="text-xs text-emerald-100/90 leading-relaxed">
+                  <p className="text-xs text-blue-100/90 leading-relaxed">
                     1. Complete <b>3 sponsor tasks one by one</b> below &amp; take a <b>join screenshot</b> of each.<br />
                     2. Upload all <b>3 screenshots together</b> to claim <b>+{MEGA_REWARD_HNR} Coins ($0.03)</b>!
                   </p>
@@ -1002,18 +1002,18 @@ export default function Earn({ onExit }) {
                     onFallbackOpen={openFallbackTask}
                   />
 
-                  <div className="rounded-xl p-3 bg-black/65 border border-emerald-500/35 space-y-2.5">
+                  <div className="rounded-xl p-3 bg-black/65 border border-blue-500/35 space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-black uppercase tracking-wider text-emerald-300">
+                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-blue-300">
                         Upload 3 Join Screenshots
                       </span>
-                      <span className={`num text-[11px] font-black ${allProofsReady ? 'text-lime-300' : 'text-amber-300'}`}>
+                      <span className={`num text-[11px] font-extrabold ${allProofsReady ? 'text-blue-300' : 'text-blue-300'}`}>
                         {uploadedCount}/3 Selected
                       </span>
                     </div>
 
                     {uploadedCount < 3 && (
-                      <label className="block w-full py-3.5 px-3 rounded-xl border-2 border-dashed border-emerald-400/50 bg-[#07150E]/80 text-center cursor-pointer hover:border-lime-400 transition">
+                      <label className="block w-full py-3.5 px-3 rounded-xl border-2 border-dashed border-blue-400/50 bg-[#0F172A]/80 text-center cursor-pointer hover:border-blue-400 transition">
                         <input
                           type="file"
                           accept="image/*"
@@ -1021,7 +1021,7 @@ export default function Earn({ onExit }) {
                           onChange={onMultiFilePick}
                           className="hidden"
                         />
-                        <span className="inline-flex items-center gap-2 text-xs font-bold text-emerald-200">
+                        <span className="inline-flex items-center gap-2 text-xs font-bold text-blue-200">
                           <Upload size={15} />
                           {uploadedCount === 0
                             ? 'Select All 3 Screenshots Together'
@@ -1033,8 +1033,8 @@ export default function Earn({ onExit }) {
                     {uploadedCount > 0 && (
                       <div className="grid grid-cols-3 gap-2">
                         {proofImgs.map((src, i) => (
-                          <div key={i} className="relative rounded-lg overflow-hidden border border-emerald-500/40 bg-black">
-                            <span className="absolute top-1 left-1 z-10 px-1.5 py-0.5 rounded bg-black/80 text-[9px] font-black text-lime-300">
+                          <div key={i} className="relative rounded-lg overflow-hidden border border-blue-500/40 bg-black">
+                            <span className="absolute top-1 left-1 z-10 px-1.5 py-0.5 rounded bg-black/80 text-[9px] font-extrabold text-blue-300">
                               #{i + 1}
                             </span>
                             <button
@@ -1054,10 +1054,10 @@ export default function Earn({ onExit }) {
                   <button
                     disabled={!allProofsReady || submittingProof}
                     onClick={submitMegaProof}
-                    className={`w-full py-3.5 rounded-xl font-black text-xs uppercase tracking-wider transition ${
+                    className={`w-full py-3.5 rounded-xl font-extrabold text-xs uppercase tracking-wider transition ${
                       allProofsReady && !submittingProof
-                        ? 'bg-lime-400 text-[#050A07] shadow-[0_0_20px_rgba(163,230,53,0.45)] active:scale-95'
-                        : 'bg-emerald-950 text-emerald-500/60 border border-emerald-800 cursor-not-allowed'
+                        ? 'bg-blue-400 text-[#0F172A] shadow-[0_0_20px_rgba(0,122,255,0.45)] active:scale-95'
+                        : 'bg-[#007AFF] text-blue-500/60 border border-blue-800 cursor-not-allowed'
                     }`}
                   >
                     {submittingProof
@@ -1070,24 +1070,24 @@ export default function Earn({ onExit }) {
               )}
             </div>
 
-            <div className="rounded-2xl p-4 bg-white border border-emerald-500/30 space-y-2.5">
-              <p className="text-xs font-black uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
-                <ShieldCheck size={14} className="text-lime-400" /> Your Mega Offer Proofs
+            <div className="rounded-2xl p-4 bg-white border border-blue-500/30 space-y-2.5">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-blue-300 flex items-center gap-1.5">
+                <ShieldCheck size={14} className="text-blue-400" /> Your Mega Offer Proofs
               </p>
               {(state?.mega_submissions || []).length === 0 ? (
-                <p className="text-xs text-emerald-400/50 text-center py-2">No submissions yet. Complete the gems above!</p>
+                <p className="text-xs text-blue-400/50 text-center py-2">No submissions yet. Complete the gems above!</p>
               ) : (
-                <div className="divide-y divide-emerald-500/15">
+                <div className="divide-y divide-blue-500/15">
                   {state.mega_submissions.map((m) => (
                     <div key={m.id} className="py-2.5 flex items-center justify-between text-xs">
                       <div>
                         <p className="font-bold text-white">Mega Task (+{m.reward_hnr} Coins · ${(Number(m.reward_hnr || 60) / RATE).toFixed(2)})</p>
-                        <p className="text-[10px] text-emerald-400/60">{new Date(m.created_at).toLocaleString()}</p>
+                        <p className="text-[10px] text-blue-400/60">{new Date(m.created_at).toLocaleString()}</p>
                       </div>
-                      <span className={`px-2 py-0.5 rounded-lg text-[10px] font-black uppercase ${
-                        m.status === 'approved' ? 'bg-emerald-500/20 text-lime-300 border border-emerald-400/40' :
+                      <span className={`px-2 py-0.5 rounded-lg text-[10px] font-extrabold uppercase ${
+                        m.status === 'approved' ? 'bg-blue-500/20 text-blue-300 border border-blue-400/40' :
                         m.status === 'rejected' ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' :
-                        'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                        'bg-blue-500/20 text-blue-300 border border-blue-500/40'
                       }`}>{m.status}</span>
                     </div>
                   ))}
@@ -1100,57 +1100,57 @@ export default function Earn({ onExit }) {
         {/* TAB 2: OFFERWALLS & SURVEYS */}
         {sub === 'offerwalls' && (
           <div className="space-y-3.5">
-            <div className="rounded-2xl p-4 bg-white border-2 border-emerald-500/40 space-y-3.5">
+            <div className="rounded-2xl p-4 bg-white border-2 border-blue-500/40 space-y-3.5">
               <div className="flex items-start gap-3">
-                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-lime-400 text-[#050A07] grid place-items-center shrink-0">
+                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-blue-400 text-[#0F172A] grid place-items-center shrink-0">
                   <Sparkles size={20} />
                 </div>
                 <div>
-                  <h2 className="text-sm font-black text-white uppercase">MyLead Offerwall</h2>
-                  <p className="text-[11px] text-emerald-300/75 mt-0.5">Install apps &amp; complete game tasks for instant Cash Coins.</p>
+                  <h2 className="text-sm font-extrabold text-white uppercase">MyLead Offerwall</h2>
+                  <p className="text-[11px] text-blue-300/75 mt-0.5">Install apps &amp; complete game tasks for instant Cash Coins.</p>
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-2 text-center">
                 {[['Quick App', '+200–600'], ['Game Level', '+2,500'], ['Mega Quest', '+9,000']].map(([t, v]) => (
-                  <div key={t} className="rounded-xl p-2 bg-black/60 border border-emerald-500/25">
-                    <p className="text-[9px] uppercase font-bold text-emerald-400/70">{t}</p>
-                    <p className="num text-xs font-black text-lime-300 mt-0.5">{v}</p>
+                  <div key={t} className="rounded-xl p-2 bg-black/60 border border-blue-500/25">
+                    <p className="text-[9px] uppercase font-bold text-blue-400/70">{t}</p>
+                    <p className="num text-xs font-extrabold text-blue-300 mt-0.5">{v}</p>
                   </div>
                 ))}
               </div>
-              <button onClick={openMyLead} className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-400 text-[#050A07] font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95">
+              <button onClick={openMyLead} className="w-full py-3 rounded-xl bg-gradient-to-r from-blue-500 to-blue-400 text-[#0F172A] font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95">
                 Launch Offerwall <ExternalLink size={15} />
               </button>
             </div>
 
-            <div className="rounded-2xl p-4 bg-white border border-emerald-500/35 space-y-3">
+            <div className="rounded-2xl p-4 bg-white border border-blue-500/35 space-y-3">
               <div className="flex items-start gap-3">
-                <div className="w-11 h-11 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-lime-300 grid place-items-center shrink-0">
+                <div className="w-11 h-11 rounded-xl bg-blue-500/20 border border-blue-400/40 text-blue-300 grid place-items-center shrink-0">
                   <ClipboardList size={20} />
                 </div>
                 <div>
-                  <h2 className="text-sm font-black text-white uppercase">Paid Surveys</h2>
-                  <p className="text-[11px] text-emerald-300/75 mt-0.5">Quick 3–8 min surveys paying +400 to +1,800 Cash Coins.</p>
+                  <h2 className="text-sm font-extrabold text-white uppercase">Paid Surveys</h2>
+                  <p className="text-[11px] text-blue-300/75 mt-0.5">Quick 3–8 min surveys paying +400 to +1,800 Cash Coins.</p>
                 </div>
               </div>
-              <button onClick={openSurveys} className="w-full py-3 rounded-xl bg-emerald-950 border border-emerald-400/50 text-emerald-200 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95">
+              <button onClick={openSurveys} className="w-full py-3 rounded-xl bg-[#007AFF] border border-blue-400/50 text-blue-200 font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95">
                 Open Surveys <ExternalLink size={15} />
               </button>
             </div>
 
-            <div className="rounded-2xl p-4 bg-white border border-emerald-500/25 space-y-2">
-              <p className="text-xs font-black uppercase text-emerald-300 flex items-center gap-1.5"><TrendingUp size={14} /> Recent Cash Credits</p>
+            <div className="rounded-2xl p-4 bg-white border border-blue-500/25 space-y-2">
+              <p className="text-xs font-extrabold uppercase text-blue-300 flex items-center gap-1.5"><TrendingUp size={14} /> Recent Cash Credits</p>
               {(state?.credits || []).length === 0 ? (
-                <p className="text-xs text-emerald-400/50 text-center py-2">No credits yet.</p>
+                <p className="text-xs text-blue-400/50 text-center py-2">No credits yet.</p>
               ) : (
-                <div className="divide-y divide-emerald-500/15">
+                <div className="divide-y divide-blue-500/15">
                   {state.credits.map((c) => (
                     <div key={c.id} className="py-2 flex items-center justify-between text-xs">
                       <div>
                         <p className="font-bold capitalize text-white">{c.source.replace('_', ' ')}</p>
-                        <p className="text-[10px] text-emerald-400/60">{new Date(c.created_at).toLocaleString()}</p>
+                        <p className="text-[10px] text-blue-400/60">{new Date(c.created_at).toLocaleString()}</p>
                       </div>
-                      <span className="num font-black text-lime-400">+{f(c.hnr_amount)}</span>
+                      <span className="num font-extrabold text-blue-400">+{f(c.hnr_amount)}</span>
                     </div>
                   ))}
                 </div>
@@ -1183,7 +1183,7 @@ export default function Earn({ onExit }) {
       </div>
 
       {/* Dedicated Cash Mode Bottom Navigation (5 Tabs) */}
-      <nav className="fixed bottom-0 inset-x-0 max-w-md mx-auto z-30 grid grid-cols-5 px-1.5 pt-2 pb-[max(env(safe-area-inset-bottom),10px)] bg-white border-t-2 border-[#E5E5E5]">
+      <nav className="fixed bottom-0 inset-x-0 max-w-md mx-auto z-30 grid grid-cols-5 px-1.5 pt-2 pb-[max(env(safe-area-inset-bottom),10px)] bg-white border-t-2 border-[#E6ECF5]">
         {[
           ['super', 'Super', Crown],
           ['mega', 'Mega', Gem],
@@ -1194,10 +1194,10 @@ export default function Earn({ onExit }) {
           const active = sub === k;
           return (
             <button key={k} onClick={() => setSub(k)} className="flex flex-col items-center gap-1 active:scale-95 transition">
-              <span className={`w-10 h-8 rounded-xl grid place-items-center transition ${active ? 'bg-gradient-to-r from-emerald-500 to-lime-400 text-[#050A07] shadow-[0_0_16px_rgba(52,211,153,0.5)]' : k === 'campaign' ? 'text-amber-300 shadow-[0_0_14px_rgba(251,191,36,0.6)] animate-pulse' : 'text-emerald-500/60'}`}>
+              <span className={`w-10 h-8 rounded-xl grid place-items-center transition ${active ? 'bg-gradient-to-r from-blue-500 to-blue-400 text-[#0F172A] shadow-[0_0_16px_rgba(0,122,255,0.5)]' : k === 'campaign' ? 'text-blue-300 shadow-[0_0_14px_rgba(0,122,255,0.6)] animate-pulse' : 'text-blue-500/60'}`}>
                 <Icn size={17} />
               </span>
-              <span className={`text-[9px] font-black uppercase tracking-wider ${active ? 'text-lime-300' : k === 'campaign' ? 'text-amber-300' : 'text-emerald-500/60'}`}>{lbl}</span>
+              <span className={`text-[9px] font-extrabold uppercase tracking-wider ${active ? 'text-blue-300' : k === 'campaign' ? 'text-blue-300' : 'text-blue-500/60'}`}>{lbl}</span>
             </button>
           );
         })}

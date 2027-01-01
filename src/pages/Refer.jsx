@@ -82,13 +82,13 @@ export default function Refer(){
       <div className="relative grid grid-cols-3 gap-2 mt-4">
         <div className="rounded-2xl bg-white/[0.12] border border-white/[0.15] p-2.5"><Gift size={14} className="text-white"/><p className="num text-lg font-bold mt-1.5">+500</p><p className="text-[9px] font-semibold uppercase tracking-wider text-white/[0.85]">Per invite</p></div>
         <div className="rounded-2xl bg-white/[0.12] border border-white/[0.15] p-2.5"><Percent size={14} className="text-white"/><p className="num text-lg font-bold mt-1.5">10%</p><p className="text-[9px] font-semibold uppercase tracking-wider text-white/[0.85]">Mining cut</p></div>
-        <div className="rounded-2xl bg-emerald-400/25 border border-emerald-200/40 p-2.5"><DollarSign size={14} className="text-emerald-100"/><p className="num text-lg font-bold mt-1.5">20%</p><p className="text-[9px] font-semibold uppercase tracking-wider text-emerald-50">Offer Cash</p></div>
+        <div className="rounded-2xl bg-blue-400/25 border border-blue-200/40 p-2.5"><DollarSign size={14} className="text-blue-100"/><p className="num text-lg font-bold mt-1.5">20%</p><p className="text-[9px] font-semibold uppercase tracking-wider text-blue-50">Offer Cash</p></div>
       </div>
     </div>
 
     {/* One-Tap Share Box */}
     <div className="card p-4 space-y-3">
-      <div className="inset p-3"><p className="lbl mb-1.5 flex items-center gap-1"><Link2 size={11}/>Your referral link</p><p className="num text-[11px] break-all text-violet-700 leading-relaxed">{link}</p></div>
+      <div className="inset p-3"><p className="lbl mb-1.5 flex items-center gap-1"><Link2 size={11}/>Your referral link</p><p className="num text-[11px] break-all text-blue-700 leading-relaxed">{link}</p></div>
       <div className="grid grid-cols-2 gap-2">
         <button onClick={()=>shareRef(p.ref_code,'en')} className="btn-rose"><Share2 size={14}/>Share (EN)</button>
         <button onClick={()=>shareRef(p.ref_code,'hi')} className="btn-primary"><Share2 size={14}/>Share (Hinglish)</button>
@@ -108,21 +108,21 @@ export default function Refer(){
           const isClaimed=claimed.includes(m.id);
           const ready=vRefs>=m.target&&!isClaimed;
           const pct=Math.min(100,Math.round((vRefs/m.target)*100));
-          return <div key={m.id} className={`rounded-2xl p-3 border transition ${ready?'bg-amber-50/70 border-amber-300':'bg-slate-50/70 border-slate-200/80'}`}>
+          return <div key={m.id} className={`rounded-2xl p-3 border transition ${ready?'bg-blue-50/70 border-blue-300':'bg-slate-50/70 border-slate-200/80'}`}>
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-xs font-extrabold text-ink truncate">{m.target} Verified {m.target===1?'Friend':'Friends'} · <span className="text-violet-700">{m.title}</span></p>
-                <p className="text-[11px] font-semibold text-emerald-700 mt-0.5">{m.badge}</p>
+                <p className="text-xs font-extrabold text-ink truncate">{m.target} Verified {m.target===1?'Friend':'Friends'} · <span className="text-blue-700">{m.title}</span></p>
+                <p className="text-[11px] font-semibold text-blue-700 mt-0.5">{m.badge}</p>
               </div>
               {isClaimed
-                ?<span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-700 text-[11px] font-bold shrink-0"><CheckCircle2 size={13}/>Claimed</span>
+                ?<span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-blue-100 text-blue-700 text-[11px] font-bold shrink-0"><CheckCircle2 size={13}/>Claimed</span>
                 :ready
                 ?<button disabled={claiming===m.id} onClick={()=>claimMilestone(m)} className="px-3 py-1.5 rounded-xl bg-g-amber text-white text-[11px] font-extrabold shadow-glow-amber active:scale-95 transition shrink-0">{claiming===m.id?'...':'Claim'}</button>
                 :<span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-200/70 text-slate-500 text-[11px] font-bold shrink-0"><Lock size={11}/>{vRefs}/{m.target}</span>
               }
             </div>
             <div className="h-1.5 rounded-full bg-slate-200/80 mt-2.5 overflow-hidden">
-              <div className={`h-full rounded-full transition-all duration-500 ${isClaimed?'bg-emerald-500':ready?'bg-amber-500':'bg-violet-500'}`} style={{width:`${pct}%`}}/>
+              <div className={`h-full rounded-full transition-all duration-500 ${isClaimed?'bg-blue-500':ready?'bg-blue-500':'bg-blue-500'}`} style={{width:`${pct}%`}}/>
             </div>
           </div>;
         })}

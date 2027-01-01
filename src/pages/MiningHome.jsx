@@ -76,22 +76,22 @@ function Core({ prog, running, done, hms, boosted, onClick }) {
   const lit = Math.round(prog * 60);
   return (
     <div className="relative w-56 h-56 mx-auto">
-      {!running && <span className={`absolute inset-8 rounded-full animate-ping ${done ? 'bg-lime-300/25' : 'bg-emerald-400/20'}`} />}
+      {!running && <span className={`absolute inset-8 rounded-full animate-ping ${done ? 'bg-blue-300/25' : 'bg-blue-400/20'}`} />}
       <svg viewBox="0 0 220 220" className="absolute inset-0 w-full h-full pointer-events-none" fill="none">
         {Array.from({ length: 60 }, (_, i) => (
           <line key={i} x1="110" y1="4" x2="110" y2={i % 5 === 0 ? 15 : 10} transform={`rotate(${i * 6} 110 110)`}
-            stroke={on && i < lit ? (done ? '#FDE047' : '#34D399') : '#143524'}
+            stroke={on && i < lit ? (done ? '#007AFF' : '#007AFF') : '#0F172A'}
             strokeOpacity={on && i < lit ? 1 : 0.9} strokeWidth={i % 5 === 0 ? 2 : 1.2} strokeLinecap="round" />
         ))}
-        <circle cx="110" cy="110" r={R} stroke="#0E2A1B" strokeWidth="6" />
+        <circle cx="110" cy="110" r={R} stroke="#0F172A" strokeWidth="6" />
         {on && (
-          <circle cx="110" cy="110" r={R} stroke={done ? '#FACC15' : '#34D399'} strokeWidth="6" strokeLinecap="round"
+          <circle cx="110" cy="110" r={R} stroke={done ? '#007AFF' : '#007AFF'} strokeWidth="6" strokeLinecap="round"
             strokeDasharray={`${C * prog} ${C}`} transform="rotate(-90 110 110)"
-            style={{ filter: 'drop-shadow(0 0 6px rgba(52,211,153,.65))', transition: 'stroke-dasharray .9s linear' }} />
+            style={{ filter: 'drop-shadow(0 0 6px rgba(0,122,255,.65))', transition: 'stroke-dasharray .9s linear' }} />
         )}
       </svg>
       {boosted && (
-        <span className="absolute top-2 right-2 z-10 inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-lime-300 text-[#050A07] text-[10px] font-black">
+        <span className="absolute top-2 right-2 z-10 inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-blue-300 text-[#0F172A] text-[10px] font-extrabold">
           <Zap size={10} strokeWidth={3} />2x
         </span>
       )}
@@ -99,20 +99,20 @@ function Core({ prog, running, done, hms, boosted, onClick }) {
         <button disabled={running} onClick={onClick}
           aria-label={running ? 'Mining in progress' : done ? 'Claim HNR' : 'Start mining'}
           className={`relative w-full h-full rounded-full flex flex-col items-center justify-center gap-1 border-2 transition duration-200 active:scale-95 disabled:active:scale-100 ${
-            done ? 'bg-gradient-to-br from-lime-300 to-amber-400 text-[#050A07] border-lime-100 shadow-[0_0_44px_rgba(250,204,21,.55)] animate-pulse'
-            : running ? 'bg-gradient-to-br from-emerald-900 to-[#06150D] text-emerald-50 border-emerald-500/40 shadow-[0_0_30px_rgba(16,185,129,.3)]'
-            : 'bg-gradient-to-br from-emerald-400 to-emerald-700 text-white border-emerald-200/50 shadow-[0_0_44px_rgba(16,185,129,.55)]'}`}>
+            done ? 'bg-gradient-to-br from-blue-300 to-blue-400 text-[#0F172A] border-blue-100 shadow-[0_0_44px_rgba(0,122,255,.55)] animate-pulse'
+            : running ? 'bg-gradient-to-br from-blue-900 to-[#0F172A] text-blue-50 border-blue-500/40 shadow-[0_0_30px_rgba(0,122,255,.3)]'
+            : 'bg-gradient-to-br from-blue-400 to-blue-700 text-white border-blue-200/50 shadow-[0_0_44px_rgba(0,122,255,.55)]'}`}>
           <span className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_18%,rgba(255,255,255,.35),transparent_52%)] pointer-events-none" />
           {running ? (<>
-            <span className="relative text-[11px] font-semibold text-emerald-300">Mining…</span>
+            <span className="relative text-[11px] font-semibold text-blue-300">Mining…</span>
             <span className="relative num text-[26px] font-bold leading-none">{hms}</span>
-            <span className="relative text-[10px] text-emerald-200/60">until you can claim</span>
+            <span className="relative text-[10px] text-blue-200/60">until you can claim</span>
           </>) : done ? (<>
             <Coins size={26} className="relative" />
-            <span className="relative font-display text-[17px] font-black leading-none">Claim HNR</span>
+            <span className="relative font-display text-[17px] font-extrabold leading-none">Claim HNR</span>
           </>) : (<>
             <Pickaxe size={28} className="relative" />
-            <span className="relative font-display text-[17px] font-black leading-none">Start Mining</span>
+            <span className="relative font-display text-[17px] font-extrabold leading-none">Start Mining</span>
             <span className="relative text-[10px] font-semibold text-white/80">3-hour session</span>
           </>)}
         </button>
@@ -194,7 +194,7 @@ function HeroCard({ s, ses, hub, rate, open, running, done, prog, hms, onCore, o
         <div className="h-2 rounded-full bg-[#EAF1FA] overflow-hidden">
           <div
             className="h-full rounded-full transition-all duration-500"
-            style={{ width: `${pct}%`, background: done ? '#F59E0B' : '#0A84FF' }}
+            style={{ width: `${pct}%`, background: done ? '#007AFF' : '#0A84FF' }}
           />
         </div>
 
@@ -236,16 +236,16 @@ function StarterQuest({ q, onStep }) {
   return (
     <div className="duo-card p-3.5 space-y-3 bg-white">
       <div className="flex items-center justify-between">
-        <p className="text-[13.5px] font-black text-[#2B2B2B] flex items-center gap-2">
-          <img src="/ui/chest_card.webp" alt="" className="w-6 h-6 rounded-lg object-cover border border-[#E5E5E5]" />
-          Starter Quest <span className="num text-[#46A302]">({done}/3)</span>
+        <p className="text-[13.5px] font-extrabold text-[#0F172A] flex items-center gap-2">
+          <img src="/ui/chest_card.webp" alt="" className="w-6 h-6 rounded-lg object-cover border border-[#E6ECF5]" />
+          Starter Quest <span className="num text-[#0066EB]">({done}/3)</span>
         </p>
-        <span className="rounded-full bg-[#FFF3D6] border border-[#FFD984] px-2 py-0.5 text-[10.5px] font-black text-[#C47100]">
+        <span className="rounded-full bg-[#EEF6FF] border border-[#D6E8FF] px-2 py-0.5 text-[10.5px] font-extrabold text-[#0066EB]">
           +{f(q.bonus)} HNR
         </span>
       </div>
-      <div className="h-2.5 rounded-full bg-[#E5E5E5] overflow-hidden">
-        <div className="h-full rounded-full bg-[#58CC02] transition-all duration-500" style={{ width: `${(done / 3) * 100}%` }} />
+      <div className="h-2.5 rounded-full bg-[#E6ECF5] overflow-hidden">
+        <div className="h-full rounded-full bg-[#0066EB] transition-all duration-500" style={{ width: `${(done / 3) * 100}%` }} />
       </div>
       <div className="grid grid-cols-3 gap-2">
         {items.map(([img, label], i) => {
@@ -253,22 +253,22 @@ function StarterQuest({ q, onStep }) {
           const inner = (
             <>
               <div className="relative w-11 h-11">
-                <img src={img} alt={label} className={`w-11 h-11 rounded-xl object-cover border-2 ${ok ? 'border-[#58CC02]' : 'border-[#E5E5E5]'}`} />
+                <img src={img} alt={label} className={`w-11 h-11 rounded-xl object-cover border-2 ${ok ? 'border-[#0066EB]' : 'border-[#E6ECF5]'}`} />
                 {ok && (
-                  <span className="duo-solid absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#58CC02] border-2 border-white grid place-items-center text-white">
+                  <span className="duo-solid absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#0066EB] border-2 border-white grid place-items-center text-white">
                     <CheckCircle2 size={12} strokeWidth={3} />
                   </span>
                 )}
               </div>
-              <span className={`text-[11px] font-black leading-tight ${ok ? 'text-[#46A302]' : 'text-[#2B2B2B]'}`}>{label}</span>
+              <span className={`text-[11px] font-extrabold leading-tight ${ok ? 'text-[#0066EB]' : 'text-[#0F172A]'}`}>{label}</span>
             </>
           );
           return ok ? (
-            <div key={label} className="rounded-2xl border-2 border-[#58CC02] bg-[#E6F9D5] px-2 py-2.5 flex flex-col items-center gap-1.5 text-center">
+            <div key={label} className="rounded-2xl border-2 border-[#0066EB] bg-[#EEF6FF] px-2 py-2.5 flex flex-col items-center gap-1.5 text-center">
               {inner}
             </div>
           ) : (
-            <button key={label} type="button" onClick={() => onStep(i)} className="rounded-2xl border-2 border-[#E5E5E5] border-b-4 bg-white px-2 py-2.5 flex flex-col items-center gap-1.5 text-center active:translate-y-[2px] transition">
+            <button key={label} type="button" onClick={() => onStep(i)} className="rounded-2xl border border-[#E6ECF5]  bg-white px-2 py-2.5 flex flex-col items-center gap-1.5 text-center active:translate-y-[2px] transition">
               {inner}
             </button>
           );
@@ -313,7 +313,7 @@ function StreakStrip({ ck, cash, busy, onClaim }) {
         </div>
 
         {ck.claimed_today ? (
-          <div className="w-full rounded-[14px] bg-[#F2F4F8] py-2.5 px-3.5 flex items-center justify-between text-xs">
+          <div className="w-full rounded-[14px] bg-[#F3F6FA] py-2.5 px-3.5 flex items-center justify-between text-xs">
             <span className="inline-flex items-center gap-1.5 text-[#0A84FF] font-bold"><CheckCircle2 size={15} /> Checked in today</span>
             <span className="inline-flex items-center gap-1 text-slate-400 num text-[11px]"><Clock size={12} /> {left}</span>
           </div>
@@ -504,9 +504,9 @@ export default function MiningHome({ onState, go , onOpenTge }) {
   if (!s) return (
     <div className="p-4 space-y-3">
       {loadErr ? (
-        <div className="rounded-[20px] border-2 border-[#E5E5E5] bg-white p-5 text-center space-y-3 shadow-sm">
-          <p className="text-[14px] font-black text-[#2B2B2B]">Could not load Mining</p>
-          <p className="text-[12px] font-bold text-[#666666]">{loadErr}</p>
+        <div className="rounded-[20px] border border-[#E6ECF5] bg-white p-5 text-center space-y-3 shadow-sm">
+          <p className="text-[14px] font-extrabold text-[#0F172A]">Could not load Mining</p>
+          <p className="text-[12px] font-bold text-[#64748B]">{loadErr}</p>
           <button
             type="button"
             disabled={retrying}
@@ -518,11 +518,11 @@ export default function MiningHome({ onState, go , onOpenTge }) {
         </div>
       ) : (
         <>
-          <div style={{ height: 176, borderRadius: 20, background: '#E5E7EB' }} className="animate-pulse" />
-          <div style={{ height: 56, borderRadius: 16, background: '#E5E7EB' }} className="animate-pulse" />
+          <div style={{ height: 176, borderRadius: 20, background: '#E6ECF5' }} className="animate-pulse" />
+          <div style={{ height: 56, borderRadius: 16, background: '#E6ECF5' }} className="animate-pulse" />
           <div className="grid grid-cols-2 gap-3">
-            <div style={{ height: 112, borderRadius: 20, background: '#E5E7EB' }} className="animate-pulse" />
-            <div style={{ height: 112, borderRadius: 20, background: '#E5E7EB' }} className="animate-pulse" />
+            <div style={{ height: 112, borderRadius: 20, background: '#E6ECF5' }} className="animate-pulse" />
+            <div style={{ height: 112, borderRadius: 20, background: '#E6ECF5' }} className="animate-pulse" />
           </div>
         </>
       )}

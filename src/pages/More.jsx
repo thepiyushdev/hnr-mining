@@ -38,11 +38,11 @@ export default function More({ go }) {
           >
             <span
               className="duo-solid w-9 h-9 rounded-xl grid place-items-center shrink-0"
-              style={{ backgroundColor: '#58CC02', boxShadow: '0 3px 0 #58A700' }}
+              style={{ backgroundColor: '#0066EB', boxShadow: '0 3px 0 #0066EB' }}
             >
               <Icon size={18} strokeWidth={2.6} className="text-white" />
             </span>
-            <span className="flex-1 text-left text-[15px] font-black text-[#2B2B2B]">{label}</span>
+            <span className="flex-1 text-left text-[15px] font-extrabold text-[#0F172A]">{label}</span>
             <ChevronRight size={18} strokeWidth={3} className="text-[#8E8E8E]" />
           </button>
         ))}

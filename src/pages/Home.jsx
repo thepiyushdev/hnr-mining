@@ -16,19 +16,19 @@ const R=88,C=2*Math.PI*R;
 function Reactor({prog,running,done,hms,amount,onClick}){
   const on=running||done,lit=Math.round(prog*72),ang=-Math.PI/2+prog*2*Math.PI;
   return <div className="relative w-60 h-60 mx-auto">
-    <span className="absolute -inset-3 rounded-full border border-dashed border-violet-200/80"/>
+    <span className="absolute -inset-3 rounded-full border border-dashed border-blue-200/80"/>
     <svg viewBox="0 0 220 220" className="absolute inset-0 w-full h-full pointer-events-none" fill="none">
-      <defs><linearGradient id="arc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#10B981"/><stop offset=".5" stopColor="#06B6D4"/><stop offset="1" stopColor="#8B5CF6"/></linearGradient>
-        <linearGradient id="arcd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FCD34D"/><stop offset="1" stopColor="#F97316"/></linearGradient></defs>
+      <defs><linearGradient id="arc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#0066EB"/><stop offset=".5" stopColor="#06B6D4"/><stop offset="1" stopColor="#D6E8FF"/></linearGradient>
+        <linearGradient id="arcd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#007AFF"/><stop offset="1" stopColor="#007AFF"/></linearGradient></defs>
       {Array.from({length:72},(_,i)=><line key={i} x1="110" y1="3" x2="110" y2={i%6===0?13:8} transform={`rotate(${i*5} 110 110)`}
         stroke={on&&i<lit?(done?`hsl(${40-i*.2} 95% 52%)`:`hsl(${150+i*1.6} 78% 46%)`):'#CBD5E1'} strokeOpacity={on&&i<lit?1:i%6===0?.95:.55} strokeWidth={i%6===0?1.6:1}/>)}
       <circle cx="110" cy="110" r={R} stroke="#E5EAF5" strokeWidth="7"/>
       {on&&<circle cx="110" cy="110" r={R} stroke={done?'url(#arcd)':'url(#arc)'} strokeWidth="7" strokeLinecap="round" strokeDasharray={`${C*prog} ${C}`} transform="rotate(-90 110 110)"/>}
-      {on&&prog>0.01&&prog<0.999&&<circle cx={110+R*Math.cos(ang)} cy={110+R*Math.sin(ang)} r="6" fill="#fff" stroke="#8B5CF6" strokeWidth="3"/>}
+      {on&&prog>0.01&&prog<0.999&&<circle cx={110+R*Math.cos(ang)} cy={110+R*Math.sin(ang)} r="6" fill="#fff" stroke="#D6E8FF" strokeWidth="3"/>}
       <circle cx="110" cy="110" r="77" stroke="#E2E8F0"/>
     </svg>
-    {!on&&<span className="absolute inset-[40px] rounded-full bg-violet-400/40 opacity-40"/>}
-    {done&&<span className="absolute inset-[44px] rounded-full bg-amber-400/40 opacity-40"/>}
+    {!on&&<span className="absolute inset-[40px] rounded-full bg-blue-400/40 opacity-40"/>}
+    {done&&<span className="absolute inset-[44px] rounded-full bg-blue-400/40 opacity-40"/>}
     <div className="absolute inset-[44px]">
       <button disabled={running} onClick={onClick} aria-label={running?'Mining in progress':done?'Claim reward':'Start mining'}
         className={`relative overflow-hidden w-full h-full rounded-full flex flex-col items-center justify-center gap-0.5 text-white border-2 border-white/50 transition duration-200 active:scale-[.96] disabled:active:scale-100 ${done?'bg-g-amber shadow-glow-amber':running?'bg-g-emerald shadow-glow-emerald':'bg-g-violet shadow-glow-violet'}`}>
@@ -79,16 +79,16 @@ export default function Home({onState,go}){
         <span className="text-[10px] text-white/75 num">{nx?`${f(nx[1]-Number(s.points))} to ${nx[0]}`:'Max level'}</span></div>
       <div className="relative h-1 rounded-full bg-white/20 overflow-hidden mt-2"><div className="h-full rounded-full bg-white" style={{width:`${rp*100}%`}}/></div>
       <div className="relative mt-4"><div className="flex justify-between text-[10px] font-semibold uppercase tracking-wider text-white/80 mb-1.5"><span>Halving stage {s.stage}/10</span><span className="num">{Math.round(s.stage_progress*100)}% to next</span></div>
-        <div className="h-1.5 rounded-full bg-white/20 overflow-hidden"><div className="h-full rounded-full bg-gradient-to-r from-amber-200 to-white transition-all duration-500" style={{width:`${s.stage_progress*100}%`}}/></div></div>
+        <div className="h-1.5 rounded-full bg-white/20 overflow-hidden"><div className="h-full rounded-full bg-gradient-to-r from-blue-200 to-white transition-all duration-500" style={{width:`${s.stage_progress*100}%`}}/></div></div>
     </div>
     {/* Quick actions */}
     <div className="grid grid-cols-4 gap-2.5">{QA.map(([n,I,c])=><button key={n} onClick={()=>go?.(n)} className="card py-3 flex flex-col items-center gap-2 active:scale-95"><Ico i={I} c={c}/><span className="text-[11px] font-semibold text-slate-700">{n}</span></button>)}</div>
     <PromoCarousel go={go}/>
     {/* Mining reactor */}
-    <div className="card py-7 flex flex-col items-center gap-5 bg-[radial-gradient(circle_at_50%_0%,rgba(139,92,246,.09),transparent_62%)]">
+    <div className="card py-7 flex flex-col items-center gap-5 bg-[radial-gradient(circle_at_50%_0%,rgba(0,122,255,.09),transparent_62%)]">
       <Reactor prog={prog} running={running} done={done} hms={hms} amount={t2(mined)} onClick={onCore}/>
       <div className="flex items-center gap-2 flex-wrap justify-center">
-        <Pill c={running?'green':done?'amber':'violet'}><Dot on={running||done} c={done?'bg-amber-500':'bg-emerald-500'}/>{running?'Mining in progress':done?'Reward ready':'Idle · ready to start'}</Pill>
+        <Pill c={running?'green':done?'amber':'violet'}><Dot on={running||done} c={done?'bg-blue-500':'bg-blue-500'}/>{running?'Mining in progress':done?'Reward ready':'Idle · ready to start'}</Pill>
         <LiveRate rate={rate} running={running}/></div>
     </div>
     {/* Telemetry & boosts */}
@@ -110,6 +110,6 @@ export default function Home({onState,go}){
     <CommunityMilestone/>
     <RoadmapCard/>
     <div className="card p-3.5 grid grid-cols-3 divide-x divide-slate-100 text-center">
-      {[[Coins,'500,000','HNR pool','text-emerald-500'],[Trophy,'20,000','Top eligible','text-amber-500'],[Timer,'3h','Session','text-violet-500']].map(([I,v,l,c])=><div key={l} className="px-1"><I size={16} className={`mx-auto ${c} mb-1.5`}/><p className="num text-sm font-bold">{v}</p><p className="lbl mt-0.5">{l}</p></div>)}</div>
+      {[[Coins,'500,000','HNR pool','text-blue-500'],[Trophy,'20,000','Top eligible','text-blue-500'],[Timer,'3h','Session','text-blue-500']].map(([I,v,l,c])=><div key={l} className="px-1"><I size={16} className={`mx-auto ${c} mb-1.5`}/><p className="num text-sm font-bold">{v}</p><p className="lbl mt-0.5">{l}</p></div>)}</div>
   </div>;
 }

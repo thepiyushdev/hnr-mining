@@ -11,7 +11,7 @@ export default function Profile({onClose}){
         <button onClick={onClose} aria-label="Close" className="btn-soft !p-2"><X size={16}/></button></div>
       {!p&&<Sk c="h-28"/>}
       {p&&<><Pill c={p.eligible?'green':'slate'}>{p.eligible?<><BadgeCheck size={11}/>Eligible for Top 20,000</>:<><Clock size={11}/>Eligibility in progress</>}</Pill>
-      <div className="grid grid-cols-3 gap-2">{[[Pickaxe,'Sessions',p.sessions_done],[Users,'Verified refs',p.verified_refs],[Cpu,'Machines',p.machines.length]].map(([I,l,v])=><div key={l} className="inset p-3 text-center"><I size={15} className="mx-auto text-emerald-600 mb-1.5"/><p className="num text-lg font-bold leading-none">{v}</p><p className="lbl mt-1.5 !text-[9px]">{l}</p></div>)}</div>
+      <div className="grid grid-cols-3 gap-2">{[[Pickaxe,'Sessions',p.sessions_done],[Users,'Verified refs',p.verified_refs],[Cpu,'Machines',p.machines.length]].map(([I,l,v])=><div key={l} className="inset p-3 text-center"><I size={15} className="mx-auto text-blue-600 mb-1.5"/><p className="num text-lg font-bold leading-none">{v}</p><p className="lbl mt-1.5 !text-[9px]">{l}</p></div>)}</div>
       <div><p className="lbl mb-2">Active machines</p><div className="flex flex-wrap gap-1.5">{p.machines.length?p.machines.map((m,i)=><Pill key={i} c="green">{m.name} +{m.boost}%</Pill>):<span className="text-xs text-slate-400">None yet</span>}</div></div></>}
       <div className="space-y-2"><p className="lbl">Sound</p>
         <div className="inset p-3 flex items-center gap-3"><Ico i={Music} c="violet" s={16}/><span className="flex-1 text-[13px] font-semibold">Background music</span><Switch v={snd.music} on={setMusic} c="violet"/></div>

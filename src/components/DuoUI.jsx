@@ -12,7 +12,7 @@ export function DuoVisualHero({
 }) {
   return (
     <div className="duo-card overflow-hidden">
-      <div className="relative w-full aspect-[16/9] bg-[#F7F7F7] overflow-hidden">
+      <div className="relative w-full aspect-[16/9] bg-[#F3F6FA] overflow-hidden">
         <img
           src={img}
           alt={title || ''}
@@ -21,7 +21,7 @@ export function DuoVisualHero({
           className="w-full h-full object-cover"
         />
         {badge && (
-          <span className="duo-solid absolute top-3 left-3 rounded-full bg-[#58CC02] px-3 py-1 text-[10.5px] font-black uppercase tracking-wider text-white shadow-[0_3px_0_#58A700]">
+          <span className="duo-solid absolute top-3 left-3 rounded-full bg-[#0066EB] px-3 py-1 text-[10.5px] font-extrabold uppercase tracking-wider text-white">
             {badge}
           </span>
         )}
@@ -30,7 +30,7 @@ export function DuoVisualHero({
       {(title || cta || secondaryCta) && (
         <div className="p-3.5 space-y-3 bg-white">
           {title && (
-            <h2 className="text-[19px] font-black tracking-tight text-[#2B2B2B] leading-tight">
+            <h2 className="text-[19px] font-extrabold tracking-tight text-[#0F172A] leading-tight">
               {title}
             </h2>
           )}
@@ -66,16 +66,16 @@ export function DuoVisualHero({
 export function DuoSquareHero({ img, tag, title, cta, onCta }) {
   return (
     <div className="duo-card p-3 flex items-center gap-3.5 bg-white">
-      <div className="w-[92px] h-[92px] rounded-2xl overflow-hidden shrink-0 border-2 border-[#E5E5E5] bg-[#F7F7F7]">
+      <div className="w-[92px] h-[92px] rounded-2xl overflow-hidden shrink-0 border border-[#E6ECF5] bg-[#F3F6FA]">
         <img src={img} alt={title} loading="eager" decoding="async" className="w-full h-full object-cover" />
       </div>
       <div className="flex-1 min-w-0 space-y-2">
         {tag && (
-          <span className="inline-block rounded-full bg-[#E6F9D5] border border-[#BCEE8E] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#46A302]">
+          <span className="inline-block rounded-full bg-[#EEF6FF] border border-[#D6E8FF] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#0066EB]">
             {tag}
           </span>
         )}
-        <h2 className="text-[18px] font-black leading-tight text-[#2B2B2B] truncate">{title}</h2>
+        <h2 className="text-[18px] font-extrabold leading-tight text-[#0F172A] truncate">{title}</h2>
         {cta && (
           <button type="button" onClick={onCta} className="btn-primary !py-2 !px-3.5 !text-[11.5px]">
             {cta} <ArrowRight size={13} strokeWidth={3} />
@@ -98,7 +98,7 @@ export function DuoImageTile({ img, title, tag, accent = 'green', onClick }) {
       }}
       className="duo-card p-2 text-left active:translate-y-[3px] active:border-b-2 transition bg-white"
     >
-      <div className="relative w-full aspect-square rounded-[16px] overflow-hidden bg-[#F7F7F7]">
+      <div className="relative w-full aspect-square rounded-[16px] overflow-hidden bg-[#F3F6FA]">
         <img
           src={img}
           alt={title}
@@ -108,10 +108,10 @@ export function DuoImageTile({ img, title, tag, accent = 'green', onClick }) {
         />
         {tag && (
           <span
-            className="duo-solid absolute top-2 left-2 rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wide text-white"
+            className="duo-solid absolute top-2 left-2 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white"
             style={{
-              backgroundColor: isOrange ? '#FF9600' : '#58CC02',
-              boxShadow: isOrange ? '0 2px 0 #E08200' : '0 2px 0 #58A700',
+              backgroundColor: isOrange ? '#007AFF' : '#0066EB',
+              boxShadow: isOrange ? '0 2px 0 #0066EB' : '0 2px 0 #0066EB',
             }}
           >
             {tag}
@@ -119,7 +119,7 @@ export function DuoImageTile({ img, title, tag, accent = 'green', onClick }) {
         )}
       </div>
       <div className="flex items-center justify-between gap-1 px-1.5 pt-2 pb-0.5">
-        <span className="text-[14.5px] font-black text-[#2B2B2B] truncate">{title}</span>
+        <span className="text-[14.5px] font-extrabold text-[#0F172A] truncate">{title}</span>
         <ChevronRight size={16} strokeWidth={3} className="text-[#8E8E8E] shrink-0" />
       </div>
     </button>

@@ -11,14 +11,10 @@ import Home from './pages/MiningHome.jsx';
 
 /* Lazy-load all non-initial tabs so the app opens fast */
 const Tasks = lazy(() => import('./pages/Tasks.jsx'));
-const Earn = lazy(() => import('./pages/Earn.jsx'));
 const Boost = lazy(() => import('./pages/Boost.jsx'));
 const Refer = lazy(() => import('./pages/ReferralHub.jsx'));
 const WalletTab = lazy(() => import('./pages/Wallet.jsx'));
 const Profile = lazy(() => import('./pages/Profile.jsx'));
-const Games = lazy(() => import('./pages/Games.jsx'));
-const PlayCoinsCard = lazy(() => import('./pages/Games.jsx').then((m) => ({ default: m.PlayCoinsCard })));
-const More = lazy(() => import('./pages/More.jsx'));
 const SupportModal = lazy(() => import('./components/SupportModal.jsx'));
 const Admin = lazy(() => import('./pages/Admin.jsx'));
 
@@ -34,59 +30,25 @@ const KNOWN = ['Home', 'Tasks', 'Refer', 'Wallet', 'Boost'];
 function TabLoader() {
   return (
     <div className="p-4 space-y-3">
-      <div className="h-28 rounded-2xl bg-[#F0F0F0] animate-pulse" />
-      <div className="h-20 rounded-2xl bg-[#F0F0F0] animate-pulse" />
-      <div className="h-20 rounded-2xl bg-[#F0F0F0] animate-pulse" />
+      <div className="h-28 rounded-2xl bg-[#F1F5F9] animate-pulse" />
+      <div className="h-20 rounded-2xl bg-[#F1F5F9] animate-pulse" />
+      <div className="h-20 rounded-2xl bg-[#F1F5F9] animate-pulse" />
     </div>
   );
 }
 
 function Splash() {
   return (
-    <div className="min-h-screen grid place-items-center p-8 bg-white text-[#2B2B2B]">
+    <div className="min-h-screen grid place-items-center p-8 bg-[#F3F6FA] text-[#0F172A]">
       <div className="flex flex-col items-center gap-4 w-full max-w-xs">
-        <div className="w-24 h-24 rounded-[26px] overflow-hidden border-2 border-[#E5E5E5] shadow-[0_6px_0_#E5E5E5] bg-white">
+        <div className="w-24 h-24 rounded-[26px] overflow-hidden border border-[#E6ECF5] bg-white">
           <img src="/ui/logo.webp" alt="HanuraCoin" width="96" height="96" fetchPriority="high" className="w-full h-full object-cover" />
         </div>
-        <h1 className="text-[28px] font-black tracking-tight text-[#2B2B2B]">
-          Hanura<span className="text-[#58CC02]">Coin</span>
+        <h1 className="text-[28px] font-extrabold tracking-tight text-[#0F172A]">
+          Hanura<span className="text-[#0066EB]">Coin</span>
         </h1>
-        <div className="w-40 h-2.5 rounded-full bg-[#E5E5E5] overflow-hidden">
-          <div className="h-full rounded-full bg-[#58CC02] animate-load-bar" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function CashSplash() {
-  const [pct, setPct] = useState(20);
-  useEffect(() => {
-    const t1 = setTimeout(() => setPct(68), 160);
-    const t2 = setTimeout(() => setPct(100), 620);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
-  }, []);
-  return (
-    <div className="min-h-screen grid place-items-center p-8 bg-white text-[#2B2B2B]">
-      <div className="flex flex-col items-center gap-4 w-full max-w-xs animate-fade">
-        <div className="w-28 h-28 rounded-[26px] overflow-hidden border-2 border-[#E5E5E5] shadow-[0_6px_0_#E5E5E5] bg-white">
-          <img src="/ui/cash_card.webp" alt="Cash Mode" width="112" height="112" fetchPriority="high" className="w-full h-full object-cover" />
-        </div>
-        <div className="text-center">
-          <h1 className="text-[28px] font-black tracking-tight text-[#2B2B2B]">
-            Cash <span className="text-[#FF9600]">Mode</span>
-          </h1>
-          <p className="text-[11px] font-extrabold text-[#555555] uppercase tracking-wider mt-1">
-            UPI · Play Code · BEP-20
-          </p>
-        </div>
-        <div className="w-44 space-y-2">
-          <div className="h-2.5 rounded-full bg-[#E5E5E5] overflow-hidden">
-            <div className="h-full rounded-full bg-[#58CC02] transition-all duration-300 ease-out" style={{ width: `${pct}%` }} />
-          </div>
-          <p className="text-[11px] text-center font-extrabold text-[#555555] uppercase tracking-wider flex items-center justify-center gap-1">
-            <ShieldCheck size={14} className="text-[#58CC02]" /> {pct < 90 ? 'Opening Vault…' : 'Ready!'}
-          </p>
+        <div className="w-40 h-2.5 rounded-full bg-[#E6ECF5] overflow-hidden">
+          <div className="h-full rounded-full bg-[#0066EB] animate-load-bar" />
         </div>
       </div>
     </div>
@@ -104,12 +66,6 @@ export default function App() {
 
   const [status, setStatus] = useState('loading');
   const [tab, setTab] = useState('Home');
-  const [cashBoot, setCashBoot] = useState(false);
-  useEffect(() => {
-    if (!cashBoot) return;
-    const t = setTimeout(() => setCashBoot(false), 900);
-    return () => clearTimeout(t);
-  }, [cashBoot]);
   const [st, setSt] = useState(null);
   const [prof, setProf] = useState(false);
   const [supp, setSupp] = useState(false);
@@ -126,15 +82,16 @@ export default function App() {
     tg?.expand();
     initSound();
     fetch('/api/mining-hub', { method: 'OPTIONS' }).catch(() => {});
-    ['/ui/mining_hero.webp', '/ui/cash_card.webp', '/ui/invite_card.webp', '/ui/chest_card.webp', '/ui/games_card.webp', '/ui/mining_core.webp'].forEach((src) => { const im = new Image(); im.decoding = 'async'; im.src = src; });
+    ['/ui/mining_hero.webp', '/ui/invite_card.webp', '/ui/chest_card.webp', '/ui/games_card.webp', '/ui/mining_core.webp'].forEach((src) => { const im = new Image(); im.decoding = 'async'; im.src = src; });
     if (tg?.initData) login({ initData: tg.initData, start_param: tg.initDataUnsafe?.start_param });
     else setStatus(import.meta.env.DEV ? 'dev' : 'blocked');
   }, []);
 
   useEffect(() => {
-    tg?.setHeaderColor?.('#FFFFFF');
-    tg?.setBackgroundColor?.('#FFFFFF');
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', '#FFFFFF');
+    const top = tab === 'Home' ? '#1EA1FF' : '#FFFFFF';
+    tg?.setHeaderColor?.(top);
+    tg?.setBackgroundColor?.('#F3F6FA');
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', top);
   }, [tab]);
 
   const openTab = (n) => {
@@ -143,7 +100,7 @@ export default function App() {
   };
 
   const O = <><Toaster /><Celebrate /></>;
-  const plain = (c) => <div className="duo-app min-h-screen bg-white text-[#2B2B2B]">{O}{c}</div>;
+  const plain = (c) => <div className="duo-app min-h-screen bg-[#F3F6FA] text-[#0F172A]">{O}{c}</div>;
   const [tgeOpen, setTgeOpen] = useState(false);
   useEffect(() => {
     if (status && !['loading', 'blocked', 'fail', 'dev'].includes(status) && !sessionStorage.getItem('hnr_tge_seen_v2')) {
@@ -153,31 +110,17 @@ export default function App() {
   }, [status]);
 
   if (status === 'loading') return <>{O}<Splash /></>;
-  if (status === 'blocked' || status === 'fail') return plain(<p className="text-[#555555] p-8 text-center text-sm font-extrabold">Please open this app from Telegram.</p>);
+  if (status === 'blocked' || status === 'fail') return plain(<p className="text-[#64748B] p-8 text-center text-sm font-extrabold">Please open this app from Telegram.</p>);
   if (status === 'dev') return plain(<div className="max-w-md mx-auto p-6"><div className="duo-card p-5 space-y-3"><h1>Dev Browser Login</h1>
     <input value={devId} onChange={(e) => setDevId(e.target.value)} className="input num" />
     <button onClick={() => login({ dev_id: devId })} className="btn-primary w-full">Login as Telegram ID</button></div></div>);
-  if (tab === 'Cash Mode') {
-    return (
-      <div className="duo-app min-h-screen bg-white text-[#2B2B2B]">
-        {O}
-        {cashBoot ? (
-          <CashSplash />
-        ) : (
-          <Suspense fallback={<CashSplash />}>
-            <Earn onExit={() => { setCashBoot(false); setTab('Home'); }} />
-          </Suspense>
-        )}
-      </div>
-    );
-  }
 
   const u = tg?.initDataUnsafe?.user;
   const muted = !(snd.music || snd.sfx);
   const navKey = SUB.includes(tab) ? 'Home' : tab;
 
   return (
-    <div className="duo-app relative min-h-screen bg-white text-[#2B2B2B]">
+    <div className="duo-app relative min-h-screen bg-[#F3F6FA] text-[#0F172A]">
       <div className="relative z-10 max-w-md mx-auto min-h-screen pb-28">
         {O}
 
@@ -194,7 +137,7 @@ export default function App() {
               <button
                 onClick={toggleAll}
                 aria-label={muted ? 'Unmute' : 'Mute'}
-                className="myage-icon-btn w-8 h-8 rounded-full bg-[#F2F4F8] text-slate-600 grid place-items-center active:scale-95 transition"
+                className="myage-icon-btn w-8 h-8 rounded-full bg-[#F3F6FA] text-slate-600 grid place-items-center active:scale-95 transition"
               >
                 {muted ? <VolumeX size={15} strokeWidth={2.3} /> : <Volume2 size={15} strokeWidth={2.3} />}
               </button>

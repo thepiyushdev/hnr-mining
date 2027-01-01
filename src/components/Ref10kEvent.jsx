@@ -60,7 +60,7 @@ const SCOPED_CSS = `
   position: relative !important;
   height: 174px !important;
   overflow: hidden !important;
-  background: linear-gradient(135deg, #0E7AE6 0%, #1CB0F6 50%, #46B910 100%) !important;
+  background: linear-gradient(135deg, #0E7AE6 0%, #1CB0F6 50%, #0066EB 100%) !important;
 }
 .r10k-hero-img {
   position: absolute !important;
@@ -84,8 +84,8 @@ const SCOPED_CSS = `
   display: inline-flex !important;
   align-items: center !important;
   gap: 5px !important;
-  background: #58CC02 !important;
-  color: #07290D !important;
+  background: #0066EB !important;
+  color: #0F172A !important;
   font-size: 10px !important;
   font-weight: 900 !important;
   letter-spacing: 0.04em !important;
@@ -110,7 +110,7 @@ const SCOPED_CSS = `
   font-weight: 900 !important;
   line-height: 1 !important;
   letter-spacing: -0.02em !important;
-  background: linear-gradient(180deg, #FFF9C4 0%, #FFD538 52%, #F59E0B 100%) !important;
+  background: linear-gradient(180deg, #EEF6FF 0%, #007AFF 52%, #007AFF 100%) !important;
   -webkit-background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45)) !important;
@@ -121,7 +121,7 @@ const SCOPED_CSS = `
   font-weight: 900 !important;
   line-height: 1.15 !important;
   letter-spacing: 0.01em !important;
-  background: linear-gradient(180deg, #FFF5B8 0%, #FFC933 65%, #EA8A00 100%) !important;
+  background: linear-gradient(180deg, #D6E8FF 0%, #007AFF 65%, #007AFF 100%) !important;
   -webkit-background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45)) !important;
@@ -169,9 +169,9 @@ const SCOPED_CSS = `
   width: 100% !important;
   padding: 11px 12px !important;
   border-radius: 14px !important;
-  background: linear-gradient(180deg, #5FD305 0%, #4BB400 100%) !important;
+  background: linear-gradient(180deg, #0066EB 0%, #0066EB 100%) !important;
   border: none !important;
-  border-bottom: 3px solid #3B9100 !important;
+  border-bottom: 3px solid #0066EB !important;
   color: #FFFFFF !important;
   font-size: 13.5px !important;
   font-weight: 900 !important;
@@ -203,7 +203,7 @@ const SCOPED_CSS = `
   overflow: hidden !important;
   border: 2px solid #148EC7 !important;
   box-shadow: 0 4px 0 #148EC7 !important;
-  background: linear-gradient(135deg, #0E7AE6 0%, #1CB0F6 52%, #46B910 100%) !important;
+  background: linear-gradient(135deg, #0E7AE6 0%, #1CB0F6 52%, #0066EB 100%) !important;
   text-align: left !important;
   display: block !important;
   padding: 0 !important;
@@ -279,9 +279,9 @@ export default function Ref10kEvent({ showBanner = false }) {
   };
 
   const rankColor = (rank) => {
-    if (rank === 1) return '#D97706';
+    if (rank === 1) return '#0066EB';
     if (rank === 2) return '#64748B';
-    if (rank === 3) return '#B45309';
+    if (rank === 3) return '#0066EB';
     return '#94A3B8';
   };
 
@@ -316,7 +316,7 @@ export default function Ref10kEvent({ showBanner = false }) {
                     borderRadius: 999,
                     background: 'rgba(15,23,42,0.55)',
                     border: '1px solid rgba(255,255,255,0.28)',
-                    color: '#FFE500',
+                    color: '#007AFF',
                     fontSize: 10,
                     fontWeight: 800,
                   }}
@@ -338,8 +338,8 @@ export default function Ref10kEvent({ showBanner = false }) {
                     textShadow: '0 2px 4px rgba(0,0,0,0.45)',
                   }}
                 >
-                  <span style={{ color: '#FFD538' }}>$10,000</span>{' '}
-                  <span style={{ fontSize: 13, color: '#9EF8B4' }}>in $HNR Pool</span>
+                  <span style={{ color: '#007AFF' }}>$10,000</span>{' '}
+                  <span style={{ fontSize: 13, color: '#D6E8FF' }}>in $HNR Pool</span>
                 </p>
                 <p
                   style={{
@@ -350,7 +350,7 @@ export default function Ref10kEvent({ showBanner = false }) {
                   }}
                 >
                   Verified Refers (2+ Mining) · Est. Share:{' '}
-                  <span style={{ color: '#FFE500', fontWeight: 900 }} className="num">
+                  <span style={{ color: '#007AFF', fontWeight: 900 }} className="num">
                     ${data.my_share_usd.toFixed(2)}
                   </span>{' '}
                   →
@@ -407,7 +407,7 @@ export default function Ref10kEvent({ showBanner = false }) {
               {/* Card 1: $23M Funding */}
               <div className="r10k-card">
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <CheckCircle2 size={16} style={{ color: '#22C55E', flexShrink: 0 }} />
+                  <CheckCircle2 size={16} style={{ color: '#007AFF', flexShrink: 0 }} />
                   <span style={{ fontSize: 13.5, fontWeight: 800, color: '#0F172A' }}>
                     500,000 $HNR Community & Airdrop Pool
                   </span>
@@ -424,7 +424,7 @@ export default function Ref10kEvent({ showBanner = false }) {
                     color: '#64748B',
                   }}
                 >
-                  <Award size={14} style={{ color: '#F59E0B', flexShrink: 0 }} />
+                  <Award size={14} style={{ color: '#007AFF', flexShrink: 0 }} />
                   <span>Early Stage 0 · Planned TGE Q1 2027</span>
                 </div>
               </div>
@@ -439,7 +439,7 @@ export default function Ref10kEvent({ showBanner = false }) {
                       width: 58,
                       height: 58,
                       borderRadius: 14,
-                      border: '2px solid #58CC02',
+                      border: '2px solid #0066EB',
                       objectFit: 'cover',
                       flexShrink: 0,
                       display: 'block',
@@ -452,13 +452,13 @@ export default function Ref10kEvent({ showBanner = false }) {
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1.25fr', gap: 6 }}>
                       <div>
                         <p style={{ margin: 0, fontSize: 11, fontWeight: 600, color: '#64748B' }}>Verified</p>
-                        <p className="num" style={{ margin: '1px 0 0 0', fontSize: 18, fontWeight: 900, color: '#46A302', lineHeight: 1.1 }}>
+                        <p className="num" style={{ margin: '1px 0 0 0', fontSize: 18, fontWeight: 900, color: '#0066EB', lineHeight: 1.1 }}>
                           {data.my_verified}
                         </p>
                       </div>
                       <div>
                         <p style={{ margin: 0, fontSize: 11, fontWeight: 600, color: '#64748B' }}>Pending</p>
-                        <p className="num" style={{ margin: '1px 0 0 0', fontSize: 18, fontWeight: 900, color: '#F59E0B', lineHeight: 1.1 }}>
+                        <p className="num" style={{ margin: '1px 0 0 0', fontSize: 18, fontWeight: 900, color: '#007AFF', lineHeight: 1.1 }}>
                           {data.my_pending}
                         </p>
                       </div>
@@ -485,7 +485,7 @@ export default function Ref10kEvent({ showBanner = false }) {
                     color: '#475569',
                   }}
                 >
-                  <CheckCircle2 size={14} style={{ color: '#22C55E', flexShrink: 0 }} />
+                  <CheckCircle2 size={14} style={{ color: '#007AFF', flexShrink: 0 }} />
                   <span>Friend completes 2+ mining claims = Verified · Unlocks as $HNR at TGE</span>
                 </div>
               </div>
@@ -511,7 +511,7 @@ export default function Ref10kEvent({ showBanner = false }) {
                       color: '#0F172A',
                     }}
                   >
-                    <Trophy size={15} style={{ color: '#F59E0B' }} /> Live Standings · Top Referrers
+                    <Trophy size={15} style={{ color: '#007AFF' }} /> Live Standings · Top Referrers
                   </p>
                   <button
                     type="button"
@@ -543,7 +543,7 @@ export default function Ref10kEvent({ showBanner = false }) {
                       color: '#64748B',
                     }}
                   >
-                    <Sparkles size={14} style={{ color: '#F59E0B', flexShrink: 0 }} />
+                    <Sparkles size={14} style={{ color: '#007AFF', flexShrink: 0 }} />
                     <span>Fresh campaign! Invite 1 verified friend (2+ mining) to take #1.</span>
                   </div>
                 ) : (
@@ -558,7 +558,7 @@ export default function Ref10kEvent({ showBanner = false }) {
                           gap: 8,
                           padding: r.is_me ? '4px 8px' : '2px 0',
                           borderRadius: r.is_me ? 10 : 0,
-                          background: r.is_me ? '#ECFCCB' : 'transparent',
+                          background: r.is_me ? '#EEF6FF' : 'transparent',
                         }}
                       >
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
