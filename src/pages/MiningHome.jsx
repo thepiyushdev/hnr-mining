@@ -290,7 +290,7 @@ function StreakStrip({ ck, cash, busy, onClaim }) {
                 {past ? <CheckCircle2 size={15} /> : day === 7 ? <Crown size={13} /> : <span className="num text-[12px] font-bold">{pts}</span>}
               </span>
               {day === 7
-                ? <span className="text-[8px] font-extrabold leading-none px-1 py-0.5 rounded bg-amber-400 text-[#050A07]">+{cash} Cash</span>
+                ? <span className="text-[8px] font-extrabold leading-none px-1 py-0.5 rounded bg-amber-400 text-[#050A07]">Bonus</span>
                 : <span className="h-[11px]" />}
             </div>
           );
@@ -304,7 +304,7 @@ function StreakStrip({ ck, cash, busy, onClaim }) {
       ) : (
         <button disabled={busy} onClick={onClaim}
           className="w-full rounded-xl py-3 text-[13px] font-bold bg-gradient-to-r from-amber-400 to-lime-300 text-[#050A07] transition active:scale-95 disabled:opacity-60 disabled:active:scale-100">
-          {busy ? 'Claiming…' : `Claim Day ${next} · +${STREAK_REWARDS[(next - 1) % 7]} HNR${next === 7 ? ` + ${cash} Cash` : ''}`}
+          {busy ? 'Claiming…' : `Claim Day ${next} · +${STREAK_REWARDS[(next - 1) % 7]} HNR`}
         </button>
       )}
     </div>
@@ -331,7 +331,7 @@ const writeMiningCache = (state, hub) => {
   } catch {}
 };
 
-export default function MiningHome({ onState, go }) {
+export default function MiningHome({ onState, go , onOpenTge }) {
   const [cachedInit] = useState(() => readMiningCache());
   const [s, setS] = useState(cachedInit?.state || null);
   const [hub, setHub] = useState(cachedInit?.hub || null);
@@ -525,8 +525,6 @@ export default function MiningHome({ onState, go }) {
 
       {hub?.starter?.show && <StarterQuest q={hub.starter} onStep={onStep} />}
       {hub?.checkin && <StreakStrip ck={hub.checkin} cash={hub.config?.day7_cash ?? 20} busy={!!busy.streak} onClaim={claimStreak} />}
-
-      <CreatorTasks onDone={load} />
       
       <></>
 
@@ -555,14 +553,17 @@ export default function MiningHome({ onState, go }) {
       </div>
 
       <EligibilityStrip go={go} refreshKey={s.points} />
-      <CommunityMilestone />
-      <RoadmapCard />
+      <button type="button" onClick={onOpenTge} className="w-full card p-3.5 flex items-center justify-between gap-3 text-left active:scale-[0.99] transition">
+        <div className="flex items-center gap-3 min-w-0">
+          <span className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 grid place-items-center shrink-0"><Trophy size={18} /></span>
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Target TGE &amp; Listing</p>
+            <p className="text-sm font-extrabold text-slate-900 truncate">March 23, 2027 · CEX &amp; DEX</p>
+          </div>
+        </div>
+        <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold shrink-0">Countdown →</span>
+      </button>
 
-      <div className="card p-3.5 grid grid-cols-3 divide-x divide-slate-100 text-center">
-        {[[Coins, '500,000', 'HNR pool', 'text-emerald-500'], [Trophy, '20,000', 'Top eligible', 'text-amber-500'], [Timer, '3h', 'Session', 'text-violet-500']].map(([I, v, l, c]) => (
-          <div key={l} className="px-1"><I size={16} className={`mx-auto ${c} mb-1.5`} /><p className="num text-sm font-bold">{v}</p><p className="lbl mt-0.5">{l}</p></div>
-        ))}
-      </div>
-    </div>
+          </div>
   );
 }

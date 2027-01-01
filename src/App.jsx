@@ -1,8 +1,7 @@
-import Ref10kEvent from './components/Ref10kEvent.jsx';
-import HomeCashTasks from './components/HomeCashTasks.jsx';
+import TgeModal from './components/TgeModal.jsx';
 import { Suspense, lazy, useEffect, useState } from 'react';
 import {
-  Home as HomeI, Gift, Gamepad2, Wallet, LayoutGrid, User, Volume2, VolumeX, ChevronLeft, ShieldCheck,
+  Home as HomeI, CheckSquare, Users, Gift, Gamepad2, Wallet, LayoutGrid, User, Volume2, VolumeX, ChevronLeft, ShieldCheck,
 } from 'lucide-react';
 import { tg, telegramLogin } from './lib/tg';
 import { Toaster, Celebrate, toast } from './components/ui.jsx';
@@ -25,13 +24,12 @@ const Admin = lazy(() => import('./pages/Admin.jsx'));
 
 const NAV = [
   ['Home', HomeI],
-  ['Cash Mode', Gift],
-  ['Games', Gamepad2],
+  ['Tasks', CheckSquare],
+  ['Refer', Users],
   ['Wallet', Wallet],
-  ['More', LayoutGrid],
 ];
-const SUB = ['Tasks', 'Boost', 'Refer'];
-const KNOWN = ['Home', 'Cash Mode', 'Games', 'Wallet', 'More', ...SUB];
+const SUB = ['Boost'];
+const KNOWN = ['Home', 'Tasks', 'Refer', 'Wallet', 'Boost'];
 
 function TabLoader() {
   return (
@@ -140,23 +138,20 @@ export default function App() {
   }, [tab]);
 
   const openTab = (n) => {
-    if (n === 'Earn' || n === 'Cash Mode') {
-      if (tab === 'Cash Mode') return;
-      tg?.HapticFeedback?.impactOccurred?.('medium');
-      window.scrollTo?.(0, 0);
-      import('./pages/Earn.jsx');
-      setCashBoot(true);
-      setTab('Cash Mode');
-      return;
-    }
-    if (n === 'Profile') return setProf(true);
-    if (n === 'Support') return setSupp(true);
-    window.scrollTo?.(0, 0);
+    if (n === 'Friends') n = 'Refer';
     setTab(KNOWN.includes(n) ? n : 'Home');
   };
 
   const O = <><Toaster /><Celebrate /></>;
   const plain = (c) => <div className="duo-app min-h-screen bg-white text-[#2B2B2B]">{O}{c}</div>;
+  const [tgeOpen, setTgeOpen] = useState(false);
+  useEffect(() => {
+    if (status && !['loading', 'blocked', 'fail', 'dev'].includes(status) && !sessionStorage.getItem('hnr_tge_seen_v2')) {
+      sessionStorage.setItem('hnr_tge_seen_v2', '1');
+      setTimeout(() => setTgeOpen(true), 250);
+    }
+  }, [status]);
+
   if (status === 'loading') return <>{O}<Splash /></>;
   if (status === 'blocked' || status === 'fail') return plain(<p className="text-[#555555] p-8 text-center text-sm font-extrabold">Please open this app from Telegram.</p>);
   if (status === 'dev') return plain(<div className="max-w-md mx-auto p-6"><div className="duo-card p-5 space-y-3"><h1>Dev Browser Login</h1>
@@ -179,7 +174,7 @@ export default function App() {
 
   const u = tg?.initDataUnsafe?.user;
   const muted = !(snd.music || snd.sfx);
-  const navKey = SUB.includes(tab) ? 'More' : tab;
+  const navKey = SUB.includes(tab) ? 'Home' : tab;
 
   return (
     <div className="duo-app relative min-h-screen bg-white text-[#2B2B2B]">
@@ -231,76 +226,34 @@ export default function App() {
 
         {SUB.includes(tab) && (
           <div className="px-4 pt-3">
-            <button onClick={() => setTab('More')} className="btn-soft !py-1.5 !px-3 !text-[12px]">
+            <button onClick={() => setTab('Home')} className="btn-soft !py-1.5 !px-3 !text-[12px]">
               <ChevronLeft size={15} strokeWidth={3} /> Back
             </button>
           </div>
         )}
 
         {tab === 'Home' && (
-          <>
-            <div className="px-4 pt-4 space-y-3.5">
-              <DuoVisualHero
-                img="/ui/mining_hero.webp"
-                badge="Cloud Mining"
-                title="Mine. Play. Earn."
-                cta="Cash Mode"
-                onCta={() => openTab('Cash Mode')}
-                secondaryCta="$2 / Friend"
-                onSecondary={() => openTab('Refer')}
-              />
-
-              <div className="grid grid-cols-2 gap-3">
-                <DuoImageTile img="/ui/cash_card.webp" title="Cash Mode" tag="Instant" accent="orange" onClick={() => openTab('Cash Mode')} />
-                <DuoImageTile img="/ui/invite_card.webp" title="Invite" tag="$2 HNR" onClick={() => openTab('Refer')} />
-                <DuoImageTile img="/ui/chest_card.webp" title="Quests" tag="+HNR" onClick={() => openTab('Tasks')} />
-                <DuoImageTile img="/ui/games_card.webp" title="Games" tag="Play" accent="orange" onClick={() => openTab('Games')} />
-              </div>
-
-              <DuoMachineCard />
-            </div>
-            <Ref10kEvent showBanner={tab === 'Home'} onGoFriends={() => openTab('Refer')} />
-            <Home onState={setSt} go={openTab} />
-            <HomeCashTasks onGoCash={() => openTab('Cash Mode')} />
-          </>
+          <Home onState={setSt} go={openTab} onOpenTge={() => setTgeOpen(true)} />
         )}
 
         <Suspense fallback={<TabLoader />}>
-          {tab === 'Games' && (
-            <>
-              <div className="px-4 pt-4">
-                <DuoSquareHero img="/ui/games_card.webp" tag="Arcade" title="Play & Win" />
-              </div>
-              <Games />
-            </>
-          )}
-          {tab === 'Wallet' && (<><PlayCoinsCard go={openTab} /><WalletTab /></>)}
-          {tab === 'More' && <More go={openTab} />}
-          {tab === 'Tasks' && (
-            <>
-              <div className="px-4 pt-3"><DuoSquareHero img="/ui/chest_card.webp" tag="Daily" title="Quests & Chest" /></div>
-              <Tasks goTab={openTab} />
-            </>
-          )}
+          {tab === 'Wallet' && <WalletTab />}
+          {tab === 'Tasks' && <Tasks goTab={openTab} />}
           {tab === 'Boost' && (
             <>
               <div className="px-4 pt-3"><DuoVisualHero img="/ui/leaderboard.webp" badge="2X Speed" title="Boost Mining" /></div>
               <Boost go={openTab} />
             </>
           )}
-          {tab === 'Refer' && (
-            <>
-              <div className="px-4 pt-3"><DuoSquareHero img="/ui/invite_card.webp" tag="4X Live" title="Earn $2 / Friend" /></div>
-              <Refer />
-            </>
-          )}
+          {tab === 'Refer' && <Refer />}
           {prof && <Profile onClose={() => setProf(false)} />}
           {supp && <SupportModal onClose={() => setSupp(false)} />}
+          <TgeModal open={tgeOpen} onClose={() => setTgeOpen(false)} />
         </Suspense>
 
         <nav
           aria-label="Main"
-          className="fixed bottom-0 inset-x-0 max-w-md mx-auto z-30 grid grid-cols-5 gap-1 px-2 pt-2 pb-[max(env(safe-area-inset-bottom),10px)] bg-white border-t-2 border-[#E5E5E5]"
+          className="fixed bottom-0 inset-x-0 max-w-md mx-auto z-30 grid grid-cols-4 gap-1 px-2 pt-2 pb-[max(env(safe-area-inset-bottom),10px)] bg-white border-t-2 border-[#E5E5E5]"
         >
           {NAV.map(([n, I]) => {
             const a = navKey === n;
@@ -314,7 +267,7 @@ export default function App() {
                 }`}
               >
                 <I size={21} strokeWidth={a ? 2.8 : 2.3} />
-                <span className="text-[10px] font-black uppercase tracking-wide">{n === 'Cash Mode' ? 'Cash' : n}</span>
+                <span className="text-[10px] font-black uppercase tracking-wide">{n === 'Refer' ? 'Friends' : n}</span>
               </button>
             );
           })}

@@ -1,3 +1,4 @@
+import HomeCashTasks from '../components/HomeCashTasks.jsx';
 import ProfileTasks from '../components/ProfileTasks.jsx';
 import AdChest from '../components/AdChest.jsx';
 import CreatorTasks from '../components/CreatorTasks.jsx';
@@ -294,6 +295,7 @@ export default function Tasks({ goTab }) {
   return (
     <div className="p-4 space-y-5 pb-24">
       {AdModal}
+      <HomeCashTasks onGoCash={() => goTab?.('Wallet')} />
 
       {/* Quest summary */}
       <div className="card p-4 flex items-center gap-4">

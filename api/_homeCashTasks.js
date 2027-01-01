@@ -1,5 +1,5 @@
 const DAILY_LIMIT = 10;
-const REWARD_CASH = 10;
+const REWARD_CASH = 300;
 const MIN_STAY_SEC = 30;
 const SERVER_MIN_SEC = 28;
 const ADSGRAM_COOLDOWN_SEC = 12;
@@ -8,34 +8,17 @@ const ADSGRAM_COOLDOWN_SEC = 12;
 const todayIst = () => new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
 
 async function creditCashCoins(db, tgId, userId, currentBal, reward, txId) {
-  const { data: rpcData, error: rpcErr } = await db.rpc('credit_offer_points', {
-    p_tg_id: tgId,
-    p_hnr: reward,
-    p_source: 'home_cash_task',
-    p_tx_id: txId,
-    p_usd: 0,
-  });
-
-  if (!rpcErr && rpcData?.ok) {
-    const { data: fresh } = await db
-      .from('users')
-      .select('offer_points')
-      .eq('id', userId)
-      .maybeSingle();
-    return Number(fresh?.offer_points ?? currentBal + reward);
-  }
-
-  const { data: freshBefore } = await db
+const { data: freshBefore } = await db
     .from('users')
-    .select('offer_points')
+    .select('points')
     .eq('id', userId)
     .maybeSingle();
-  const baseBal = Number(freshBefore?.offer_points ?? currentBal ?? 0);
+  const baseBal = Number(freshBefore?.points ?? 0);
   const nextBal = baseBal + reward;
 
   const { error: updErr } = await db
     .from('users')
-    .update({ offer_points: nextBal })
+    .update({ points: nextBal })
     .eq('id', userId);
   if (updErr) {
     throw new Error(`Cash Mode balance update failed: ${updErr.message}`);
@@ -60,7 +43,7 @@ export async function handleHomeCashTasks({ action, body, tgId, db, res }) {
     const today = todayIst();
     const { data: uRow } = await db
       .from('users')
-      .select('id, telegram_id, offer_points')
+      .select('id, telegram_id, points, offer_points')
       .eq('telegram_id', tgId)
       .maybeSingle();
 

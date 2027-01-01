@@ -204,7 +204,7 @@ export default function HomeCashTasks({ onGoCash }) {
         setDuplicateAdVisible(true);
         const msg = 'You already completed this Tads task before! Tap Reload or Switch to AdsGram.';
         setStatusMsg({ type: 'warn', text: msg });
-        toast('warn', 'Already Done Before', 'Load a different task for +10 Cash Coins.');
+        toast('warn', 'Already Done Before', 'Load a different task for +10 HNR.');
         return;
       }
 
@@ -287,9 +287,9 @@ export default function HomeCashTasks({ onGoCash }) {
           setDuplicateAdVisible(false);
           setStatusMsg({
             type: 'ok',
-            text: `Task #${slot} verified! +${REWARD_CASH} Cash Coins added to Cash Mode Wallet.`,
+            text: `Task #${slot} verified! +${REWARD_CASH} HNR added to Wallet Wallet.`,
           });
-          toast('success', `+${REWARD_CASH} Cash Coins!`, `Cash Wallet: ${j.offer_points ?? ''} Coins`);
+          toast('success', `+${REWARD_CASH} HNR!`, `Cash Wallet: ${j.offer_points ?? ''} Coins`);
           resetTadsAttempt();
           remountWidget();
         } else if (j?.too_early) {
@@ -336,9 +336,9 @@ export default function HomeCashTasks({ onGoCash }) {
           if (typeof j.offer_points === 'number') setCashBal(j.offer_points);
           setStatusMsg({
             type: 'ok',
-            text: `Task #${slot} verified! +${REWARD_CASH} Cash Coins added to Cash Mode Wallet.`,
+            text: `Task #${slot} verified! +${REWARD_CASH} HNR added to Wallet Wallet.`,
           });
-          toast('success', `+${REWARD_CASH} Cash Coins!`, `Cash Wallet: ${j.offer_points ?? ''} Coins`);
+          toast('success', `+${REWARD_CASH} HNR!`, `Cash Wallet: ${j.offer_points ?? ''} Coins`);
           remountWidget();
         } else {
           setStatusMsg({ type: 'warn', text: j?.error || 'Could not credit task. Try again.' });
@@ -540,7 +540,7 @@ export default function HomeCashTasks({ onGoCash }) {
         <div className="flex items-center justify-between gap-2">
           <div>
             <p className="flex items-center gap-1.5 text-[13px] font-black text-[#2B2B2B]">
-              <Zap size={15} className="text-[#58CC02]" /> Daily Cash Tasks
+              <Zap size={15} className="text-[#58CC02]" /> Daily Partner Tasks
               <span className="px-2 py-0.5 rounded-full bg-[#E6F9D5] border border-[#BCEE8E] text-[10.5px] font-black text-[#46A302] num">
                 {doneCount}/{DAILY_LIMIT}
               </span>
@@ -594,11 +594,11 @@ export default function HomeCashTasks({ onGoCash }) {
           <p className="text-[11px] font-bold text-[#6B4E16] leading-snug">
             {activeProvider === 'adsgram' ? (
               <>
-                Tap <b>Open</b> on the task below, complete it, then return &amp; tap <b>Claim</b> for instant <b>+10 Cash Coins</b> in your Cash Mode Wallet.
+                Tap <b>Open</b> on the task below, complete it, then return &amp; tap <b>Claim</b> for instant <b>+10 HNR</b> in your Wallet Wallet.
               </>
             ) : (
               <>
-                Open a <b>new Tads task</b>, stay <b>30 seconds</b>, then return to auto-credit <b>+10 Cash Coins</b> into your Cash Mode Wallet.
+                Open a <b>new Tads task</b>, stay <b>30 seconds</b>, then return to auto-credit <b>+10 HNR</b> into your Wallet Wallet.
               </>
             )}
           </p>
@@ -615,7 +615,7 @@ export default function HomeCashTasks({ onGoCash }) {
               </p>
               <p className="text-[10.5px] font-bold text-[#4B6B2E]">
                 {tadsTimer.ready
-                  ? 'Tap Claim to add +10 Cash Coins to Cash Wallet'
+                  ? 'Tap Claim to add +10 HNR to Cash Wallet'
                   : 'Keep the opened task open until 0s'}
               </p>
             </div>
@@ -683,7 +683,7 @@ export default function HomeCashTasks({ onGoCash }) {
               All 10/10 Daily Tasks Completed!
             </p>
             <p className="text-[11.5px] font-bold text-[#555555]">
-              +100 Cash Coins credited to your Cash Mode Wallet today. Come back after 12:00 AM IST!
+              +100 HNR credited to your Wallet Wallet today. Come back after 12:00 AM IST!
             </p>
           </div>
         ) : (
@@ -788,7 +788,7 @@ export default function HomeCashTasks({ onGoCash }) {
                   class="block w-full text-[#2B2B2B]"
                 >
                   <span slot="reward" className="text-[11px] font-black text-[#46A302]">
-                    +{REWARD_CASH} Cash Coins
+                    +{REWARD_CASH} HNR
                   </span>
                   <div
                     slot="button"
